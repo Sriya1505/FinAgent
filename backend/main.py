@@ -19,9 +19,9 @@ EMAIL_REGEX = re.compile(r"^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$")
 PASSWORD_LETTER_REGEX = re.compile(r"[A-Za-z]")
 PASSWORD_NUM_OR_SPEC_REGEX = re.compile(r"[\d\W_]")
 
-from fastapi import FastAPI, HTTPException, UploadFile, File, Query, Header, Depends
+from fastapi import FastAPI, HTTPException, UploadFile, File, Form, Query, Header, Depends
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import StreamingResponse, JSONResponse
 from pydantic import BaseModel, Field
 import uuid
 
@@ -31,6 +31,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from database import get_db_connection, init_db
 from services.finance_engine import FinancialEngine
 from services.document_parser import DocumentParser
+from services.pdf_gemini_extractor import PDFLockedError, PDFExtractionError
 from services.finny_brain import FinnyBrain
 from services.auth_service import (
     hash_password,
@@ -222,22 +223,19 @@ def fetch_user_goals(user_id: int = 0) -> List[Dict[str, Any]]:
     return [dict(r) for r in rows]
 
 
-# Dependency to resolve current user_id from Bearer token or query param (strictly protected)
-def get_current_user_id(authorization: Optional[str] = Header(None), user_id: Optional[int] = Query(None)) -> int:
-    uid = 0
-    if authorization and authorization.startswith("Bearer "):
-        token = authorization.split(" ")[1].strip()
-        payload = decode_access_token(token)
-        if payload and "user_id" in payload:
-            uid = int(payload["user_id"])
-        elif token.startswith("offline_"):
-            uid = user_id if (user_id and user_id > 0) else 14
-    elif user_id is not None and user_id > 0:
-        uid = user_id
-
+# Dependency to resolve current user_id from Bearer token (strictly protected)
+def get_current_user_id(authorization: Optional[str] = Header(None)) -> int:
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Authentication required.")
+    token = authorization.split(" ", 1)[1].strip()
+    if not token or token.startswith("offline_"):
+        raise HTTPException(status_code=401, detail="Invalid or expired session token.")
+    payload = decode_access_token(token)
+    if not payload or "user_id" not in payload:
+        raise HTTPException(status_code=401, detail="Invalid or expired session token.")
+    uid = int(payload["user_id"])
     if uid <= 0:
-        # Default to active primary account (Gs.sriya15) to guarantee continuous game & ledger access
-        uid = 14
+        raise HTTPException(status_code=401, detail="Authentication required.")
     return uid
 
 
@@ -300,6 +298,11 @@ def sign_up(payload: UserSignUp):
 @app.post("/api/auth/login")
 def login(payload: UserLogin):
     email_clean = payload.email.strip().lower()
+    if not email_clean or not EMAIL_REGEX.match(email_clean):
+        raise HTTPException(status_code=400, detail="Please enter a valid email address.")
+    if not payload.password or len(payload.password) < 8:
+        raise HTTPException(status_code=400, detail="Password must be at least 8 characters long.")
+
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute("SELECT user_id, name, email, password_hash FROM users WHERE LOWER(email) = ?", (email_clean,))
@@ -307,7 +310,7 @@ def login(payload: UserLogin):
     conn.close()
     
     if not user or not verify_password(payload.password, user["password_hash"]):
-        raise HTTPException(status_code=401, detail="Invalid email or password.")
+        raise HTTPException(status_code=401, detail="Incorrect email or password. New here? Create an account.")
         
     token = create_access_token({"user_id": user["user_id"], "email": user["email"], "name": user["name"]})
     return {
@@ -713,11 +716,17 @@ def upload_transactions_csv(file: UploadFile = File(...), user_id: int = Depends
 # ==========================================
 
 @app.post("/api/documents/parse")
-def parse_financial_documents(files: List[UploadFile] = File(...), user_id: int = Depends(get_current_user_id)):
+def parse_financial_documents(
+    files: List[UploadFile] = File(...),
+    password: Optional[str] = Form(None),
+    page_offset: int = Form(1),
+    skip_balance_check: bool = Form(False),
+    user_id: int = Depends(get_current_user_id),
+):
     """
     Intelligent multi-format financial document processor.
-    Supports PDF, Excel (XLSX, XLS, ODS), CSV, Word (DOCX), Images (PNG, JPG, HEIC, WEBP), JSON, XML, TXT, RTF.
-    Extracts transactions, validates fields, runs ML categorization, and returns parsed records for user confirmation.
+    PDFs are extracted directly via Google Gemini (official google-genai SDK) with strict JSON schema,
+    page chunking, running-balance verification, and in-memory locked PDF decryption (password never stored).
     """
     if not files:
         raise HTTPException(status_code=400, detail="No documents were uploaded.")
@@ -725,28 +734,69 @@ def parse_financial_documents(files: List[UploadFile] = File(...), user_id: int 
     existing_txs = fetch_user_transactions(user_id)
     file_summaries = []
     all_extracted_txs = []
+    total_checked_balances = 0
+    total_balance_mismatches = 0
 
     for file in files:
         sanitized_name = DocumentParser.sanitize_filename(file.filename)
         content = file.file.read()
         try:
-            doc_result = DocumentParser.parse_document(sanitized_name, content, existing_txs)
+            doc_result = DocumentParser.parse_document(
+                sanitized_name,
+                content,
+                existing_txs,
+                password=password,
+                page_offset=page_offset,
+                skip_balance_check=skip_balance_check,
+            )
+            audit = doc_result.get("balance_audit") or {}
+            total_checked_balances += int(audit.get("checked_rows", 0) or 0)
+            total_balance_mismatches += int(audit.get("mismatch_count", 0) or 0)
+
             file_summaries.append({
                 "filename": sanitized_name,
                 "format": doc_result["format"],
                 "file_size_kb": doc_result["file_size_kb"],
+                "total_pages": doc_result.get("total_pages"),
+                "chunks_processed": doc_result.get("chunks_processed"),
+                "model": doc_result.get("model"),
+                "balance_audit": doc_result.get("balance_audit"),
                 "transactions_count": doc_result["transactions_count"],
                 "inflow": doc_result["total_inflow"],
                 "outflow": doc_result["total_outflow"]
             })
             all_extracted_txs.extend(doc_result["transactions"])
+        except PDFLockedError as locked_err:
+            return JSONResponse(
+                status_code=423,
+                content={
+                    "code": locked_err.code,
+                    "filename": sanitized_name,
+                    "detail": str(locked_err),
+                },
+            )
+        except PDFExtractionError as pdf_err:
+            return JSONResponse(
+                status_code=pdf_err.status_code,
+                content={
+                    "code": pdf_err.code,
+                    "filename": sanitized_name,
+                    "detail": str(pdf_err),
+                },
+            )
         except ValueError as ve:
             raise HTTPException(status_code=400, detail=f"Error in '{sanitized_name}': {str(ve)}")
         except Exception as ex:
             raise HTTPException(status_code=422, detail=f"Failed to process '{sanitized_name}': {str(ex)}")
 
-    total_inflow = round(sum(t["amount"] for t in all_extracted_txs if t["type"] == "income"), 2)
-    total_outflow = round(sum(t["amount"] for t in all_extracted_txs if t["type"] == "expense"), 2)
+    total_inflow = round(
+        sum(float(t["amount"]) for t in all_extracted_txs if t.get("type") in ("income", "credit") and t.get("amount") is not None),
+        2,
+    )
+    total_outflow = round(
+        sum(float(t["amount"]) for t in all_extracted_txs if t.get("type") in ("expense", "debit") and t.get("amount") is not None),
+        2,
+    )
 
     return {
         "status": "SUCCESS",
@@ -756,6 +806,10 @@ def parse_financial_documents(files: List[UploadFile] = File(...), user_id: int 
         "total_inflow": total_inflow,
         "total_outflow": total_outflow,
         "net_impact": round(total_inflow - total_outflow, 2),
+        "balance_audit": {
+            "checked_rows": total_checked_balances,
+            "mismatch_count": total_balance_mismatches,
+        },
         "transactions": all_extracted_txs
     }
 
@@ -774,6 +828,15 @@ def confirm_import_transactions(payload: ConfirmImportRequest, user_id: int = De
 
     for item in payload.transactions:
         cat = item.category or "Miscellaneous"
+        raw_t = (item.type or "").strip().lower()
+        if raw_t in ("credit", "income"):
+            db_type = "income"
+        elif raw_t in ("debit", "expense"):
+            db_type = "expense"
+        else:
+            conn.close()
+            raise HTTPException(status_code=400, detail=f"Invalid transaction type '{item.type}'. Must be credit/debit or income/expense.")
+
         cursor.execute("""
             INSERT INTO transactions (user_id, amount, date, description, category, type, is_recurring)
             VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -783,7 +846,7 @@ def confirm_import_transactions(payload: ConfirmImportRequest, user_id: int = De
             item.date,
             item.description.strip(),
             cat,
-            item.type.lower(),
+            db_type,
             item.is_recurring or 0
         ))
         imported_count += 1

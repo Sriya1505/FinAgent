@@ -4,6 +4,8 @@ import { createClient } from '@supabase/supabase-js';
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
 
+export const INVALID_CREDENTIALS_MESSAGE = 'Incorrect email or password. New here? Create an account.';
+
 export const isSupabaseConfigured = () => {
   return Boolean(
     supabaseUrl && 
@@ -25,8 +27,9 @@ export const supabase = isSupabaseConfigured()
   : null;
 
 // ============================================================================
-// Cryptographic Utility for Secure Offline/Client-side Fallback
-// (Guarantees passwords are NEVER stored in plain-text)
+// Cryptographic Utility for Strict Local Account Storage (when Supabase env
+// vars and Python backend are not configured). Never stores plain-text passwords
+// and never auto-creates accounts during Sign In.
 // ============================================================================
 async function hashPassword(password, salt = 'finagent_salt_2026') {
   if (typeof window !== 'undefined' && window.crypto && window.crypto.subtle) {
@@ -36,7 +39,6 @@ async function hashPassword(password, salt = 'finagent_salt_2026') {
     const hashArray = Array.from(new Uint8Array(hashBuffer));
     return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
   }
-  // Basic deterministic fallback if SubtleCrypto is unavailable
   let hash = 0;
   for (let i = 0; i < password.length; i++) {
     hash = (hash << 5) - hash + password.charCodeAt(i);
@@ -62,16 +64,29 @@ function saveStoredUsers(users) {
   }
 }
 
+function createLocalSessionToken(userId) {
+  const nonce = `${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+  return `fa_session_${btoa(`${userId}|${nonce}`)}`;
+}
+
 // ============================================================================
-// Supabase Authentication Service (with seamless fallback)
+// Strict Authentication Service (Supabase Auth + Strict Local Account Auth)
 // ============================================================================
 export const supabaseAuth = {
   /**
    * Sign up a new user with email, password, and full name.
+   * Strictly rejects duplicate emails and passwords under 8 characters.
    */
   async signUp({ name, email, password }) {
-    const cleanEmail = email.trim().toLowerCase();
-    const cleanName = name.trim();
+    const cleanEmail = (email || '').trim().toLowerCase();
+    const cleanName = (name || '').trim();
+
+    if (!cleanEmail) {
+      throw new Error('Please provide a valid email address.');
+    }
+    if (!password || password.length < 8) {
+      throw new Error('Password must be at least 8 characters long.');
+    }
 
     if (isSupabaseConfigured()) {
       const { data, error } = await supabase.auth.signUp({
@@ -86,7 +101,15 @@ export const supabaseAuth = {
       });
 
       if (error) {
+        if (error.message && error.message.toLowerCase().includes('already registered')) {
+          throw new Error('This email is already registered. Please sign in instead.');
+        }
         throw new Error(error.message);
+      }
+
+      // Supabase returns an empty identities array if the email already exists when confirmation is on
+      if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+        throw new Error('This email is already registered. Please sign in instead.');
       }
 
       const user = data.user
@@ -102,19 +125,17 @@ export const supabaseAuth = {
         user,
         session: data.session,
         needsEmailConfirmation: !data.session,
-        message: data.session
-          ? 'Account created and authenticated successfully!'
-          : 'Account created! Please check your email to verify your account or sign in.',
+        message: 'Account created successfully! Please sign in with your credentials.',
       };
     }
 
-    // Secure local cryptographic auth fallback
+    // Strict local cryptographic account registration
     const users = getStoredUsers();
     if (users[cleanEmail]) {
       throw new Error('This email is already registered. Please sign in instead.');
     }
 
-    const salt = `salt_${Date.now()}`;
+    const salt = `salt_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
     const passwordHash = await hashPassword(password, salt);
     const userId = `usr_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 
@@ -125,6 +146,7 @@ export const supabaseAuth = {
       email: cleanEmail,
       salt,
       passwordHash,
+      activeTokens: [],
       createdAt: new Date().toISOString(),
     };
 
@@ -138,21 +160,25 @@ export const supabaseAuth = {
       email: cleanEmail,
     };
 
-    const token = `fa_jwt_${btoa(`${userId}:${Date.now()}`)}`;
-
     return {
       user: safeUser,
-      token,
-      session: { access_token: token, user: safeUser },
-      message: 'Account created successfully! Welcome to FinAgent.',
+      message: 'Account created successfully! Please sign in with your credentials.',
     };
   },
 
   /**
    * Log in an existing user with email and password.
+   * Strictly verifies account existence and password match. Never auto-creates accounts.
    */
   async signIn({ email, password, rememberMe = true }) {
-    const cleanEmail = email.trim().toLowerCase();
+    const cleanEmail = (email || '').trim().toLowerCase();
+
+    if (!cleanEmail) {
+      throw new Error('Please enter your email address.');
+    }
+    if (!password || password.length < 8) {
+      throw new Error('Password must be at least 8 characters long.');
+    }
 
     if (isSupabaseConfigured()) {
       const { data, error } = await supabase.auth.signInWithPassword({
@@ -161,13 +187,14 @@ export const supabaseAuth = {
       });
 
       if (error) {
-        if (error.message.includes('Invalid login credentials')) {
-          throw new Error('Invalid email or password. Please verify your credentials.');
-        }
-        if (error.message.includes('Email not confirmed')) {
+        if (error.message && error.message.includes('Email not confirmed')) {
           throw new Error('Please confirm your email address before signing in.');
         }
-        throw new Error(error.message);
+        throw new Error(INVALID_CREDENTIALS_MESSAGE);
+      }
+
+      if (!data?.user || !data?.session?.access_token) {
+        throw new Error(INVALID_CREDENTIALS_MESSAGE);
       }
 
       const user = {
@@ -185,17 +212,17 @@ export const supabaseAuth = {
       };
     }
 
-    // Secure local cryptographic auth fallback
+    // Strict local cryptographic verification (registered accounts ONLY)
     const users = getStoredUsers();
     const account = users[cleanEmail];
 
-    if (!account) {
-      throw new Error('Invalid email or password. No account found with this email.');
+    if (!account || !account.passwordHash || !account.salt) {
+      throw new Error(INVALID_CREDENTIALS_MESSAGE);
     }
 
     const computedHash = await hashPassword(password, account.salt);
     if (computedHash !== account.passwordHash) {
-      throw new Error('Invalid email or password. Please check your password and try again.');
+      throw new Error(INVALID_CREDENTIALS_MESSAGE);
     }
 
     const safeUser = {
@@ -205,7 +232,12 @@ export const supabaseAuth = {
       email: account.email,
     };
 
-    const token = `fa_jwt_${btoa(`${account.id}:${Date.now()}`)}`;
+    const token = createLocalSessionToken(account.id);
+    account.activeTokens = Array.isArray(account.activeTokens)
+      ? [...account.activeTokens.slice(-4), token]
+      : [token];
+    users[cleanEmail] = account;
+    saveStoredUsers(users);
 
     return {
       user: safeUser,
@@ -216,9 +248,69 @@ export const supabaseAuth = {
   },
 
   /**
+   * Verify a local session token against registered accounts.
+   */
+  verifyLocalSession(token) {
+    if (!token || typeof token !== 'string' || !token.startsWith('fa_session_')) {
+      return null;
+    }
+    try {
+      const decoded = atob(token.slice('fa_session_'.length));
+      const [userId] = decoded.split('|');
+      if (!userId) return null;
+
+      const users = getStoredUsers();
+      const account = Object.values(users).find((u) => u && u.id === userId);
+      if (!account) return null;
+
+      if (!Array.isArray(account.activeTokens) || !account.activeTokens.includes(token)) {
+        return null;
+      }
+
+      return {
+        token,
+        user: {
+          id: account.id,
+          user_id: account.user_id,
+          name: account.name,
+          email: account.email,
+        },
+      };
+    } catch {
+      return null;
+    }
+  },
+
+  /**
+   * Revoke a local session token on logout.
+   */
+  revokeLocalSession(token) {
+    if (!token || typeof token !== 'string' || !token.startsWith('fa_session_')) {
+      return;
+    }
+    try {
+      const users = getStoredUsers();
+      let changed = false;
+      Object.keys(users).forEach((emailKey) => {
+        const acc = users[emailKey];
+        if (acc && Array.isArray(acc.activeTokens) && acc.activeTokens.includes(token)) {
+          acc.activeTokens = acc.activeTokens.filter((t) => t !== token);
+          changed = true;
+        }
+      });
+      if (changed) saveStoredUsers(users);
+    } catch {
+      // ignore storage errors on logout
+    }
+  },
+
+  /**
    * Log out the active session.
    */
-  async signOut() {
+  async signOut(currentToken = null) {
+    if (currentToken) {
+      this.revokeLocalSession(currentToken);
+    }
     if (isSupabaseConfigured() && supabase) {
       try {
         await supabase.auth.signOut();

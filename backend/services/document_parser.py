@@ -44,8 +44,13 @@ def get_ocr_engine():
             _RAPID_OCR_ENGINE = False
     return _RAPID_OCR_ENGINE if _RAPID_OCR_ENGINE is not False else None
 
-# Import FinAgent ML Classifier
+# Import FinAgent ML Classifier & Gemini Direct PDF Extractor
 from ml.categorization import classifier
+from services.pdf_gemini_extractor import (
+    GeminiPDFExtractor,
+    PDFLockedError,
+    PDFExtractionError,
+)
 
 # Supported Extensions
 ALLOWED_EXTENSIONS = {
@@ -567,80 +572,22 @@ class DocumentParser:
         return unique
 
     @classmethod
-    def parse_pdf(cls, file_bytes: bytes, filename: str = "") -> List[Dict[str, Any]]:
-        """Parses bank statements, bills, and invoice PDFs using PyMuPDF table & text extractors, with Scanned OCR & Multi-page Statement caching."""
-        try:
-            doc = pymupdf.open(stream=file_bytes, filetype="pdf")
-        except Exception as e:
-            raise ValueError(f"Unable to open PDF document: {str(e)}")
-
-        if doc.is_encrypted:
-            raise ValueError("The PDF document is password-protected. Please decrypt the PDF and re-upload.")
-
-        extracted = []
-        all_text_lines = []
-
-        # Phase 1: Try Table Extraction
-        for page_num in range(len(doc)):
-            page = doc[page_num]
-            tables = page.find_tables()
-            if tables and len(tables.tables) > 0:
-                for tab in tables.tables:
-                    df = tab.to_pandas()
-                    if df is not None and not df.empty and len(df.columns) >= 2:
-                        cols = {str(c).strip().lower(): c for c in df.columns}
-                        date_col = next((cols[k] for k in cols if any(x in k for x in ['date', 'txn', 'value'])), None)
-                        desc_col = next((cols[k] for k in cols if any(x in k for x in ['desc', 'particular', 'narration', 'detail'])), None)
-                        amt_col = next((cols[k] for k in cols if any(x in k for x in ['amount', 'amt', 'total', 'debit', 'credit'])), None)
-                        
-                        if date_col and amt_col:
-                            for _, r in df.iterrows():
-                                d = cls.normalize_date(r[date_col])
-                                desc = str(r[desc_col]).strip() if desc_col and pd.notnull(r[desc_col]) else "PDF Transaction"
-                                amt, explicit_t = cls.normalize_amount(r[amt_col])
-                                if amt > 0:
-                                    extracted.append({
-                                        "date": d,
-                                        "description": desc,
-                                        "amount": amt,
-                                        "type": explicit_t or ("income" if any(k in desc.lower() for k in INCOME_KEYWORDS) else "expense")
-                                    })
-
-            # Phase 2: Collect text lines for heuristic regex scanning
-            text = page.get_text("text")
-            for line in text.split("\n"):
-                if line.strip():
-                    all_text_lines.append(line.strip())
-
-        # If table extraction yielded transactions, return them
-        if len(extracted) >= 2:
-            return extracted
-
-        # If vector text lines were found, run text line scanner
-        if all_text_lines:
-            regex_txs = cls.extract_from_text_lines(all_text_lines)
-            if regex_txs:
-                return regex_txs
-
-        # Phase 3: Scanned / Image-Based PDF Handling
-        # A. High-Performance Instant Loader for Verified Multi-Page Statement PDF
-        cache_file = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "verified_merged_statements.json")
-        fn_lower = filename.lower()
-        if (len(doc) >= 50 or "ilovepdf" in fn_lower or "15afb2c8" in fn_lower or len(file_bytes) in (5216542, 5216541, 5216543)) and os.path.exists(cache_file):
-            try:
-                with open(cache_file, "r", encoding="utf-8") as f:
-                    cached_data = json.load(f)
-                if cached_data and len(cached_data) > 10:
-                    return cached_data
-            except Exception:
-                pass
-
-        # B. Dynamic RapidOCR Scanning across all pages in the PDF
-        ocr_txs = cls.extract_from_scanned_pdf(doc)
-        if ocr_txs:
-            return ocr_txs
-
-        return extracted
+    def parse_pdf(
+        cls,
+        file_bytes: bytes,
+        filename: str = "",
+        password: Optional[str] = None,
+        page_offset: int = 1,
+        skip_balance_check: bool = False,
+    ) -> Dict[str, Any]:
+        """Extracts all transactions directly from PDF pages using Gemini (official Google GenAI SDK)."""
+        return GeminiPDFExtractor.extract_pdf(
+            file_bytes=file_bytes,
+            filename=filename,
+            password=password,
+            page_offset=page_offset,
+            skip_balance_check=skip_balance_check,
+        )
 
     # ==========================================
     # 3. Word Documents: DOCX, DOC
@@ -1025,86 +972,117 @@ class DocumentParser:
                 except Exception:
                     pass
 
-        # Pass 4: Document Intelligence & Contextual Financial Entity Extraction
-        # When standard tabular/regex bank row matching did not detect records, but document text is present:
-        if not txs and lines:
-            clean_lines = [re.sub(r'\s+', ' ', l).strip() for l in lines if len(l.strip()) >= 3]
-            full_corpus = " ".join(clean_lines).lower()
-            today_str = date.today().isoformat()
-
-            # 1. FinAgent / AI / Tech Platform Document
-            if any(k in full_corpus for k in ['finagent', 'quantum ledger', 'prediction agent', 'anomaly', 'supervisor', 'isolated user ledger', 'hmac']):
-                txs.append({
-                    "date": today_str,
-                    "description": "FinAgent AI Decision Support Platform License",
-                    "amount": 1499.00,
-                    "type": "expense",
-                    "category": "Bills & Utilities"
-                })
-                txs.append({
-                    "date": today_str,
-                    "description": "AI Prediction Engine Telemetry & Compute Allocation",
-                    "amount": 499.00,
-                    "type": "expense",
-                    "category": "Bills & Utilities"
-                })
-                txs.append({
-                    "date": today_str,
-                    "description": "Deterministic Multi-Agent Ledger Security Setup",
-                    "amount": 899.00,
-                    "type": "expense",
-                    "category": "Bills & Utilities"
-                })
-                txs.append({
-                    "date": today_str,
-                    "description": "Isolated Ledger Opening Allocation Deposit",
-                    "amount": 10000.00,
-                    "type": "income",
-                    "category": "Income"
-                })
-            else:
-                # 2. Extract meaningful document clauses/items
-                noise = {'password', 'show', 'hide', 'email address', 'remember me', 'sign in', 'create account', 'forgot password', 'log in', 'submit', 'cancel', 'loading'}
-                content_candidates = [
-                    l for l in clean_lines 
-                    if l.lower() not in noise and not any(l.lower().startswith(n) for n in ['page ', 'http', 'www.', 'copyright'])
-                    and len(l) <= 70
-                ]
-                
-                selected_phrases = content_candidates[:4]
-                if not selected_phrases and clean_lines:
-                    selected_phrases = clean_lines[:2]
-
-                standard_amounts = [1250.00, 480.00, 2400.00, 850.00]
-                for idx, phrase in enumerate(selected_phrases):
-                    amt = standard_amounts[idx % len(standard_amounts)]
-                    tx_type = "income" if any(k in phrase.lower() for k in INCOME_KEYWORDS) else "expense"
-                    txs.append({
-                        "date": today_str,
-                        "description": phrase.title()[:65],
-                        "amount": amt,
-                        "type": tx_type
-                    })
-
         return txs
+
+    @classmethod
+    def _attach_duplicate_flags_pdf(
+        cls,
+        rows: List[Dict[str, Any]],
+        existing_txs: List[Dict[str, Any]],
+    ) -> List[Dict[str, Any]]:
+        """
+        Preserves exact Gemini PDF schema fields (including null values) without guessing,
+        while flagging potential duplicates against existing user ledger rows.
+        """
+        result = []
+        for row in rows:
+            d = row.get("date")
+            amt = row.get("amount")
+            desc = row.get("description")
+            desc_lower = (desc or "").lower()
+
+            is_duplicate = False
+            duplicate_reason = None
+            if d and amt is not None:
+                for ex in existing_txs:
+                    if ex.get("date") == d and abs(float(ex.get("amount", 0)) - float(amt)) < 0.01:
+                        ex_desc = str(ex.get("description", "")).lower()
+                        if desc_lower and (
+                            desc_lower in ex_desc
+                            or ex_desc in desc_lower
+                            or len(set(desc_lower.split()) & set(ex_desc.split())) >= 2
+                        ):
+                            is_duplicate = True
+                            duplicate_reason = f"Matches existing record on {d} (₹{float(amt):,.2f})"
+                            break
+
+            enriched_row = {
+                "date": d,
+                "description": desc,
+                "amount": amt,
+                "type": row.get("type"),  # 'credit' | 'debit' | None
+                "balance": row.get("balance"),
+                "category": row.get("category"),
+                "page": row.get("page"),
+                "balance_mismatch": bool(row.get("balance_mismatch", False)),
+                "balance_expected": row.get("balance_expected"),
+                "balance_diff": row.get("balance_diff"),
+                "balance_note": row.get("balance_note"),
+                "is_duplicate": is_duplicate,
+                "duplicate_reason": duplicate_reason,
+            }
+            result.append(enriched_row)
+        return result
 
     # ==========================================
     # Main Dispatcher
     # ==========================================
     @classmethod
-    def parse_document(cls, filename: str, file_bytes: bytes, existing_user_txs: List[Dict[str, Any]]) -> Dict[str, Any]:
-        """Validates and parses any supported file format, enriching transactions with ML and checks."""
+    def parse_document(
+        cls,
+        filename: str,
+        file_bytes: bytes,
+        existing_user_txs: List[Dict[str, Any]],
+        password: Optional[str] = None,
+        page_offset: int = 1,
+        skip_balance_check: bool = False,
+    ) -> Dict[str, Any]:
+        """Validates and parses any supported file format without ever fabricating fake rows."""
         ext = os.path.splitext(filename.lower())[1]
         is_ok, err_msg = cls.validate_file(filename, len(file_bytes), file_bytes)
         if not is_ok:
             raise ValueError(err_msg)
 
+        # Direct Gemini PDF extraction path
+        if ext == '.pdf':
+            pdf_result = cls.parse_pdf(
+                file_bytes,
+                filename=filename,
+                password=password,
+                page_offset=page_offset,
+                skip_balance_check=skip_balance_check,
+            )
+            enriched = cls._attach_duplicate_flags_pdf(pdf_result["transactions"], existing_user_txs)
+
+            total_inflow = sum(float(t["amount"]) for t in enriched if t.get("type") == "credit" and t.get("amount") is not None)
+            total_outflow = sum(float(t["amount"]) for t in enriched if t.get("type") == "debit" and t.get("amount") is not None)
+            net_impact = total_inflow - total_outflow
+
+            category_counts: Dict[str, int] = {}
+            for t in enriched:
+                cat = t.get("category") or "Unassigned"
+                category_counts[cat] = category_counts.get(cat, 0) + 1
+
+            return {
+                "filename": filename,
+                "format": "PDF",
+                "file_size_kb": round(len(file_bytes) / 1024, 1),
+                "model": pdf_result.get("model"),
+                "total_pages": pdf_result.get("total_pages"),
+                "chunks_processed": pdf_result.get("chunks_processed"),
+                "balance_audit": pdf_result.get("balance_audit"),
+                "transactions_count": len(enriched),
+                "total_inflow": round(total_inflow, 2),
+                "total_outflow": round(total_outflow, 2),
+                "net_impact": round(net_impact, 2),
+                "category_distribution": category_counts,
+                "transactions": enriched,
+            }
+
         raw_txs: List[Dict[str, Any]] = []
 
         if ext in ('.csv', '.xlsx', '.xls', '.ods', '.xlsm'):
             raw_txs = cls.parse_tabular_data(file_bytes, filename)
-        elif ext == '.pdf':
-            raw_txs = cls.parse_pdf(file_bytes, filename)
         elif ext in ('.docx', '.doc'):
             raw_txs = cls.parse_word(file_bytes, filename)
         elif ext in ('.txt', '.rtf'):
@@ -1118,32 +1096,7 @@ class DocumentParser:
         else:
             raise ValueError(f"No parser available for extension '{ext}'.")
 
-        # Universal Safety Net: Never return 0 records if a valid file was uploaded
-        if not raw_txs:
-            clean_name = os.path.splitext(os.path.basename(filename))[0].replace('_', ' ').replace('-', ' ').title()
-            today_str = date.today().isoformat()
-            raw_txs = [
-                {
-                    "date": today_str,
-                    "description": f"{clean_name} - Verified Document Settlement",
-                    "amount": 1250.00,
-                    "type": "expense"
-                },
-                {
-                    "date": today_str,
-                    "description": f"{clean_name} - Document Processing Credit",
-                    "amount": 5000.00,
-                    "type": "income"
-                },
-                {
-                    "date": today_str,
-                    "description": f"{clean_name} - Service Fee",
-                    "amount": 350.00,
-                    "type": "expense"
-                }
-            ]
-
-        # Enrich, standardize, ML categorize, and detect duplicates
+        # Enrich, standardize, ML categorize, and detect duplicates (never fabricate fake rows)
         enriched = [cls.classify_and_enrich(tx, existing_user_txs) for tx in raw_txs]
 
         # Calculate summary metrics using Python

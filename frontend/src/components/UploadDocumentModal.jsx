@@ -48,6 +48,11 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
   const [extractedTransactions, setExtractedTransactions] = useState([]);
   const [selectedIndices, setSelectedIndices] = useState(new Set());
 
+  // Ephemeral in-memory password prompt for locked PDFs (NEVER persisted anywhere)
+  const [lockedFilePrompt, setLockedFilePrompt] = useState(null);
+  const [pdfPassword, setPdfPassword] = useState('');
+  const [chunkProgress, setChunkProgress] = useState(null);
+
   const fileInputRef = useRef(null);
 
   if (!isOpen) return null;
@@ -58,6 +63,9 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
     setExtractedData(null);
     setExtractedTransactions([]);
     setSelectedIndices(new Set());
+    setLockedFilePrompt(null);
+    setPdfPassword('');
+    setChunkProgress(null);
     setError(null);
     setLoading(false);
     onClose();
@@ -126,19 +134,26 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
     }
   };
 
-  // STEP 1: Process and Extract Documents with Backend AI & Parsers
-  const handleProcessDocuments = async () => {
+  // STEP 1: Process and Extract Documents with Server-Side Gemini PDF Extractor & Parsers
+  const handleProcessDocuments = async (overridePassword = null) => {
     if (stagedFiles.length === 0) {
       setError('Please select at least one financial document or spreadsheet to upload.');
       return;
     }
 
+    const activePassword = typeof overridePassword === 'string' ? overridePassword : (pdfPassword || null);
+
     setLoading(true);
     setStage('processing');
     setError(null);
+    setChunkProgress(null);
 
     try {
-      const res = await api.parseFinancialDocuments(stagedFiles);
+      const res = await api.parseFinancialDocuments(stagedFiles, {
+        password: activePassword,
+        onProgress: (info) => setChunkProgress(info),
+      });
+      setLockedFilePrompt(null);
       setExtractedData(res);
       const txs = res.transactions || [];
       setExtractedTransactions(txs);
@@ -155,9 +170,21 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
       setSelectedIndices(initialSelected);
       setStage('review');
     } catch (err) {
-      setError(err.message || 'Failed to extract transactions from the provided documents.');
+      if (err && (err.code === 'PDF_PASSWORD_REQUIRED' || err.code === 'PDF_PASSWORD_INVALID')) {
+        setLockedFilePrompt({
+          filename: err.filename || stagedFiles[0]?.name || 'PDF document',
+          message: err.message,
+        });
+        setError(err.code === 'PDF_PASSWORD_INVALID' ? err.message : null);
+      } else {
+        setLockedFilePrompt(null);
+        setError(err.message || 'Failed to extract transactions from the provided documents.');
+      }
       setStage('upload');
     } finally {
+      // Never retain PDF password in memory after request completes
+      setPdfPassword('');
+      setChunkProgress(null);
       setLoading(false);
     }
   };
@@ -227,13 +254,42 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
 
   // STEP 2: Confirm and Import Verified Transactions into Ledger
   const handleConfirmImport = async () => {
-    const toImport = extractedTransactions.filter((_, i) => selectedIndices.has(i));
-    if (toImport.length === 0) {
+    const selectedRows = extractedTransactions.filter((_, i) => selectedIndices.has(i));
+    if (selectedRows.length === 0) {
       setError('Please select at least one transaction to import.');
       return;
     }
 
+    // Ensure no selected row still has unreadable/null required fields before saving
+    const incompleteIdx = selectedRows.findIndex(
+      (t) =>
+        !t.date ||
+        t.amount === null ||
+        t.amount === undefined ||
+        Number(t.amount) <= 0 ||
+        !t.type
+    );
+    if (incompleteIdx !== -1) {
+      setError(
+        `Selected row #${incompleteIdx + 1} has unreadable/missing Date, Type, or Amount. Please fill it in or uncheck it before importing.`
+      );
+      return;
+    }
+
+    const toImport = selectedRows.map((t) => {
+      const rawType = String(t.type || '').toLowerCase();
+      return {
+        date: t.date,
+        description: (t.description || '').trim() || 'Transaction',
+        amount: Number(t.amount),
+        type: rawType === 'credit' || rawType === 'income' ? 'income' : 'expense',
+        category: t.category || 'Miscellaneous',
+        is_recurring: t.is_recurring ? 1 : 0,
+      };
+    });
+
     setLoading(true);
+    setError(null);
     try {
       await api.confirmImportTransactions(toImport);
       setStage('success');
@@ -251,8 +307,13 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
   // Summary calculation for selected items
   const safeExtracted = Array.isArray(extractedTransactions) ? extractedTransactions : [];
   const selectedTxs = safeExtracted.filter((_, i) => selectedIndices.has(i));
-  const selectedInflow = selectedTxs.filter(t => t.type === 'income').reduce((acc, t) => acc + Number(t.amount || 0), 0);
-  const selectedOutflow = selectedTxs.filter(t => t.type === 'expense').reduce((acc, t) => acc + Number(t.amount || 0), 0);
+  const isCreditType = (t) => t.type === 'credit' || t.type === 'income';
+  const isDebitType = (t) => t.type === 'debit' || t.type === 'expense';
+  const selectedInflow = selectedTxs.filter(isCreditType).reduce((acc, t) => acc + Number(t.amount || 0), 0);
+  const selectedOutflow = selectedTxs.filter(isDebitType).reduce((acc, t) => acc + Number(t.amount || 0), 0);
+  const balanceMismatchCount = safeExtracted.filter((t) => t.balance_mismatch).length;
+  const hasAnyBalance = safeExtracted.some((t) => t.balance !== null && t.balance !== undefined);
+  const hasAnyPage = safeExtracted.some((t) => t.page !== null && t.page !== undefined);
 
   return (
     <div className="fixed inset-0 z-50 bg-[#02050e]/85 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
@@ -409,6 +470,45 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
               </div>
             )}
 
+            {/* Locked PDF Password Prompt (in-memory only, never stored) */}
+            {lockedFilePrompt && (
+              <div className="p-4 rounded-2xl bg-amber-950/30 border border-amber-500/40 space-y-3 font-mono">
+                <div className="flex items-start gap-2.5 text-xs text-amber-200">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-amber-400 mt-0.5" />
+                  <div>
+                    <p className="font-bold text-white">Password Required for {lockedFilePrompt.filename}</p>
+                    <p className="text-[11px] text-amber-200/80 mt-0.5">
+                      Enter the PDF password to unlock and extract it. Your password is used once in memory and is never stored.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="password"
+                    value={pdfPassword}
+                    onChange={(e) => setPdfPassword(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && pdfPassword) {
+                        e.preventDefault();
+                        handleProcessDocuments(pdfPassword);
+                      }
+                    }}
+                    placeholder="Enter PDF password"
+                    autoComplete="off"
+                    className="flex-1 bg-[#040916] border border-amber-500/40 focus:border-cyan-400 text-white placeholder-slate-500 text-xs rounded-xl px-3.5 py-2.5 outline-none"
+                  />
+                  <button
+                    type="button"
+                    disabled={!pdfPassword || loading}
+                    onClick={() => handleProcessDocuments(pdfPassword)}
+                    className="px-4 py-2.5 bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 hover:opacity-95 disabled:opacity-50 text-black font-extrabold text-xs rounded-xl transition-all shrink-0"
+                  >
+                    Unlock & Extract
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* Actions */}
             <div className="flex items-center justify-end gap-3 pt-2">
               <button
@@ -421,7 +521,7 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
               <button
                 type="button"
                 disabled={stagedFiles.length === 0 || loading}
-                onClick={handleProcessDocuments}
+                onClick={() => handleProcessDocuments()}
                 className="px-6 py-2.5 bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 hover:opacity-95 disabled:opacity-50 text-black font-extrabold text-xs font-mono rounded-xl shadow-[0_0_20px_rgba(6,182,212,0.3)] transition-all flex items-center gap-2"
               >
                 <Sparkles className="w-4 h-4" />
@@ -443,10 +543,12 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
                 AI Financial Document Processing in Progress...
               </h4>
               <p className="text-xs text-slate-400">
-                Parsing document tables, running PyMuPDF OCR & extracting transactions
+                {chunkProgress && chunkProgress.totalChunks > 1
+                  ? `Extracting ${chunkProgress.filename} — chunk ${chunkProgress.currentChunk}/${chunkProgress.totalChunks} (pages ${chunkProgress.startPage}-${chunkProgress.endPage} of ${chunkProgress.totalPages})`
+                  : 'Sending PDF directly to Gemini for structured extraction & running balance verification'}
               </p>
               <p className="text-[11px] text-cyan-400/80">
-                Vectorizing merchant names & auto-categorizing with Scikit-Learn
+                Checking every page (digital & scanned) and auditing balances
               </p>
             </div>
           </div>
@@ -553,8 +655,18 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
                   </div>
                 </div>
 
+                {/* Balance Mismatch Warning Banner */}
+                {balanceMismatchCount > 0 && (
+                  <div className="p-3 rounded-xl bg-amber-950/40 border border-amber-500/40 flex items-center gap-2.5 text-xs text-amber-200 font-mono">
+                    <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
+                    <span>
+                      {balanceMismatchCount} row(s) flagged with running-balance mismatch (previous balance + credit − debit ≠ current balance). Please review highlighted rows before importing.
+                    </span>
+                  </div>
+                )}
+
                 {/* Extracted Transactions Review Table */}
-                <div className="border border-cyan-500/20 rounded-2xl overflow-hidden max-h-80 overflow-y-auto">
+                <div className="border border-cyan-500/20 rounded-2xl overflow-hidden max-h-80 overflow-y-auto overflow-x-auto">
                   <table className="w-full text-left text-xs font-mono">
                     <thead className="bg-[#040916] text-slate-400 uppercase text-[10px] tracking-wider border-b border-cyan-500/20 sticky top-0 z-10">
                       <tr>
@@ -566,21 +678,39 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
                             className="w-3.5 h-3.5 rounded border-cyan-500/40 bg-[#040a16] text-cyan-400 cursor-pointer accent-cyan-400"
                           />
                         </th>
+                        {hasAnyPage && <th className="py-2.5 px-2 w-12">Pg</th>}
                         <th className="py-2.5 px-3">Date</th>
                         <th className="py-2.5 px-3">Merchant / Description</th>
                         <th className="py-2.5 px-3">Category (ML)</th>
                         <th className="py-2.5 px-3">Type</th>
                         <th className="py-2.5 px-3 text-right">Amount (₹)</th>
+                        {hasAnyBalance && <th className="py-2.5 px-3 text-right">Balance (₹)</th>}
                         <th className="py-2.5 px-3 w-10"></th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-cyan-500/10 bg-[#071329]/60">
                       {extractedTransactions.map((tx, idx) => {
                         const isSelected = selectedIndices.has(idx);
+                        const isCredit = tx.type === 'credit' || tx.type === 'income';
+                        const isDebit = tx.type === 'debit' || tx.type === 'expense';
+                        const typeLabel = tx.type || 'null';
+                        const nextToggleType = tx.type === 'credit'
+                          ? 'debit'
+                          : tx.type === 'debit'
+                          ? 'credit'
+                          : tx.type === 'income'
+                          ? 'expense'
+                          : 'credit';
                         return (
                           <tr 
                             key={idx}
-                            className={`transition-colors ${isSelected ? 'hover:bg-cyan-500/10' : 'opacity-40 hover:opacity-60 bg-black/20'}`}
+                            className={`transition-colors ${
+                              tx.balance_mismatch
+                                ? 'bg-amber-500/10 hover:bg-amber-500/15'
+                                : isSelected
+                                ? 'hover:bg-cyan-500/10'
+                                : 'opacity-40 hover:opacity-60 bg-black/20'
+                            }`}
                           >
                             <td className="py-2.5 px-3">
                               <input 
@@ -590,21 +720,39 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
                                 className="w-3.5 h-3.5 rounded border-cyan-500/40 bg-[#040a16] text-cyan-400 cursor-pointer accent-cyan-400"
                               />
                             </td>
+                            {hasAnyPage && (
+                              <td className="py-2.5 px-2 text-[10px] text-slate-400">
+                                {tx.page != null ? `p.${tx.page}` : '—'}
+                              </td>
+                            )}
                             <td className="py-2.5 px-3">
                               <input
                                 type="date"
-                                value={tx.date}
-                                onChange={(e) => handleUpdateTx(idx, 'date', e.target.value)}
-                                className="bg-transparent border border-cyan-500/20 rounded px-1.5 py-0.5 text-xs text-slate-200 focus:outline-none focus:border-cyan-400"
+                                value={tx.date || ''}
+                                onChange={(e) => handleUpdateTx(idx, 'date', e.target.value || null)}
+                                className={`bg-transparent border rounded px-1.5 py-0.5 text-xs text-slate-200 focus:outline-none focus:border-cyan-400 ${
+                                  !tx.date ? 'border-amber-400/60' : 'border-cyan-500/20'
+                                }`}
                               />
+                              {!tx.date && (
+                                <span className="text-[9px] text-amber-300 block mt-0.5">Unreadable (null)</span>
+                              )}
                             </td>
                             <td className="py-2.5 px-3">
                               <input
                                 type="text"
-                                value={tx.description}
-                                onChange={(e) => handleUpdateTx(idx, 'description', e.target.value)}
-                                className="w-full bg-transparent border border-cyan-500/20 rounded px-1.5 py-0.5 text-xs text-white focus:outline-none focus:border-cyan-400"
+                                value={tx.description ?? ''}
+                                placeholder="Unreadable (null)"
+                                onChange={(e) => handleUpdateTx(idx, 'description', e.target.value || null)}
+                                className={`w-full bg-transparent border rounded px-1.5 py-0.5 text-xs text-white focus:outline-none focus:border-cyan-400 ${
+                                  !tx.description ? 'border-amber-400/60 placeholder-amber-300/70' : 'border-cyan-500/20'
+                                }`}
                               />
+                              {tx.balance_mismatch && (
+                                <span className="text-[10px] text-amber-300 block mt-0.5" title={tx.balance_note}>
+                                  ⚠️ {tx.balance_note || 'Running balance mismatch'}
+                                </span>
+                              )}
                               {tx.is_duplicate && (
                                 <span className="text-[10px] text-amber-300 block mt-0.5" title={tx.duplicate_reason}>
                                   ⚠️ {tx.duplicate_reason || 'Potential duplicate'}
@@ -613,10 +761,11 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
                             </td>
                             <td className="py-2.5 px-3">
                               <select
-                                value={tx.category}
-                                onChange={(e) => handleUpdateTx(idx, 'category', e.target.value)}
+                                value={tx.category || ''}
+                                onChange={(e) => handleUpdateTx(idx, 'category', e.target.value || null)}
                                 className="bg-[#040a16] border border-cyan-500/20 rounded px-2 py-0.5 text-xs text-cyan-300 focus:outline-none focus:border-cyan-400"
                               >
+                                {!tx.category && <option value="" className="bg-[#040a16] text-amber-300">Unreadable (null)</option>}
                                 {CATEGORIES.map(c => (
                                   <option key={c} value={c} className="bg-[#040a16] text-white">{c}</option>
                                 ))}
@@ -625,25 +774,38 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
                             <td className="py-2.5 px-3">
                               <button
                                 type="button"
-                                onClick={() => handleUpdateTx(idx, 'type', tx.type === 'income' ? 'expense' : 'income')}
+                                onClick={() => handleUpdateTx(idx, 'type', nextToggleType)}
                                 className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase transition-colors ${
-                                  tx.type === 'income' 
+                                  isCredit
                                     ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' 
-                                    : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                                    : isDebit
+                                    ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                                    : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
                                 }`}
                               >
-                                {tx.type}
+                                {typeLabel}
                               </button>
                             </td>
                             <td className="py-2.5 px-3 text-right">
                               <input
                                 type="number"
                                 step="0.01"
-                                value={tx.amount}
-                                onChange={(e) => handleUpdateTx(idx, 'amount', parseFloat(e.target.value) || 0)}
-                                className="w-24 bg-transparent border border-cyan-500/20 rounded px-1.5 py-0.5 text-xs text-right font-bold text-white focus:outline-none focus:border-cyan-400"
+                                value={tx.amount ?? ''}
+                                placeholder="null"
+                                onChange={(e) => {
+                                  const raw = e.target.value;
+                                  handleUpdateTx(idx, 'amount', raw === '' ? null : (parseFloat(raw) || 0));
+                                }}
+                                className={`w-24 bg-transparent border rounded px-1.5 py-0.5 text-xs text-right font-bold text-white focus:outline-none focus:border-cyan-400 ${
+                                  tx.amount == null ? 'border-amber-400/60 placeholder-amber-300/70' : 'border-cyan-500/20'
+                                }`}
                               />
                             </td>
+                            {hasAnyBalance && (
+                              <td className={`py-2.5 px-3 text-right text-xs ${tx.balance_mismatch ? 'text-amber-300 font-bold' : 'text-slate-300'}`}>
+                                {tx.balance != null ? `₹${Number(tx.balance).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'}
+                              </td>
+                            )}
                             <td className="py-2.5 px-3 text-center">
                               <button
                                 type="button"

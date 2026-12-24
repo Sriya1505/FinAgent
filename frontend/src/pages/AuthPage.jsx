@@ -130,8 +130,8 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
       setError('Please enter a valid email address.');
       return;
     }
-    if (!password) {
-      setError('Please enter your account password.');
+    if (!password || password.length < 8) {
+      setError('Password must be at least 8 characters long.');
       return;
     }
 
@@ -159,7 +159,7 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
         onAuthSuccess(res.user);
       }, 400);
     } catch (err) {
-      setError(err.message || 'Invalid email or password. Please verify your credentials.');
+      setError(err.message || 'Incorrect email or password. New here? Create an account.');
     } finally {
       setLoading(false);
     }
@@ -275,10 +275,13 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#060b14] text-slate-100 flex items-center justify-center p-4 sm:p-6 md:p-10 relative overflow-hidden font-sans selection:bg-cyan-500 selection:text-black">
-      {/* Background Soft Ambient Light Gradients matching PDF aesthetic */}
-      <div className="absolute top-1/4 -left-32 w-[500px] h-[500px] bg-cyan-900/10 rounded-full blur-[140px] pointer-events-none"></div>
-      <div className="absolute bottom-1/4 right-0 w-[550px] h-[550px] bg-blue-900/15 rounded-full blur-[150px] pointer-events-none"></div>
+    <div
+      style={{ fontFamily: "'Outfit', sans-serif" }}
+      className="min-h-screen w-full bg-[#140B1F] text-[#FFF7ED] flex items-center justify-center p-4 sm:p-6 md:p-10 relative overflow-hidden selection:bg-[#FF6B8B] selection:text-[#140B1F]"
+    >
+      {/* Background Soft Ambient Light Gradients */}
+      <div className="absolute top-1/4 -left-32 w-[500px] h-[500px] bg-[#FF6B8B]/10 rounded-full blur-[140px] pointer-events-none"></div>
+      <div className="absolute bottom-1/4 right-0 w-[550px] h-[550px] bg-[#FFB347]/10 rounded-full blur-[150px] pointer-events-none"></div>
 
       {/* Main Dual-Pane Container */}
       <div className="relative z-10 max-w-6xl w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
@@ -288,16 +291,19 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
           
           {/* Logo & Brand Header */}
           <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#38bdf8] via-[#0284c7] to-[#2563eb] flex items-center justify-center text-white shadow-[0_0_25px_rgba(56,189,248,0.35)] shrink-0">
-              <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-r from-[#FF6B8B] to-[#FFB347] flex items-center justify-center text-[#140B1F] shadow-[0_0_25px_rgba(255,107,139,0.35)] shrink-0">
+              <svg className="w-6 h-6 text-[#140B1F]" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M5 4h14a1 1 0 011 1v2.2a1 1 0 01-1 1H9.2v2.8h7.6a1 1 0 011 1v2.2a1 1 0 01-1 1H9.2V20H5V4z" fill="currentColor"/>
               </svg>
             </div>
             <div className="text-left">
-              <h1 className="text-[26px] font-black text-white tracking-tight leading-tight">
+              <h1
+                style={{ fontFamily: "'Unbounded', sans-serif" }}
+                className="text-[22px] font-bold text-[#FFF7ED] tracking-tight leading-tight"
+              >
                 FinAgent
               </h1>
-              <p className="text-xs text-[#38bdf8] font-medium tracking-wide">
+              <p className="text-xs font-medium tracking-wide bg-gradient-to-r from-[#FF6B8B] to-[#FFB347] bg-clip-text text-transparent">
                 AI-Powered Personal Finance Agent
               </p>
             </div>
@@ -305,8 +311,11 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
 
           {/* Headline */}
           <div className="max-w-md">
-            <h2 className="text-3xl xl:text-4xl font-black text-white tracking-tight leading-tight">
-              Master your money with <span className="text-[#38bdf8]">FinAgent</span> & <span className="text-purple-400">Finny</span>
+            <h2
+              style={{ fontFamily: "'Unbounded', sans-serif" }}
+              className="text-2xl xl:text-[30px] font-bold text-[#FFF7ED] tracking-tight leading-snug"
+            >
+              Master your money with <span className="bg-gradient-to-r from-[#FF6B8B] to-[#FFB347] bg-clip-text text-transparent">FinAgent</span> & <span className="bg-gradient-to-r from-[#FF6B8B] to-[#FFB347] bg-clip-text text-transparent">Finny</span>
             </h2>
           </div>
 
@@ -314,8 +323,8 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
           <div className="relative flex flex-col items-center justify-center pt-2 pb-4">
             
             {/* Contextual Speech Bubble */}
-            <div className="mb-4 max-w-sm px-4 py-3 bg-[#0a1428]/95 border border-purple-400/40 rounded-2xl shadow-[0_10px_30px_rgba(168,85,247,0.25)] relative text-center">
-              <p className="text-xs sm:text-sm font-medium text-slate-100 leading-snug">
+            <div className="mb-4 max-w-sm px-4 py-3 bg-[#211331]/95 border border-[#FF6B8B]/35 rounded-2xl shadow-[0_10px_30px_rgba(255,107,139,0.18)] relative text-center">
+              <p className="text-xs sm:text-sm font-medium text-[#FFF7ED] leading-snug">
                 {view === 'signup' 
                   ? (signupForm.name.trim().length > 1
                       ? `Yay ${signupForm.name.trim()}! A new financial journey begins. Let's do this together! 🐻✨`
@@ -326,13 +335,13 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
                 }
               </p>
               {/* Downward Speech Bubble Tail */}
-              <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-3.5 h-3.5 bg-[#0a1428] border-r border-b border-purple-400/40 transform rotate-45"></div>
+              <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-3.5 h-3.5 bg-[#211331] border-r border-b border-[#FF6B8B]/35 transform rotate-45"></div>
             </div>
 
             {/* 3D Large Hero Mascot (320px Desktop) */}
             <div className="relative group">
-              {/* Ambient Soft Cyber Glow */}
-              <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-purple-600/30 via-cyan-500/20 to-blue-600/30 blur-2xl pointer-events-none"></div>
+              {/* Ambient Soft Glow */}
+              <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-[#FF6B8B]/25 via-[#FFB347]/15 to-[#FF6B8B]/25 blur-2xl pointer-events-none"></div>
 
               <FinnyMascot
                 state={view === 'signup' ? 'excited' : 'welcoming'}
@@ -343,27 +352,27 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
               />
 
               {/* Glowing Pedestal Under Finny */}
-              <div className="w-64 h-12 bg-gradient-to-r from-cyan-500/30 via-purple-500/50 to-blue-500/30 rounded-[100%] blur-md -mt-6 mx-auto border-b border-purple-400/40 pointer-events-none"></div>
-              <div className="w-48 h-3 bg-purple-400/30 rounded-full blur-sm -mt-2 mx-auto pointer-events-none"></div>
+              <div className="w-64 h-12 bg-gradient-to-r from-[#FF6B8B]/30 via-[#FFB347]/40 to-[#FF6B8B]/30 rounded-[100%] blur-md -mt-6 mx-auto border-b border-[#FF6B8B]/35 pointer-events-none"></div>
+              <div className="w-48 h-3 bg-[#FFB347]/25 rounded-full blur-sm -mt-2 mx-auto pointer-events-none"></div>
             </div>
 
             {/* Companion Identity Badge */}
-            <div className="mt-4 flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/80 border border-purple-500/30 shadow-[0_0_15px_rgba(168,85,247,0.2)] font-mono text-[11px]">
+            <div className="mt-4 flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#211331]/90 border border-[#C9B8D9]/20 shadow-[0_0_15px_rgba(255,107,139,0.18)] text-[11px]">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span className="text-slate-300 font-bold">Finny</span>
+              <span className="text-[#FFF7ED] font-bold">Finny</span>
             </div>
           </div>
         </div>
 
         {/* ================= RIGHT CARD PANE ================= */}
         <div className="lg:col-span-6 flex justify-center">
-          <div className="w-full max-w-[440px] bg-[#091325]/95 backdrop-blur-2xl border border-slate-800/90 rounded-3xl p-7 sm:p-9 shadow-[0_25px_60px_rgba(0,0,0,0.7)] relative">
+          <div className="w-full max-w-[440px] bg-[#211331] backdrop-blur-2xl border border-[#C9B8D9]/15 rounded-3xl p-7 sm:p-9 shadow-[0_25px_60px_rgba(0,0,0,0.65)] relative">
             
             {/* Mobile Mascot Header (compact responsive 140-160px) */}
             <div className="block lg:hidden text-center mb-6">
               <div className="inline-flex flex-col items-center">
-                <div className="mb-2 px-3 py-1.5 bg-[#0a1428]/95 border border-purple-400/40 rounded-xl text-center max-w-xs shadow-sm">
-                  <p className="text-[11px] font-medium text-slate-100">
+                <div className="mb-2 px-3 py-1.5 bg-[#140B1F]/95 border border-[#FF6B8B]/35 rounded-xl text-center max-w-xs shadow-sm">
+                  <p className="text-[11px] font-medium text-[#FFF7ED]">
                     {view === 'signup' 
                       ? "Yay! Let's build your financial future together! 🐻✨"
                       : "Hey! Welcome back to FinAgent! 🐻💫"}
@@ -378,14 +387,14 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
             </div>
 
             {/* Top Switcher Segmented Control */}
-            <div className="bg-[#050b16] p-1 rounded-xl flex items-center border border-slate-800/80 mb-6">
+            <div className="bg-[#140B1F] p-1 rounded-xl flex items-center border border-[#C9B8D9]/15 mb-6">
               <button
                 type="button"
                 onClick={() => handleTabSwitch('login')}
                 className={`flex-1 py-2 text-center text-xs sm:text-sm rounded-lg font-semibold transition-all cursor-pointer ${
                   view === 'login' || view === 'forgot' || view === 'reset'
-                    ? 'bg-[#0d2244] border border-cyan-500/50 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-gradient-to-r from-[#FF6B8B] to-[#FFB347] text-[#140B1F] font-bold shadow-sm'
+                    : 'text-[#C9B8D9] hover:text-[#FFF7ED]'
                 }`}
               >
                 Sign in
@@ -395,8 +404,8 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
                 onClick={() => handleTabSwitch('signup')}
                 className={`flex-1 py-2 text-center text-xs sm:text-sm rounded-lg font-semibold transition-all cursor-pointer ${
                   view === 'signup'
-                    ? 'bg-[#0d2244] border border-cyan-500/50 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-gradient-to-r from-[#FF6B8B] to-[#FFB347] text-[#140B1F] font-bold shadow-sm'
+                    : 'text-[#C9B8D9] hover:text-[#FFF7ED]'
                 }`}
               >
                 Create account
@@ -405,8 +414,8 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
 
             {/* Error / Success Banners */}
             {error && (
-              <div className="mb-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
+              <div className="mb-4 p-3 rounded-xl bg-rose-500/15 border border-[#FF6B8B]/40 text-[#FFF7ED] text-xs flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 text-[#FF6B8B]" />
                 <span>{error}</span>
               </div>
             )}
@@ -422,21 +431,24 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
               <form onSubmit={handleLoginSubmit} className="space-y-4 sm:space-y-5 text-left">
                 {/* Header */}
                 <div>
-                  <h3 className="text-2xl font-bold text-white tracking-tight">
+                  <h3
+                    style={{ fontFamily: "'Unbounded', sans-serif" }}
+                    className="text-lg sm:text-[20px] font-bold text-[#FFF7ED] tracking-tight leading-snug"
+                  >
                     Welcome back to FinAgent
                   </h3>
-                  <p className="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#C9B8D9] mt-1 leading-relaxed">
                     Sign in to access your private financial dashboard and AI models.
                   </p>
                 </div>
 
                 {/* Email Address */}
                 <div className="space-y-1.5">
-                  <label className="block text-[11px] font-mono font-bold text-slate-400 tracking-wider uppercase">
+                  <label className="block text-[11px] font-bold text-[#C9B8D9] tracking-wider uppercase">
                     EMAIL ADDRESS
                   </label>
                   <div className="relative">
-                    <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Mail className="w-4 h-4 text-[#C9B8D9] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="email"
                       value={loginForm.email}
@@ -444,7 +456,7 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
                       placeholder="name@example.com"
                       required
                       autoComplete="email"
-                      className="w-full bg-[#060c18] border border-slate-800 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 text-white placeholder-slate-500 text-sm rounded-xl pl-10 pr-4 py-3 outline-none transition-all font-mono"
+                      className="w-full bg-[#140B1F] border border-[#C9B8D9]/20 focus:border-[#FF6B8B] focus:ring-1 focus:ring-[#FFB347] text-[#FFF7ED] placeholder-[#C9B8D9]/55 text-sm rounded-xl pl-10 pr-4 py-3 outline-none transition-all"
                     />
                   </div>
                 </div>
@@ -452,19 +464,19 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
                 {/* Password */}
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <label className="block text-[11px] font-mono font-bold text-slate-400 tracking-wider uppercase">
+                    <label className="block text-[11px] font-bold text-[#C9B8D9] tracking-wider uppercase">
                       PASSWORD
                     </label>
                     <button
                       type="button"
                       onClick={() => handleTabSwitch('forgot')}
-                      className="text-xs text-[#38bdf8] hover:underline font-semibold cursor-pointer"
+                      className="text-xs bg-gradient-to-r from-[#FF6B8B] to-[#FFB347] bg-clip-text text-transparent hover:opacity-85 font-semibold cursor-pointer"
                     >
                       Forgot password?
                     </button>
                   </div>
                   <div className="relative">
-                    <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Lock className="w-4 h-4 text-[#C9B8D9] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type={showLoginPassword ? "text" : "password"}
                       value={loginForm.password}
@@ -472,12 +484,12 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
                       placeholder="At least 8 characters"
                       required
                       autoComplete="current-password"
-                      className="w-full bg-[#060c18] border border-slate-800 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 text-white placeholder-slate-500 text-sm rounded-xl pl-10 pr-16 py-3 outline-none transition-all font-mono"
+                      className="w-full bg-[#140B1F] border border-[#C9B8D9]/20 focus:border-[#FF6B8B] focus:ring-1 focus:ring-[#FFB347] text-[#FFF7ED] placeholder-[#C9B8D9]/55 text-sm rounded-xl pl-10 pr-16 py-3 outline-none transition-all"
                     />
                     <button
                       type="button"
                       onClick={() => setShowLoginPassword(!showLoginPassword)}
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] font-mono font-bold text-slate-400 hover:text-white cursor-pointer select-none"
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-[#C9B8D9] hover:text-[#FFF7ED] cursor-pointer select-none"
                     >
                       {showLoginPassword ? "HIDE" : "SHOW"}
                     </button>
@@ -491,9 +503,9 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
                       type="checkbox"
                       checked={loginForm.rememberMe}
                       onChange={(e) => setLoginForm({ ...loginForm, rememberMe: e.target.checked })}
-                      className="w-4 h-4 rounded bg-[#060c18] border-slate-700 text-cyan-400 focus:ring-cyan-400 focus:ring-offset-0 cursor-pointer accent-[#22d3ee]"
+                      className="w-4 h-4 rounded bg-[#140B1F] border-[#C9B8D9]/30 text-[#FF6B8B] focus:ring-[#FF6B8B] focus:ring-offset-0 cursor-pointer accent-[#FF6B8B]"
                     />
-                    <span className="text-xs text-slate-300 font-medium">
+                    <span className="text-xs text-[#C9B8D9] font-medium">
                       Remember me for 7 days
                     </span>
                   </label>
@@ -503,11 +515,11 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full mt-2 py-3.5 px-4 rounded-xl font-bold text-sm bg-gradient-to-r from-[#22d3ee] to-[#3b82f6] hover:from-[#38bdf8] hover:to-[#2563eb] text-slate-950 hover:text-black transition-all shadow-[0_0_20px_rgba(34,211,238,0.35)] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="w-full mt-2 py-3.5 px-4 rounded-xl font-bold text-sm bg-gradient-to-r from-[#FF6B8B] to-[#FFB347] hover:brightness-105 text-[#140B1F] transition-all shadow-[0_0_20px_rgba(255,107,139,0.3)] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {loading ? (
                     <>
-                      <div className="w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin"></div>
+                      <div className="w-4 h-4 border-2 border-[#140B1F] border-t-transparent rounded-full animate-spin"></div>
                       <span>Signing in...</span>
                     </>
                   ) : (
@@ -521,21 +533,24 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
             {view === 'signup' && (
               <form onSubmit={handleSignupSubmit} className="space-y-3.5 text-left">
                 <div>
-                  <h3 className="text-2xl font-bold text-white tracking-tight">
+                  <h3
+                    style={{ fontFamily: "'Unbounded', sans-serif" }}
+                    className="text-lg sm:text-[20px] font-bold text-[#FFF7ED] tracking-tight leading-snug"
+                  >
                     Create account
                   </h3>
-                  <p className="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#C9B8D9] mt-1 leading-relaxed">
                     Register to access your private financial dashboard and AI models.
                   </p>
                 </div>
 
                 {/* Full Name */}
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-mono font-bold text-slate-400 tracking-wider uppercase">
+                  <label className="block text-[11px] font-bold text-[#C9B8D9] tracking-wider uppercase">
                     FULL NAME
                   </label>
                   <div className="relative">
-                    <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <User className="w-4 h-4 text-[#C9B8D9] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="text"
                       value={signupForm.name}
@@ -543,18 +558,18 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
                       placeholder="Alex Sharma"
                       required
                       autoComplete="name"
-                      className="w-full bg-[#060c18] border border-slate-800 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 text-white placeholder-slate-500 text-sm rounded-xl pl-10 pr-4 py-2.5 outline-none transition-all"
+                      className="w-full bg-[#140B1F] border border-[#C9B8D9]/20 focus:border-[#FF6B8B] focus:ring-1 focus:ring-[#FFB347] text-[#FFF7ED] placeholder-[#C9B8D9]/55 text-sm rounded-xl pl-10 pr-4 py-2.5 outline-none transition-all"
                     />
                   </div>
                 </div>
 
                 {/* Email Address */}
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-mono font-bold text-slate-400 tracking-wider uppercase">
+                  <label className="block text-[11px] font-bold text-[#C9B8D9] tracking-wider uppercase">
                     EMAIL ADDRESS
                   </label>
                   <div className="relative">
-                    <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Mail className="w-4 h-4 text-[#C9B8D9] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="email"
                       value={signupForm.email}
@@ -562,18 +577,18 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
                       placeholder="name@example.com"
                       required
                       autoComplete="email"
-                      className="w-full bg-[#060c18] border border-slate-800 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 text-white placeholder-slate-500 text-sm rounded-xl pl-10 pr-4 py-2.5 outline-none transition-all font-mono"
+                      className="w-full bg-[#140B1F] border border-[#C9B8D9]/20 focus:border-[#FF6B8B] focus:ring-1 focus:ring-[#FFB347] text-[#FFF7ED] placeholder-[#C9B8D9]/55 text-sm rounded-xl pl-10 pr-4 py-2.5 outline-none transition-all"
                     />
                   </div>
                 </div>
 
                 {/* Password */}
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-mono font-bold text-slate-400 tracking-wider uppercase">
+                  <label className="block text-[11px] font-bold text-[#C9B8D9] tracking-wider uppercase">
                     PASSWORD
                   </label>
                   <div className="relative">
-                    <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Lock className="w-4 h-4 text-[#C9B8D9] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type={showSignupPassword ? "text" : "password"}
                       value={signupForm.password}
@@ -581,12 +596,12 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
                       placeholder="At least 8 characters"
                       required
                       autoComplete="new-password"
-                      className="w-full bg-[#060c18] border border-slate-800 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 text-white placeholder-slate-500 text-sm rounded-xl pl-10 pr-16 py-2.5 outline-none transition-all font-mono"
+                      className="w-full bg-[#140B1F] border border-[#C9B8D9]/20 focus:border-[#FF6B8B] focus:ring-1 focus:ring-[#FFB347] text-[#FFF7ED] placeholder-[#C9B8D9]/55 text-sm rounded-xl pl-10 pr-16 py-2.5 outline-none transition-all"
                     />
                     <button
                       type="button"
                       onClick={() => setShowSignupPassword(!showSignupPassword)}
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] font-mono font-bold text-slate-400 hover:text-white cursor-pointer select-none"
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-[#C9B8D9] hover:text-[#FFF7ED] cursor-pointer select-none"
                     >
                       {showSignupPassword ? "HIDE" : "SHOW"}
                     </button>
@@ -594,16 +609,16 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
 
                   {signupForm.password && (
                     <div className="pt-0.5 space-y-1">
-                      <div className="flex items-center justify-between text-[10px] font-mono">
-                        <span className="text-slate-400">Strength:</span>
+                      <div className="flex items-center justify-between text-[10px]">
+                        <span className="text-[#C9B8D9]">Strength:</span>
                         <span className={strength.textColor}>{strength.label}</span>
                       </div>
-                      <div className="w-full h-1 bg-slate-800 rounded-full overflow-hidden flex gap-0.5">
+                      <div className="w-full h-1 bg-[#140B1F] rounded-full overflow-hidden flex gap-0.5">
                         {[1, 2, 3, 4].map((step) => (
                           <div
                             key={step}
                             className={`h-full flex-1 transition-all ${
-                              step <= strength.score ? strength.color : 'bg-slate-800'
+                              step <= strength.score ? strength.color : 'bg-[#140B1F]'
                             }`}
                           />
                         ))}
@@ -614,11 +629,11 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
 
                 {/* Confirm Password */}
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-mono font-bold text-slate-400 tracking-wider uppercase">
+                  <label className="block text-[11px] font-bold text-[#C9B8D9] tracking-wider uppercase">
                     CONFIRM PASSWORD
                   </label>
                   <div className="relative">
-                    <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Lock className="w-4 h-4 text-[#C9B8D9] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type={showConfirmPassword ? "text" : "password"}
                       value={signupForm.confirmPassword}
@@ -626,12 +641,12 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
                       placeholder="Re-enter password"
                       required
                       autoComplete="new-password"
-                      className="w-full bg-[#060c18] border border-slate-800 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 text-white placeholder-slate-500 text-sm rounded-xl pl-10 pr-16 py-2.5 outline-none transition-all font-mono"
+                      className="w-full bg-[#140B1F] border border-[#C9B8D9]/20 focus:border-[#FF6B8B] focus:ring-1 focus:ring-[#FFB347] text-[#FFF7ED] placeholder-[#C9B8D9]/55 text-sm rounded-xl pl-10 pr-16 py-2.5 outline-none transition-all"
                     />
                     <button
                       type="button"
                       onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] font-mono font-bold text-slate-400 hover:text-white cursor-pointer select-none"
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-[#C9B8D9] hover:text-[#FFF7ED] cursor-pointer select-none"
                     >
                       {showConfirmPassword ? "HIDE" : "SHOW"}
                     </button>
@@ -642,11 +657,11 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full mt-3 py-3.5 px-4 rounded-xl font-bold text-sm bg-gradient-to-r from-[#22d3ee] to-[#3b82f6] hover:from-[#38bdf8] hover:to-[#2563eb] text-slate-950 hover:text-black transition-all shadow-[0_0_20px_rgba(34,211,238,0.35)] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="w-full mt-3 py-3.5 px-4 rounded-xl font-bold text-sm bg-gradient-to-r from-[#FF6B8B] to-[#FFB347] hover:brightness-105 text-[#140B1F] transition-all shadow-[0_0_20px_rgba(255,107,139,0.3)] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {loading ? (
                     <>
-                      <div className="w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin"></div>
+                      <div className="w-4 h-4 border-2 border-[#140B1F] border-t-transparent rounded-full animate-spin"></div>
                       <span>Creating account...</span>
                     </>
                   ) : (
@@ -660,20 +675,23 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
             {view === 'forgot' && (
               <form onSubmit={handleForgotSubmit} className="space-y-4 text-left">
                 <div>
-                  <h3 className="text-2xl font-bold text-white tracking-tight">
+                  <h3
+                    style={{ fontFamily: "'Unbounded', sans-serif" }}
+                    className="text-lg sm:text-[20px] font-bold text-[#FFF7ED] tracking-tight leading-snug"
+                  >
                     Reset password
                   </h3>
-                  <p className="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#C9B8D9] mt-1 leading-relaxed">
                     Enter your registered email address to receive a secure 6-digit recovery code.
                   </p>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-[11px] font-mono font-bold text-slate-400 tracking-wider uppercase">
+                  <label className="block text-[11px] font-bold text-[#C9B8D9] tracking-wider uppercase">
                     EMAIL ADDRESS
                   </label>
                   <div className="relative">
-                    <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Mail className="w-4 h-4 text-[#C9B8D9] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="email"
                       value={forgotEmail}
@@ -681,7 +699,7 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
                       placeholder="name@example.com"
                       required
                       autoComplete="email"
-                      className="w-full bg-[#060c18] border border-slate-800 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 text-white placeholder-slate-500 text-sm rounded-xl pl-10 pr-4 py-3 outline-none transition-all font-mono"
+                      className="w-full bg-[#140B1F] border border-[#C9B8D9]/20 focus:border-[#FF6B8B] focus:ring-1 focus:ring-[#FFB347] text-[#FFF7ED] placeholder-[#C9B8D9]/55 text-sm rounded-xl pl-10 pr-4 py-3 outline-none transition-all"
                     />
                   </div>
                 </div>
@@ -689,7 +707,7 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3.5 px-4 rounded-xl font-bold text-sm bg-gradient-to-r from-[#22d3ee] to-[#3b82f6] hover:from-[#38bdf8] hover:to-[#2563eb] text-slate-950 hover:text-black transition-all shadow-[0_0_20px_rgba(34,211,238,0.35)] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="w-full py-3.5 px-4 rounded-xl font-bold text-sm bg-gradient-to-r from-[#FF6B8B] to-[#FFB347] hover:brightness-105 text-[#140B1F] transition-all shadow-[0_0_20px_rgba(255,107,139,0.3)] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {loading ? 'Sending code...' : 'Send Recovery Code'}
                 </button>
@@ -698,10 +716,10 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
                   <button
                     type="button"
                     onClick={() => handleTabSwitch('login')}
-                    className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors cursor-pointer font-mono"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer"
                   >
-                    <ArrowLeft className="w-3.5 h-3.5" />
-                    <span>Back to Sign in</span>
+                    <ArrowLeft className="w-3.5 h-3.5 text-[#FF6B8B]" />
+                    <span className="bg-gradient-to-r from-[#FF6B8B] to-[#FFB347] bg-clip-text text-transparent hover:opacity-85">Back to Sign in</span>
                   </button>
                 </div>
               </form>
@@ -711,16 +729,19 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
             {view === 'reset' && (
               <form onSubmit={handleResetSubmit} className="space-y-3.5 text-left">
                 <div>
-                  <h3 className="text-2xl font-bold text-white tracking-tight">
+                  <h3
+                    style={{ fontFamily: "'Unbounded', sans-serif" }}
+                    className="text-lg sm:text-[20px] font-bold text-[#FFF7ED] tracking-tight leading-snug"
+                  >
                     Set new password
                   </h3>
-                  <p className="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">
-                    Enter the 6-digit code sent to <strong className="text-cyan-400">{forgotEmail}</strong>.
+                  <p className="text-xs sm:text-sm text-[#C9B8D9] mt-1 leading-relaxed">
+                    Enter the 6-digit code sent to <strong className="bg-gradient-to-r from-[#FF6B8B] to-[#FFB347] bg-clip-text text-transparent">{forgotEmail}</strong>.
                   </p>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-mono font-bold text-slate-400 tracking-wider uppercase">
+                  <label className="block text-[11px] font-bold text-[#C9B8D9] tracking-wider uppercase">
                     6-DIGIT RECOVERY CODE
                   </label>
                   <input
@@ -730,28 +751,28 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
                     onChange={(e) => setResetForm({ ...resetForm, resetCode: e.target.value.replace(/\D/g, '') })}
                     placeholder="123456"
                     required
-                    className="w-full bg-[#060c18] border border-slate-800 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 text-white placeholder-slate-500 text-center tracking-[0.3em] font-mono font-bold text-lg rounded-xl py-2.5 outline-none transition-all"
+                    className="w-full bg-[#140B1F] border border-[#C9B8D9]/20 focus:border-[#FF6B8B] focus:ring-1 focus:ring-[#FFB347] text-[#FFF7ED] placeholder-[#C9B8D9]/55 text-center tracking-[0.3em] font-bold text-lg rounded-xl py-2.5 outline-none transition-all"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-mono font-bold text-slate-400 tracking-wider uppercase">
+                  <label className="block text-[11px] font-bold text-[#C9B8D9] tracking-wider uppercase">
                     NEW PASSWORD
                   </label>
                   <div className="relative">
-                    <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Lock className="w-4 h-4 text-[#C9B8D9] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type={showResetPassword ? "text" : "password"}
                       value={resetForm.newPassword}
                       onChange={(e) => setResetForm({ ...resetForm, newPassword: e.target.value })}
                       placeholder="At least 8 characters"
                       required
-                      className="w-full bg-[#060c18] border border-slate-800 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 text-white placeholder-slate-500 text-sm rounded-xl pl-10 pr-16 py-2.5 outline-none transition-all font-mono"
+                      className="w-full bg-[#140B1F] border border-[#C9B8D9]/20 focus:border-[#FF6B8B] focus:ring-1 focus:ring-[#FFB347] text-[#FFF7ED] placeholder-[#C9B8D9]/55 text-sm rounded-xl pl-10 pr-16 py-2.5 outline-none transition-all"
                     />
                     <button
                       type="button"
                       onClick={() => setShowResetPassword(!showResetPassword)}
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] font-mono font-bold text-slate-400 hover:text-white cursor-pointer select-none"
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-[#C9B8D9] hover:text-[#FFF7ED] cursor-pointer select-none"
                     >
                       {showResetPassword ? "HIDE" : "SHOW"}
                     </button>
@@ -759,18 +780,18 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-mono font-bold text-slate-400 tracking-wider uppercase">
+                  <label className="block text-[11px] font-bold text-[#C9B8D9] tracking-wider uppercase">
                     CONFIRM NEW PASSWORD
                   </label>
                   <div className="relative">
-                    <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Lock className="w-4 h-4 text-[#C9B8D9] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="password"
                       value={resetForm.confirmNewPassword}
                       onChange={(e) => setResetForm({ ...resetForm, confirmNewPassword: e.target.value })}
                       placeholder="Re-enter new password"
                       required
-                      className="w-full bg-[#060c18] border border-slate-800 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 text-white placeholder-slate-500 text-sm rounded-xl pl-10 pr-4 py-2.5 outline-none transition-all font-mono"
+                      className="w-full bg-[#140B1F] border border-[#C9B8D9]/20 focus:border-[#FF6B8B] focus:ring-1 focus:ring-[#FFB347] text-[#FFF7ED] placeholder-[#C9B8D9]/55 text-sm rounded-xl pl-10 pr-4 py-2.5 outline-none transition-all"
                     />
                   </div>
                 </div>
@@ -778,7 +799,7 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full mt-2 py-3.5 px-4 rounded-xl font-bold text-sm bg-gradient-to-r from-[#22d3ee] to-[#3b82f6] hover:from-[#38bdf8] hover:to-[#2563eb] text-slate-950 hover:text-black transition-all shadow-[0_0_20px_rgba(34,211,238,0.35)] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="w-full mt-2 py-3.5 px-4 rounded-xl font-bold text-sm bg-gradient-to-r from-[#FF6B8B] to-[#FFB347] hover:brightness-105 text-[#140B1F] transition-all shadow-[0_0_20px_rgba(255,107,139,0.3)] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {loading ? 'Updating Password...' : 'Save New Password & Sign In'}
                 </button>
@@ -787,10 +808,10 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
                   <button
                     type="button"
                     onClick={() => handleTabSwitch('login')}
-                    className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors cursor-pointer font-mono"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer"
                   >
-                    <ArrowLeft className="w-3.5 h-3.5" />
-                    <span>Back to Sign in</span>
+                    <ArrowLeft className="w-3.5 h-3.5 text-[#FF6B8B]" />
+                    <span className="bg-gradient-to-r from-[#FF6B8B] to-[#FFB347] bg-clip-text text-transparent hover:opacity-85">Back to Sign in</span>
                   </button>
                 </div>
               </form>

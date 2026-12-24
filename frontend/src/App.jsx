@@ -20,9 +20,7 @@ import { api } from './services/api';
 import { supabaseAuth } from './services/supabase';
 
 export default function App() {
-  const [currentUser, setCurrentUser] = useState(() => {
-    return api.getCurrentUser();
-  });
+  const [currentUser, setCurrentUser] = useState(null);
   const [isVerifyingSession, setIsVerifyingSession] = useState(true);
   const [activeTab, setActiveTab] = useState('dashboard');
   const [showAddModal, setShowAddModal] = useState(false);
@@ -34,10 +32,18 @@ export default function App() {
 
   // Protected route session verification on mount
   useEffect(() => {
+    const redirectUnauthenticated = () => {
+      api.logout();
+      setCurrentUser(null);
+      if (typeof window !== 'undefined' && window.location.pathname !== '/') {
+        window.history.replaceState(null, '', '/');
+      }
+    };
+
     const checkSession = async () => {
       const token = api.getToken();
       if (!token) {
-        setCurrentUser(null);
+        redirectUnauthenticated();
         setIsVerifyingSession(false);
         return;
       }
@@ -47,26 +53,10 @@ export default function App() {
         if (res && res.user) {
           setCurrentUser(res.user);
         } else {
-          const storedUser = api.getCurrentUser();
-          if (storedUser) {
-            setCurrentUser(storedUser);
-          } else {
-            api.logout();
-            setCurrentUser(null);
-          }
+          redirectUnauthenticated();
         }
-      } catch (err) {
-        // Only terminate session if explicitly unauthorized (401) or token expired
-        if (err.message && (err.message.includes('401') || err.message.includes('expired') || err.message.includes('invalid') || err.message.includes('token'))) {
-          api.logout();
-          setCurrentUser(null);
-        } else {
-          // Retain stored session on network glitch or offline
-          const storedUser = api.getCurrentUser();
-          if (storedUser) {
-            setCurrentUser(storedUser);
-          }
-        }
+      } catch {
+        redirectUnauthenticated();
       } finally {
         setIsVerifyingSession(false);
       }
@@ -80,8 +70,7 @@ export default function App() {
         setCurrentUser(session.user);
         api.setSession(session.token, session.user);
       } else if (event === 'SIGNED_OUT') {
-        setCurrentUser(null);
-        api.clearSession();
+        redirectUnauthenticated();
       }
     });
 
@@ -104,6 +93,9 @@ export default function App() {
     api.logout();
     setCurrentUser(null);
     setActiveTab('dashboard');
+    if (typeof window !== 'undefined' && window.location.pathname !== '/') {
+      window.history.replaceState(null, '', '/');
+    }
     triggerRefresh();
   };
 

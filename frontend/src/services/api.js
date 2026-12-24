@@ -1,4 +1,9 @@
 import { supabaseAuth, isSupabaseConfigured } from './supabase';
+import {
+  splitLargePdfForUpload,
+  dedupeBoundaryRows,
+  verifyMergedRunningBalances,
+} from './pdfPipeline';
 
 const BASE_URL = '/api';
 
@@ -72,7 +77,12 @@ export const api = {
   // Token & User Storage Helpers (with Remember Me support)
   getToken() {
     try {
-      return localStorage.getItem('finagent_token') || sessionStorage.getItem('finagent_token') || null;
+      const token = localStorage.getItem('finagent_token') || sessionStorage.getItem('finagent_token') || null;
+      if (token && token.startsWith('offline_token_')) {
+        this.clearSession();
+        return null;
+      }
+      return token;
     } catch {
       return null;
     }
@@ -80,6 +90,8 @@ export const api = {
 
   getCurrentUser() {
     try {
+      const token = this.getToken();
+      if (!token) return null;
       const raw = localStorage.getItem('finagent_user') || sessionStorage.getItem('finagent_user');
       return raw ? JSON.parse(raw) : null;
     } catch {
@@ -138,7 +150,24 @@ export const api = {
     }
   },
 
-  // Centralized Request Wrapper with Auth Header Injection & Offline Fallback
+  // Direct Auth Request Helper (NEVER triggers guest/offline auto-login fallback)
+  async rawAuthFetch(url, options = {}) {
+    const token = this.getToken();
+    const headers = { ...(options.headers || {}) };
+
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    if (options.body && !(options.body instanceof FormData) && !headers['Content-Type']) {
+      headers['Content-Type'] = 'application/json';
+    }
+
+    const res = await fetch(url, { ...options, headers });
+    return await parseResponse(res);
+  },
+
+  // Centralized Request Wrapper with Auth Header Injection & Offline Fallback (non-auth data routes only)
   async authFetch(url, options = {}) {
     const token = this.getToken();
     const headers = { ...(options.headers || {}) };
@@ -151,10 +180,15 @@ export const api = {
       headers['Content-Type'] = 'application/json';
     }
 
+    const isAuthRoute = url.includes('/auth/');
+
     try {
       const res = await fetch(url, { ...options, headers });
       return await parseResponse(res);
     } catch (err) {
+      if (isAuthRoute) {
+        throw err;
+      }
       const errMsg = (err && err.message) ? String(err.message) : '';
       if (
         errMsg === 'BACKEND_OFFLINE' || 
@@ -177,7 +211,7 @@ export const api = {
     }
   },
 
-  // Dynamic Offline Fallback: Purely calculated from user's actual entered data (zero mock seeds)
+  // Dynamic Offline Fallback: Purely calculated from user's actual entered data (zero mock seeds, NO auth bypass)
   handleOfflineFallback(url, options = {}) {
     const method = (options.method || 'GET').toUpperCase();
     const path = url.replace(BASE_URL, '').split('?')[0];
@@ -188,59 +222,6 @@ export const api = {
     let userTxs = getStoredUserRecords(userId, 'transactions', []);
     let userBudgets = getStoredUserRecords(userId, 'budgets', []);
     let userGoals = getStoredUserRecords(userId, 'goals', []);
-
-    // Auth Login
-    if (path === '/auth/login' && method === 'POST') {
-      const body = options.body ? JSON.parse(options.body) : {};
-      const rawEmail = (body.email || '').trim();
-      const namePart = rawEmail ? rawEmail.split('@')[0] : 'User';
-      const cleanName = namePart.charAt(0).toUpperCase() + namePart.slice(1);
-
-      // Check registered users in localStorage
-      let registeredUsers = {};
-      try {
-        const stored = localStorage.getItem('finagent_registered_users');
-        if (stored) registeredUsers = JSON.parse(stored);
-      } catch (e) {
-        console.warn('Failed reading registered users:', e);
-      }
-
-      const existingUser = registeredUsers[rawEmail.toLowerCase()];
-      const user = existingUser || {
-        user_id: Math.abs(hashCode(rawEmail || 'user')) || 101,
-        name: cleanName,
-        email: rawEmail || 'user@example.com'
-      };
-
-      const token = `offline_token_${Date.now()}`;
-      this.setSession(token, user, body.rememberMe !== false);
-      return { status: 'SUCCESS', message: 'Logged in successfully', token, user };
-    }
-
-    // Auth Signup
-    if (path === '/auth/signup' && method === 'POST') {
-      const body = options.body ? JSON.parse(options.body) : {};
-      const rawEmail = (body.email || '').trim();
-      const user = {
-        user_id: Math.abs(hashCode(rawEmail || 'user')) || 102,
-        name: body.name || 'New User',
-        email: rawEmail || 'user@example.com'
-      };
-      try {
-        let registeredUsers = {};
-        const stored = localStorage.getItem('finagent_registered_users');
-        if (stored) registeredUsers = JSON.parse(stored);
-        registeredUsers[rawEmail.toLowerCase()] = user;
-        localStorage.setItem('finagent_registered_users', JSON.stringify(registeredUsers));
-      } catch (e) {
-        console.warn('Failed saving registered user:', e);
-      }
-      return { 
-        status: 'SUCCESS', 
-        message: 'Account created successfully! Please sign in with your credentials.', 
-        user 
-      };
-    }
 
     // Auth Forgot Password
     if (path === '/auth/forgot-password' && method === 'POST') {
@@ -262,11 +243,6 @@ export const api = {
         status: 'SUCCESS',
         message: 'Password reset successfully! You can now log in with your new password.'
       };
-    }
-
-    // Auth /me
-    if (path === '/auth/me') {
-      return { user: currentUser };
     }
 
     // Dashboard: computed dynamically from user's real transactions
@@ -381,6 +357,8 @@ export const api = {
       const body = options.body ? JSON.parse(options.body) : {};
       const txs = body.transactions || [];
       txs.forEach((t, i) => {
+        const rawT = String(t.type || '').toLowerCase();
+        const normalizedType = rawT === 'credit' || rawT === 'income' ? 'income' : 'expense';
         userTxs.unshift({
           transaction_id: Date.now() + i,
           user_id: userId,
@@ -388,7 +366,7 @@ export const api = {
           date: t.date || new Date().toISOString().split('T')[0],
           description: t.description || 'Imported Transaction',
           category: t.category || 'Miscellaneous',
-          type: t.type || 'expense',
+          type: normalizedType,
           is_recurring: t.is_recurring ? 1 : 0
         });
       });
@@ -1225,16 +1203,20 @@ export const api = {
   },
 
   // ==========================================
-  // Authentication APIs
+  // Authentication APIs (Strictly Enforced)
   // ==========================================
 
   async signup({ name, email, password, confirmPassword }) {
+    if (!password || password.length < 8) {
+      throw new Error('Password must be at least 8 characters long.');
+    }
+
     if (isSupabaseConfigured()) {
       return await supabaseAuth.signUp({ name, email, password });
     }
 
     try {
-      const data = await this.authFetch(`${BASE_URL}/auth/signup`, {
+      const data = await this.rawAuthFetch(`${BASE_URL}/auth/signup`, {
         method: 'POST',
         body: JSON.stringify({ 
           name, 
@@ -1245,7 +1227,8 @@ export const api = {
       });
       return data;
     } catch (err) {
-      if (err.message === 'BACKEND_OFFLINE' || err.message.includes('405') || err.message.includes('404')) {
+      const msg = (err && err.message) ? String(err.message) : '';
+      if (msg === 'BACKEND_OFFLINE' || msg.includes('Failed to fetch') || msg.includes('NetworkError')) {
         return await supabaseAuth.signUp({ name, email, password });
       }
       throw err;
@@ -1253,6 +1236,10 @@ export const api = {
   },
 
   async login({ email, password, rememberMe = true }) {
+    if (!password || password.length < 8) {
+      throw new Error('Password must be at least 8 characters long.');
+    }
+
     if (isSupabaseConfigured()) {
       const data = await supabaseAuth.signIn({ email, password, rememberMe });
       if (data.token && data.user) {
@@ -1262,7 +1249,7 @@ export const api = {
     }
 
     try {
-      const data = await this.authFetch(`${BASE_URL}/auth/login`, {
+      const data = await this.rawAuthFetch(`${BASE_URL}/auth/login`, {
         method: 'POST',
         body: JSON.stringify({ email, password })
       });
@@ -1271,7 +1258,8 @@ export const api = {
       }
       return data;
     } catch (err) {
-      if (err.message === 'BACKEND_OFFLINE' || err.message.includes('405') || err.message.includes('404')) {
+      const msg = (err && err.message) ? String(err.message) : '';
+      if (msg === 'BACKEND_OFFLINE' || msg.includes('Failed to fetch') || msg.includes('NetworkError')) {
         const data = await supabaseAuth.signIn({ email, password, rememberMe });
         if (data.token && data.user) {
           this.setSession(data.token, data.user, rememberMe);
@@ -1283,24 +1271,42 @@ export const api = {
   },
 
   logout() {
-    supabaseAuth.signOut();
+    const token = this.getToken();
+    supabaseAuth.signOut(token);
     this.clearSession();
   },
 
   async getMe() {
+    const token = this.getToken();
+    if (!token || token.startsWith('offline_token_')) {
+      this.clearSession();
+      throw new Error('401 Unauthorized: No valid session token.');
+    }
+
     if (isSupabaseConfigured()) {
       const session = await supabaseAuth.getSession();
       if (session && session.user) {
         return { user: session.user };
       }
+      this.clearSession();
+      throw new Error('401 Unauthorized: Session expired.');
     }
-    try {
-      return await this.authFetch(`${BASE_URL}/auth/me`);
-    } catch (err) {
-      const current = this.getCurrentUser();
-      if (current) return { user: current };
-      throw err;
+
+    if (token.startsWith('fa_session_')) {
+      const verified = supabaseAuth.verifyLocalSession(token);
+      if (verified && verified.user) {
+        return { user: verified.user };
+      }
+      this.clearSession();
+      throw new Error('401 Unauthorized: Invalid session token.');
     }
+
+    const res = await this.rawAuthFetch(`${BASE_URL}/auth/me`);
+    if (res && res.user) {
+      return res;
+    }
+    this.clearSession();
+    throw new Error('401 Unauthorized: Invalid session.');
   },
 
   async forgotPassword({ email }) {
@@ -1361,16 +1367,201 @@ export const api = {
     });
   },
 
-  async parseFinancialDocuments(files) {
-    const formData = new FormData();
+  async _uploadDocumentRequest(formData) {
+    const token = this.getToken();
+    const headers = {};
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    let res;
+    try {
+      res = await fetch(`${BASE_URL}/documents/parse`, {
+        method: 'POST',
+        headers,
+        body: formData,
+      });
+    } catch {
+      const err = new Error(
+        'Document extraction server is unreachable. Start the FastAPI backend or deploy /api/documents/parse with GEMINI_API_KEY configured server-side.'
+      );
+      err.code = 'EXTRACTION_SERVER_UNREACHABLE';
+      throw err;
+    }
+
+    const contentType = (res.headers && res.headers.get('content-type')) || '';
+    const text = await res.text();
+    const trimmed = text ? text.trim() : '';
+
+    if (
+      contentType.includes('text/html') ||
+      trimmed.startsWith('<!doctype html>') ||
+      trimmed.startsWith('<!DOCTYPE html>') ||
+      trimmed.startsWith('<html')
+    ) {
+      const err = new Error(
+        'Document extraction endpoint (/api/documents/parse) is not available on this host. Ensure the backend or Vercel serverless function is deployed with GEMINI_API_KEY.'
+      );
+      err.code = 'EXTRACTION_ENDPOINT_UNAVAILABLE';
+      throw err;
+    }
+
+    let data = null;
+    if (trimmed) {
+      try {
+        data = JSON.parse(trimmed);
+      } catch {
+        data = { detail: trimmed.slice(0, 300) };
+      }
+    }
+
+    if (!res.ok) {
+      const detail =
+        (data && (data.detail || data.message)) ||
+        (res.status === 413
+          ? 'The uploaded file exceeds the server request size limit.'
+          : `Extraction failed with HTTP ${res.status}.`);
+      const err = new Error(detail);
+      err.status = res.status;
+      err.code = (data && data.code) || `HTTP_${res.status}`;
+      err.filename = data && data.filename;
+      throw err;
+    }
+
+    if (!data || !Array.isArray(data.transactions)) {
+      const err = new Error('Extraction server returned an invalid response payload.');
+      err.code = 'INVALID_EXTRACTION_RESPONSE';
+      throw err;
+    }
+
+    return data;
+  },
+
+  async parseFinancialDocuments(files, options = {}) {
+    const { password = null, onProgress = null } = options;
     const fileList = Array.isArray(files) ? files : [files];
-    fileList.forEach(file => {
-      formData.append('files', file);
-    });
-    return await this.authFetch(`${BASE_URL}/documents/parse`, {
-      method: 'POST',
-      body: formData
-    });
+    if (fileList.length === 0) {
+      throw new Error('Please select at least one document to extract.');
+    }
+
+    const allTransactions = [];
+    const fileSummaries = [];
+    let totalCheckedBalances = 0;
+    let totalBalanceMismatches = 0;
+
+    for (const file of fileList) {
+      // Automatically chunk PDFs > 3.5 MB so uploads never hit Vercel's 4.5 MB request size cap
+      const largeChunks = await splitLargePdfForUpload(file);
+
+      if (largeChunks && largeChunks.length > 0) {
+        const mergedFileRows = [];
+        let modelUsed = null;
+        const totalPages = largeChunks[0].totalPages;
+
+        for (let idx = 0; idx < largeChunks.length; idx++) {
+          const chunk = largeChunks[idx];
+          if (onProgress) {
+            onProgress({
+              filename: file.name,
+              currentChunk: idx + 1,
+              totalChunks: largeChunks.length,
+              startPage: chunk.startPage,
+              endPage: chunk.endPage,
+              totalPages,
+            });
+          }
+
+          const fd = new FormData();
+          fd.append('files', chunk.file);
+          fd.append('page_offset', String(chunk.pageOffset));
+          fd.append('skip_balance_check', 'true');
+          if (password) fd.append('password', password);
+
+          const chunkRes = await this._uploadDocumentRequest(fd);
+          if (!modelUsed && chunkRes.file_summaries && chunkRes.file_summaries[0]) {
+            modelUsed = chunkRes.file_summaries[0].model || null;
+          }
+
+          let rows = chunkRes.transactions || [];
+          if (mergedFileRows.length > 0) {
+            rows = dedupeBoundaryRows(mergedFileRows, rows, chunk.startPage - 1);
+          }
+          mergedFileRows.push(...rows);
+        }
+
+        const audit = verifyMergedRunningBalances(mergedFileRows);
+        totalCheckedBalances += audit.checked_rows;
+        totalBalanceMismatches += audit.mismatch_count;
+
+        const inflow = mergedFileRows
+          .filter((t) => (t.type === 'credit' || t.type === 'income') && t.amount !== null)
+          .reduce((acc, t) => acc + Number(t.amount), 0);
+        const outflow = mergedFileRows
+          .filter((t) => (t.type === 'debit' || t.type === 'expense') && t.amount !== null)
+          .reduce((acc, t) => acc + Number(t.amount), 0);
+
+        fileSummaries.push({
+          filename: file.name,
+          format: 'PDF',
+          file_size_kb: Math.round((file.size / 1024) * 10) / 10,
+          total_pages: totalPages,
+          chunks_processed: largeChunks.length,
+          model: modelUsed,
+          balance_audit: audit,
+          transactions_count: mergedFileRows.length,
+          inflow: Math.round(inflow * 100) / 100,
+          outflow: Math.round(outflow * 100) / 100,
+        });
+        allTransactions.push(...mergedFileRows);
+      } else {
+        if (onProgress) {
+          onProgress({
+            filename: file.name,
+            currentChunk: 1,
+            totalChunks: 1,
+          });
+        }
+        const fd = new FormData();
+        fd.append('files', file);
+        if (password) fd.append('password', password);
+
+        const res = await this._uploadDocumentRequest(fd);
+        if (Array.isArray(res.file_summaries)) {
+          fileSummaries.push(...res.file_summaries);
+        }
+        if (res.balance_audit) {
+          totalCheckedBalances += Number(res.balance_audit.checked_rows || 0);
+          totalBalanceMismatches += Number(res.balance_audit.mismatch_count || 0);
+        }
+        allTransactions.push(...(res.transactions || []));
+      }
+    }
+
+    const totalInflow = Math.round(
+      allTransactions
+        .filter((t) => (t.type === 'credit' || t.type === 'income') && t.amount !== null)
+        .reduce((acc, t) => acc + Number(t.amount), 0) * 100
+    ) / 100;
+    const totalOutflow = Math.round(
+      allTransactions
+        .filter((t) => (t.type === 'debit' || t.type === 'expense') && t.amount !== null)
+        .reduce((acc, t) => acc + Number(t.amount), 0) * 100
+    ) / 100;
+
+    return {
+      status: 'SUCCESS',
+      files_processed: fileSummaries.length || fileList.length,
+      file_summaries: fileSummaries,
+      total_extracted: allTransactions.length,
+      total_inflow: totalInflow,
+      total_outflow: totalOutflow,
+      net_impact: Math.round((totalInflow - totalOutflow) * 100) / 100,
+      balance_audit: {
+        checked_rows: totalCheckedBalances,
+        mismatch_count: totalBalanceMismatches,
+      },
+      transactions: allTransactions,
+    };
   },
 
   async confirmImportTransactions(transactions) {
