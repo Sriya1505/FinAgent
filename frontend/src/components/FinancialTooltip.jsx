@@ -63,10 +63,10 @@ export default function FinancialTooltip({ term, children, className = '' }) {
         setIsOpen(prev => !prev);
       }}
     >
-      <span className="border-b border-dotted border-cyan-400/50 hover:border-cyan-300 transition-colors">
+      <span className="border-b border-dotted border-[var(--color-border)] hover:border-[var(--color-border-strong)] transition-colors">
         {children}
       </span>
-      <Info className="w-3 h-3 text-cyan-400/70 group-hover:text-cyan-300 transition-colors shrink-0" />
+      <Info className="w-3 h-3 text-[#4338CA] group-hover:text-[var(--color-text-main)] transition-colors shrink-0" />
 
       <AnimatePresence>
         {isOpen && (
@@ -75,22 +75,22 @@ export default function FinancialTooltip({ term, children, className = '' }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 5, scale: 0.95 }}
             transition={{ duration: 0.15 }}
-            className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 p-3 bg-[#081224]/95 backdrop-blur-xl border border-cyan-500/40 rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.8),0_0_20px_rgba(6,182,212,0.2)] text-left z-50 pointer-events-auto"
+            className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 p-3 bg-[var(--color-surface)] backdrop-blur-xl border border-[var(--color-border)] rounded-2xl shadow-sm text-left z-50 pointer-events-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-1.5 mb-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
-              <h5 className="font-bold text-white text-xs">{info.title}</h5>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#7B6FE0] animate-pulse"></span>
+              <h5 className="font-bold text-[var(--color-text-main)] text-xs">{info.title}</h5>
             </div>
-            <p className="text-[11px] text-slate-300 leading-relaxed mb-2 font-sans">
+            <p className="text-[11px] text-[var(--color-text-secondary)] leading-relaxed mb-2 font-sans">
               {info.definition}
             </p>
-            <div className="p-2 rounded-xl bg-purple-950/40 border border-purple-500/30 text-[10px] text-purple-200 flex items-start gap-1.5">
-              <Sparkles className="w-3 h-3 text-cyan-400 shrink-0 mt-0.5" />
+            <div className="p-2 rounded-xl bg-[var(--color-card-lavender)] border border-[var(--color-border)] text-[10px] text-[#5243A8] flex items-start gap-1.5">
+              <Sparkles className="w-3 h-3 text-[#4338CA] shrink-0 mt-0.5" />
               <span>{info.finnyTip}</span>
             </div>
             {/* Tooltip Downward Arrow Tail */}
-            <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-[#081224] border-r border-b border-cyan-500/40 transform rotate-45"></div>
+            <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-[var(--color-surface)] border-r border-b border-[var(--color-border)] transform rotate-45"></div>
           </motion.div>
         )}
       </AnimatePresence>

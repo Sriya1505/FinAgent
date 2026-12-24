@@ -102,17 +102,16 @@ export default function App() {
   // 1. Initializing Session Loading State
   if (isVerifyingSession) {
     return (
-      <div className="min-h-screen bg-[#030712] flex items-center justify-center p-6 text-center font-mono">
+      <div className="min-h-screen bg-[var(--color-bg)] flex items-center justify-center p-6 text-center">
         <div className="space-y-4">
           <div className="relative w-12 h-12 mx-auto">
-            <div className="w-12 h-12 rounded-full border-2 border-cyan-500/20 border-t-cyan-400 animate-spin"></div>
-            <div className="absolute inset-0 rounded-full blur-md bg-cyan-500/20"></div>
+            <div className="w-12 h-12 rounded-full border-2 border-[var(--color-border)] border-t-[var(--color-text-main)] animate-spin"></div>
           </div>
           <div className="space-y-1">
-            <p className="text-xs font-bold text-cyan-400 uppercase tracking-widest glow-text-cyan">
+            <p className="text-xs font-medium text-[var(--color-text-main)] uppercase tracking-widest">
               Verifying Encrypted Session...
             </p>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-[var(--color-text-secondary)]">
               Deterministic Python Security Handshake
             </p>
           </div>
@@ -188,7 +187,7 @@ export default function App() {
 
   return (
     <FinnyProvider>
-      <div className="flex min-h-screen bg-[#040814] bg-cyber-radial cyber-grid-pattern font-sans text-slate-100 antialiased selection:bg-cyan-500 selection:text-black print:bg-white print:text-slate-900 print:block print:min-h-0 overflow-x-hidden">
+      <div className="flex min-h-screen bg-[var(--color-bg)] text-[var(--color-text-main)] antialiased selection:bg-[var(--color-primary)] selection:text-[var(--color-text-main)] print:bg-white print:text-[#28254A] print:block print:min-h-0 overflow-x-hidden">
         {/* Sidebar Navigation with User Profile & Logout */}
         <Sidebar 
           activeTab={activeTab} 

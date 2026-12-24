@@ -381,28 +381,28 @@ export default function FinnyCompanion({ currentUser, refreshKey, onNavigate }) 
         {/* Context-Aware Speech Bubble Popup (Desktop only - prevents mobile content overlap) */}
         {showSpeechBubble && speechBubble && !isOpen && (
           <div 
-            className="hidden sm:block mb-3 max-w-xs sm:max-w-sm p-3.5 rounded-2xl bg-[#091325]/95 border border-purple-500/40 text-slate-100 text-xs shadow-[0_10px_35px_rgba(168,85,247,0.3)] backdrop-blur-xl pointer-events-auto relative animate-fadeIn transition-all"
+            className="hidden sm:block mb-3 max-w-xs sm:max-w-sm p-3.5 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text-main)] text-xs shadow-[0_8px_24px_rgba(40,37,74,0.10)] backdrop-blur-xl pointer-events-auto relative animate-fadeIn transition-all"
             onMouseEnter={() => {
               if (speechTimeoutRef.current) clearTimeout(speechTimeoutRef.current);
             }}
           >
             <div className="flex items-start justify-between gap-2 mb-1">
-              <span className="font-bold text-purple-300 font-mono text-[11px] flex items-center gap-1">
+              <span className="font-bold text-[#5243A8] tabular-nums text-[11px] flex items-center gap-1">
                 <span>🐻</span> Finny says:
               </span>
               <button
                 onClick={() => setShowSpeechBubble(false)}
-                className="text-slate-400 hover:text-white p-0.5 cursor-pointer min-w-[28px] min-h-[28px] flex items-center justify-center"
+                className="text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] p-0.5 cursor-pointer min-w-[28px] min-h-[28px] flex items-center justify-center"
                 title="Dismiss tip"
                 aria-label="Dismiss tip"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             </div>
-            <p className="text-slate-200 leading-relaxed font-sans">
+            <p className="text-[var(--color-text-main)] leading-relaxed font-sans">
               {speechBubble}
             </p>
-            <div className="absolute -bottom-2 right-8 w-4 h-4 bg-[#091325] border-r border-b border-purple-500/40 transform rotate-45"></div>
+            <div className="absolute -bottom-2 right-8 w-4 h-4 bg-[var(--color-surface)] border-r border-b border-[var(--color-border)] transform rotate-45"></div>
           </div>
         )}
 
@@ -418,20 +418,20 @@ export default function FinnyCompanion({ currentUser, refreshKey, onNavigate }) 
             aria-label="Chat with Finny"
           >
             {/* Ambient Halo */}
-            <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-purple-500/40 via-cyan-500/30 to-blue-500/40 blur-xl opacity-75 group-hover:opacity-100 transition-opacity"></div>
+            <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-[#C9C2FF]/50 via-[#D6ECFF]/40 to-[#D9F5E8]/45 blur-xl opacity-75 group-hover:opacity-100 transition-opacity"></div>
             
             {/* Mascot Base Button */}
-            <div className="relative w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-gradient-to-b from-[#1a1233] to-[#090d18] border-2 border-purple-400/50 shadow-[0_0_25px_rgba(192,132,252,0.4)] flex items-center justify-center overflow-visible hover:border-cyan-400 transition-colors">
+            <div className="relative w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-[var(--color-card-lavender)] border-2 border-[var(--color-border)] shadow-xs flex items-center justify-center overflow-visible hover:border-[var(--color-border-strong)] transition-colors">
               <FinnyAvatar 
                 state={isOpen ? (isStreaming ? 'talking' : 'idle') : finnyState} 
                 size="md" 
                 className="w-12 h-12 sm:w-16 sm:h-16" 
               />
-              <span className="absolute bottom-1 right-1 w-3 sm:w-3.5 h-3 sm:h-3.5 rounded-full bg-emerald-400 border-2 border-[#090d18] shadow-[0_0_8px_rgba(52,211,153,0.8)]"></span>
+              <span className="absolute bottom-1 right-1 w-3 sm:w-3.5 h-3 sm:h-3.5 rounded-full bg-[#269B6C] border-2 border-[var(--color-border)] shadow-xs"></span>
             </div>
 
             {!isOpen && (
-              <span className="hidden sm:inline-block absolute -top-7 right-0 px-2 py-0.5 rounded-md bg-purple-950/90 text-[10px] font-mono text-purple-200 border border-purple-500/30 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-md">
+              <span className="hidden sm:inline-block absolute -top-7 right-0 px-2 py-0.5 rounded-md bg-[var(--color-card-lavender)] text-[10px] tabular-nums text-[#5243A8] border border-[var(--color-border)] whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-md">
                 Ask Finny 🐻✨
               </span>
             )}
@@ -442,31 +442,31 @@ export default function FinnyCompanion({ currentUser, refreshKey, onNavigate }) 
       {/* ================= 2. INTERACTIVE CHAT DRAWER / WINDOW ================= */}
       {isOpen && (
         <div 
-          className={`fixed inset-x-0 bottom-0 sm:inset-auto sm:bottom-24 sm:right-6 z-50 bg-[#091325]/95 backdrop-blur-2xl border-t sm:border border-purple-500/30 rounded-t-3xl sm:rounded-3xl shadow-[0_-15px_40px_rgba(0,0,0,0.8)] sm:shadow-[0_20px_60px_rgba(0,0,0,0.8)] flex flex-col overflow-hidden transition-all duration-300 font-sans ${
+          className={`fixed inset-x-0 bottom-0 sm:inset-auto sm:bottom-24 sm:right-6 z-50 bg-[var(--color-surface)] backdrop-blur-2xl border-t sm:border border-[var(--color-border)] rounded-t-3xl sm:rounded-3xl shadow-[0_-8px_28px_rgba(40,37,74,0.10)] sm:shadow-[0_16px_40px_rgba(40,37,74,0.12)] flex flex-col overflow-hidden transition-all duration-300 font-sans ${
             isMinimized 
               ? 'h-16 w-full sm:w-80' 
               : 'w-full sm:w-[440px] h-[85dvh] sm:h-[600px] max-h-[88dvh] sm:max-h-[85vh]'
           }`}
         >
           {/* Top Bar Header */}
-          <div className="p-4 bg-gradient-to-r from-[#170e30] via-[#0d162f] to-[#081226] border-b border-purple-500/20 flex items-center justify-between shrink-0">
+          <div className="p-4 bg-[var(--color-card-lavender)] border-b border-[var(--color-border)] flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-purple-950/80 border border-purple-400/40 flex items-center justify-center shadow-[0_0_12px_rgba(192,132,252,0.3)]">
+              <div className="w-9 h-9 rounded-xl bg-[var(--color-card-lavender)] border border-[var(--color-border)] flex items-center justify-center shadow-xs">
                 <FinnyAvatar state={isStreaming ? 'talking' : finnyState} size="sm" className="w-8 h-8" />
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
-                  <h3 className="font-extrabold text-white text-sm">Finny</h3>
+                  <h3 className="font-extrabold text-[var(--color-text-main)] text-sm">Finny</h3>
                 </div>
-                <p className="text-[10px] text-cyan-400 font-mono flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <p className="text-[10px] text-[#4338CA] tabular-nums flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#269B6C] animate-pulse"></span>
                   Active Companion
                 </p>
               </div>
             </div>
 
             {/* Header Controls */}
-            <div className="flex items-center gap-1 text-slate-400">
+            <div className="flex items-center gap-1 text-[var(--color-text-secondary)]">
               {/* Maximize to full screen ChatGPT Assistant page */}
               {onNavigate && (
                 <button
@@ -475,24 +475,24 @@ export default function FinnyCompanion({ currentUser, refreshKey, onNavigate }) 
                     setIsOpen(false);
                     onNavigate('assistant');
                   }}
-                  className="p-1.5 hover:text-cyan-300 hover:bg-cyan-500/10 rounded-lg transition-colors cursor-pointer"
+                  className="p-1.5 hover:text-[var(--color-text-main)] hover:bg-[var(--color-accent-sky)] rounded-lg transition-colors cursor-pointer"
                   title="Open Full-Screen ChatGPT View"
                 >
-                  <ExternalLink className="w-4 h-4 text-cyan-400" />
+                  <ExternalLink className="w-4 h-4 text-[#4338CA]" />
                 </button>
               )}
 
               <button
                 onClick={toggleMute}
-                className="p-1.5 hover:text-white hover:bg-white/5 rounded-lg transition-colors cursor-pointer"
+                className="p-1.5 hover:text-[var(--color-text-main)] hover:bg-[var(--color-sidebar)] rounded-lg transition-colors cursor-pointer"
                 title={isMuted ? 'Unmute sounds' : 'Mute sounds'}
               >
-                {isMuted ? <VolumeX className="w-4 h-4 text-slate-500" /> : <Volume2 className="w-4 h-4 text-cyan-400" />}
+                {isMuted ? <VolumeX className="w-4 h-4 text-[var(--color-text-secondary)]" /> : <Volume2 className="w-4 h-4 text-[#4338CA]" />}
               </button>
 
               <button
                 onClick={clearChat}
-                className="p-1.5 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors cursor-pointer"
+                className="p-1.5 hover:text-[var(--color-outflow)] hover:bg-[var(--color-accent-peach)] rounded-lg transition-colors cursor-pointer"
                 title="Clear chat history"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -500,7 +500,7 @@ export default function FinnyCompanion({ currentUser, refreshKey, onNavigate }) 
 
               <button
                 onClick={() => setIsMinimized(prev => !prev)}
-                className="p-1.5 hover:text-white hover:bg-white/5 rounded-lg transition-colors cursor-pointer"
+                className="p-1.5 hover:text-[var(--color-text-main)] hover:bg-[var(--color-sidebar)] rounded-lg transition-colors cursor-pointer"
                 title={isMinimized ? 'Expand' : 'Minimize'}
               >
                 {isMinimized ? <Maximize2 className="w-3.5 h-3.5" /> : <Minimize2 className="w-3.5 h-3.5" />}
@@ -508,7 +508,7 @@ export default function FinnyCompanion({ currentUser, refreshKey, onNavigate }) 
 
               <button
                 onClick={() => setIsOpen(false)}
-                className="p-1.5 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors cursor-pointer"
+                className="p-1.5 hover:text-[var(--color-outflow)] hover:bg-[var(--color-accent-peach)] rounded-lg transition-colors cursor-pointer"
                 title="Close"
               >
                 <X className="w-4 h-4" />
@@ -519,20 +519,20 @@ export default function FinnyCompanion({ currentUser, refreshKey, onNavigate }) 
           {!isMinimized && (
             <>
               {/* Frontier Multi-Agent Selector Strip */}
-              <div className="px-3 py-1.5 bg-[#050b16] border-b border-purple-500/15 flex items-center gap-1.5 overflow-x-auto text-[10px] font-mono">
-                <span className="text-slate-400 shrink-0 flex items-center gap-1">
-                  <Bot className="w-3 h-3 text-cyan-400" />
+              <div className="px-3 py-1.5 bg-[var(--color-bg)] border-b border-[var(--color-border)] flex items-center gap-1.5 overflow-x-auto text-[10px] tabular-nums">
+                <span className="text-[var(--color-text-secondary)] shrink-0 flex items-center gap-1">
+                  <Bot className="w-3 h-3 text-[#4338CA]" />
                   Model:
                 </span>
                 {[
-                  { id: 'auto', label: '⚡ Auto', color: 'text-cyan-300 border-cyan-500/40 bg-cyan-950/50' },
-                  { id: 'o3mini', label: '🧠 o3-mini', color: 'text-indigo-300 border-indigo-500/40 bg-indigo-950/50' },
-                  { id: 'gpt4', label: '🟢 GPT-4o', color: 'text-emerald-300 border-emerald-500/40 bg-emerald-950/50' },
-                  { id: 'claude37', label: '🟣 Claude 3.7', color: 'text-purple-300 border-purple-500/40 bg-purple-950/50' },
-                  { id: 'claude', label: '🟠 Claude 3.5', color: 'text-amber-300 border-amber-500/40 bg-amber-950/50' },
-                  { id: 'gemini25', label: '🔵 Gemini 2.5', color: 'text-blue-300 border-blue-500/40 bg-blue-950/50' },
-                  { id: 'gemini', label: '⚡ Gemini 2.0', color: 'text-sky-300 border-sky-500/40 bg-sky-950/50' },
-                  { id: 'deepseek', label: '🌌 DeepSeek-R1', color: 'text-violet-300 border-violet-500/40 bg-violet-950/50' }
+                  { id: 'auto', label: '⚡ Auto', color: 'text-[#4338CA] border-[var(--color-border)] bg-[var(--color-accent-sky)]' },
+                  { id: 'o3mini', label: '🧠 o3-mini', color: 'text-[#5243A8] border-[var(--color-border)] bg-[var(--color-card-lavender)]' },
+                  { id: 'gpt4', label: '🟢 GPT-4o', color: 'text-[var(--color-inflow)] border-[#B2E3CA] bg-[var(--color-accent-mint)]' },
+                  { id: 'claude37', label: '🟣 Claude 3.7', color: 'text-[#5243A8] border-[var(--color-border)] bg-[var(--color-card-lavender)]' },
+                  { id: 'claude', label: '🟠 Claude 3.5', color: 'text-[var(--color-warning-text)] border-[#EBD89B] bg-[var(--color-accent-butter)]' },
+                  { id: 'gemini25', label: '🔵 Gemini 2.5', color: 'text-[#4338CA] border-[var(--color-border)] bg-[var(--color-accent-sky)]' },
+                  { id: 'gemini', label: '⚡ Gemini 2.0', color: 'text-[#4338CA] border-[var(--color-border)] bg-[var(--color-accent-sky)]' },
+                  { id: 'deepseek', label: '🌌 DeepSeek-R1', color: 'text-[#5243A8] border-[var(--color-border)] bg-[var(--color-card-lavender)]' }
                 ].map(m => {
                   const active = companionModel === m.id;
                   return (
@@ -542,8 +542,8 @@ export default function FinnyCompanion({ currentUser, refreshKey, onNavigate }) 
                       onClick={() => setCompanionModel(m.id)}
                       className={`px-2 py-0.5 rounded-lg border transition-all cursor-pointer shrink-0 ${
                         active 
-                          ? `${m.color} font-bold shadow-[0_0_8px_rgba(168,85,247,0.3)]` 
-                          : 'border-slate-800 text-slate-500 hover:text-slate-300'
+                          ? `${m.color} font-bold shadow-xs` 
+                          : 'border-[var(--color-border)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-secondary)]'
                       }`}
                     >
                       {m.label}
@@ -554,16 +554,16 @@ export default function FinnyCompanion({ currentUser, refreshKey, onNavigate }) 
 
               {/* Financial Quick Status Strip */}
               {finData && (
-                <div className="px-4 py-2 bg-[#050b16] border-b border-purple-500/15 flex items-center justify-between text-[11px] font-mono">
+                <div className="px-4 py-2 bg-[var(--color-bg)] border-b border-[var(--color-border)] flex items-center justify-between text-[11px] tabular-nums">
                   <div className="flex items-center gap-2">
-                    <span className="text-slate-400">Balance:</span>
-                    <strong className="text-emerald-400 font-bold">
+                    <span className="text-[var(--color-text-secondary)]">Balance:</span>
+                    <strong className="text-[var(--color-inflow)] font-bold">
                       ₹{(finData.current_balance || 0).toLocaleString('en-IN')}
                     </strong>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-slate-400">Savings Rate:</span>
-                    <strong className="text-cyan-400 font-bold">
+                    <span className="text-[var(--color-text-secondary)]">Savings Rate:</span>
+                    <strong className="text-[#4338CA] font-bold">
                       {(finData.savings_rate_pct || 0).toFixed(0)}%
                     </strong>
                   </div>
@@ -571,7 +571,7 @@ export default function FinnyCompanion({ currentUser, refreshKey, onNavigate }) 
               )}
 
               {/* Message Feed with MarkdownRenderer */}
-              <div className="flex-1 p-4 overflow-y-auto space-y-3.5 bg-gradient-to-b from-[#091325]/70 to-[#050a14]">
+              <div className="flex-1 p-4 overflow-y-auto space-y-3.5 bg-[var(--color-surface)]">
                 {messages.map((msg, idx) => {
                   const isFinny = msg.role === 'assistant';
                   return (
@@ -580,7 +580,7 @@ export default function FinnyCompanion({ currentUser, refreshKey, onNavigate }) 
                       className={`flex gap-2.5 ${isFinny ? 'items-start' : 'items-end justify-end'}`}
                     >
                       {isFinny && (
-                        <div className="w-7 h-7 rounded-lg bg-purple-900/60 border border-purple-500/30 flex items-center justify-center shrink-0 mt-0.5">
+                        <div className="w-7 h-7 rounded-lg bg-[var(--color-card-lavender)] border border-[var(--color-border)] flex items-center justify-center shrink-0 mt-0.5">
                           <span className="text-xs">🐻</span>
                         </div>
                       )}
@@ -589,8 +589,8 @@ export default function FinnyCompanion({ currentUser, refreshKey, onNavigate }) 
                         <div 
                           className={`p-3 rounded-2xl text-xs leading-relaxed shadow-sm ${
                             isFinny 
-                              ? 'bg-[#0f1d38] border border-purple-500/25 text-slate-100 rounded-tl-xs' 
-                              : 'bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-medium rounded-tr-xs shadow-[0_0_15px_rgba(6,182,212,0.2)]'
+                              ? 'bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text-main)] rounded-tl-xs' 
+                              : 'bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] border border-[var(--color-border-strong)] text-[var(--color-text-main)] font-medium rounded-tr-xs shadow-xs'
                           }`}
                         >
                           {isFinny ? (
@@ -600,23 +600,23 @@ export default function FinnyCompanion({ currentUser, refreshKey, onNavigate }) 
                           )}
 
                           {isStreaming && idx === messages.length - 1 && isFinny && (
-                            <span className="inline-block w-1.5 h-3.5 bg-cyan-400 ml-1 animate-pulse"></span>
+                            <span className="inline-block w-1.5 h-3.5 bg-[#7B6FE0] ml-1 animate-pulse"></span>
                           )}
                         </div>
 
                         {/* Verified Math Proof Badge */}
                         {isFinny && msg.proof && (
-                          <div className="flex items-center justify-between text-[10px] text-cyan-400/80 font-mono px-1">
+                          <div className="flex items-center justify-between text-[10px] text-[#4338CA] tabular-nums px-1">
                             <span className="flex items-center gap-1">
-                              <ShieldCheck className="w-3 h-3 text-cyan-400" />
+                              <ShieldCheck className="w-3 h-3 text-[#4338CA]" />
                               {msg.proof}
                             </span>
                             <button
                               type="button"
                               onClick={() => copyText(msg.content, msg.message_id || idx)}
-                              className="text-slate-400 hover:text-white"
+                              className="text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)]"
                             >
-                              {copiedId === (msg.message_id || idx) ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                              {copiedId === (msg.message_id || idx) ? <Check className="w-3 h-3 text-[var(--color-inflow)]" /> : <Copy className="w-3 h-3" />}
                             </button>
                           </div>
                         )}
@@ -629,14 +629,14 @@ export default function FinnyCompanion({ currentUser, refreshKey, onNavigate }) 
               </div>
 
               {/* Quick Action Suggestion Chips */}
-              <div className="p-2.5 bg-[#050b16] border-t border-purple-500/15 overflow-x-auto flex items-center gap-1.5">
+              <div className="p-2.5 bg-[var(--color-bg)] border-t border-[var(--color-border)] overflow-x-auto flex items-center gap-1.5">
                 {quickActions.map((act, idx) => (
                   <button
                     key={idx}
                     type="button"
                     onClick={() => handleSendMessage(act.query)}
                     disabled={isStreaming}
-                    className="px-2.5 py-1 text-[11px] rounded-lg bg-slate-900/80 hover:bg-purple-950/70 border border-slate-700/60 hover:border-purple-400/50 text-slate-300 hover:text-purple-200 whitespace-nowrap transition-all font-mono cursor-pointer shrink-0 disabled:opacity-50"
+                    className="px-2.5 py-1 text-[11px] rounded-lg bg-[var(--color-bg)] hover:bg-[var(--color-primary)] border border-[var(--color-border)] hover:border-[var(--color-border-strong)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] whitespace-nowrap transition-all tabular-nums cursor-pointer shrink-0 disabled:opacity-50"
                   >
                     {act.label}
                   </button>
@@ -649,7 +649,7 @@ export default function FinnyCompanion({ currentUser, refreshKey, onNavigate }) 
                   e.preventDefault();
                   handleSendMessage();
                 }}
-                className="p-3 bg-[#081224] border-t border-purple-500/20 flex items-center gap-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+                className="p-3 bg-[var(--color-surface)] border-t border-[var(--color-border)] flex items-center gap-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
               >
                 <input
                   type="text"
@@ -657,16 +657,16 @@ export default function FinnyCompanion({ currentUser, refreshKey, onNavigate }) 
                   onChange={(e) => setInputMessage(e.target.value)}
                   placeholder={`Ask Finny coding, math, science, or your money...`}
                   disabled={isStreaming}
-                  className="flex-1 bg-[#040814] border border-slate-800 focus:border-purple-400 focus:ring-1 focus:ring-purple-400 rounded-xl px-3.5 py-2.5 text-xs text-slate-100 placeholder-slate-500 outline-none transition-all font-sans min-h-[44px]"
+                  className="flex-1 bg-[var(--color-bg)] border border-[var(--color-border)] focus:border-[var(--color-focus-ring)] focus:ring-1 focus:ring-[var(--color-primary)]/50 rounded-xl px-3.5 py-2.5 text-xs text-[var(--color-text-main)] placeholder-[var(--color-text-secondary)]/70 outline-none transition-all font-sans min-h-[44px]"
                 />
                 <button
                   type="submit"
                   disabled={!inputMessage.trim() || isStreaming}
-                  className="p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-gradient-to-r from-purple-500 to-cyan-500 hover:from-purple-400 hover:to-cyan-400 text-slate-950 font-bold transition-all shadow-[0_0_15px_rgba(168,85,247,0.3)] disabled:opacity-40 disabled:pointer-events-none cursor-pointer shrink-0"
+                  className="p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] border border-[var(--color-border-strong)] text-[var(--color-text-main)] font-bold transition-all shadow-xs disabled:opacity-40 disabled:pointer-events-none cursor-pointer shrink-0"
                   title="Send message"
                   aria-label="Send message"
                 >
-                  <Send className="w-4 h-4 fill-slate-950" />
+                  <Send className="w-4 h-4 fill-[var(--color-text-main)]" />
                 </button>
               </form>
             </>

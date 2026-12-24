@@ -222,14 +222,14 @@ export default function Evaluation() {
       <div className="p-16 flex items-center justify-center min-h-[60vh]">
         <div className="flex flex-col items-center gap-4">
           <div className="relative">
-            <div className="w-12 h-12 rounded-full border-2 border-cyan-500/20 border-t-cyan-400 animate-spin"></div>
-            <div className="absolute inset-0 rounded-full blur-md bg-cyan-500/20"></div>
+            <div className="w-12 h-12 rounded-full border-2 border-[var(--color-border)] border-t-cyan-400 animate-spin"></div>
+            <div className="absolute inset-0 rounded-full blur-md bg-[var(--color-accent-sky)]"></div>
           </div>
-          <div className="text-center font-mono">
-            <p className="text-xs font-bold text-cyan-400 glow-text-cyan tracking-wider uppercase">
+          <div className="text-center tabular-nums">
+            <p className="text-xs font-bold text-[#4338CA]  tracking-wider uppercase">
               Initializing Neural Telemetry Engine...
             </p>
-            <p className="text-[11px] text-slate-400 mt-0.5">
+            <p className="text-[11px] text-[var(--color-text-secondary)] mt-0.5">
               Syncing model weights and deterministic proofs
             </p>
           </div>
@@ -275,52 +275,52 @@ export default function Evaluation() {
     <div className="p-4 sm:p-6 md:p-8 space-y-6 sm:space-y-8 max-w-7xl mx-auto overflow-x-hidden">
       
       {/* ================= CREATIVE HERO TELEMETRY HUD ================= */}
-      <div className="glass-panel-glow hud-corner p-6 sm:p-8 rounded-3xl border border-cyan-500/30 relative overflow-hidden shadow-2xl bg-gradient-to-br from-[#071329]/90 via-[#050c1b]/95 to-[#040814]">
-        <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent"></div>
-        <div className="absolute -top-24 -right-24 w-72 h-72 bg-cyan-500/10 rounded-full blur-[100px] pointer-events-none"></div>
+      <div className="glass-panel-glow hud-corner p-6 sm:p-8 rounded-3xl border border-[var(--color-border)] relative overflow-hidden shadow-2xl bg-[var(--color-surface)]">
+        <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[var(--color-primary)] to-transparent"></div>
+        <div className="absolute -top-24 -right-24 w-72 h-72 bg-[var(--color-accent-sky)] rounded-full blur-[100px] pointer-events-none"></div>
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-3">
             {/* Top Telemetry Pills */}
-            <div className="flex flex-wrap items-center gap-2 font-mono">
-              <span className="px-3 py-1 text-[11px] font-bold bg-cyan-500/15 text-cyan-300 rounded-full border border-cyan-500/30 flex items-center gap-1.5 uppercase shadow-[0_0_12px_rgba(6,182,212,0.2)]">
-                <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+            <div className="flex flex-wrap items-center gap-2 tabular-nums">
+              <span className="px-3 py-1 text-[11px] font-bold bg-[var(--color-accent-sky)] text-[#4338CA] rounded-full border border-[var(--color-border)] flex items-center gap-1.5 uppercase shadow-xs">
+                <span className="w-2 h-2 rounded-full bg-[#7B6FE0] animate-pulse"></span>
                 Neural Core Active
               </span>
-              <span className="px-2.5 py-1 text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 rounded-full border border-emerald-500/30 flex items-center gap-1">
-                <Zap className="w-3 h-3 text-emerald-400" />
+              <span className="px-2.5 py-1 text-[10px] font-semibold bg-[var(--color-accent-mint)] text-[var(--color-inflow)] rounded-full border border-[#B2E3CA] flex items-center gap-1">
+                <Zap className="w-3 h-3 text-[var(--color-inflow)]" />
                 Latency: 12ms
               </span>
-              <span className="px-2.5 py-1 text-[10px] font-semibold bg-blue-500/15 text-blue-300 rounded-full border border-blue-500/30 flex items-center gap-1">
-                <ShieldCheck className="w-3 h-3 text-blue-400" />
+              <span className="px-2.5 py-1 text-[10px] font-semibold bg-[var(--color-accent-sky)] text-[#4338CA] rounded-full border border-[var(--color-border)] flex items-center gap-1">
+                <ShieldCheck className="w-3 h-3 text-[#4338CA]" />
                 Deterministic Arithmetic Verified
               </span>
             </div>
 
             {/* Creative Title */}
             <div>
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight">
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[var(--color-text-main)] tracking-tight">
                 Neural Intelligence Matrix
               </h1>
             </div>
           </div>
 
           {/* Quick Stats Grid */}
-          <div className="grid grid-cols-2 gap-3 min-w-[280px] font-mono">
-            <div className="bg-[#050c18]/80 p-3.5 rounded-2xl border border-cyan-500/20 backdrop-blur-md">
-              <span className="text-[10px] text-slate-400 uppercase block font-semibold">Active Models</span>
-              <span className="text-xl font-black text-cyan-400 glow-text-cyan">3 Production</span>
+          <div className="grid grid-cols-2 gap-3 min-w-[280px] tabular-nums">
+            <div className="bg-[var(--color-bg)] p-3.5 rounded-2xl border border-[var(--color-border)] backdrop-blur-md">
+              <span className="text-[10px] text-[var(--color-text-secondary)] uppercase block font-semibold">Active Models</span>
+              <span className="text-xl font-black text-[#4338CA] amount-display">3 Production</span>
             </div>
-            <div className="bg-[#050c18]/80 p-3.5 rounded-2xl border border-emerald-500/20 backdrop-blur-md">
-              <span className="text-[10px] text-slate-400 uppercase block font-semibold">Hallucination Rate</span>
-              <span className="text-xl font-black text-emerald-400 glow-text-cyan">0.0%</span>
+            <div className="bg-[var(--color-bg)] p-3.5 rounded-2xl border border-[#B2E3CA] backdrop-blur-md">
+              <span className="text-[10px] text-[var(--color-text-secondary)] uppercase block font-semibold">Hallucination Rate</span>
+              <span className="text-xl font-black text-[var(--color-inflow)] amount-display">0.0%</span>
             </div>
           </div>
         </div>
 
         {/* Model Section Filter Switcher */}
-        <div className="mt-8 pt-5 border-t border-cyan-500/15 flex items-center gap-2 overflow-x-auto pb-1 text-xs font-mono">
-          <span className="text-slate-400 text-[11px] uppercase mr-2 hidden sm:inline">Inspect:</span>
+        <div className="mt-8 pt-5 border-t border-[var(--color-border)] flex items-center gap-2 overflow-x-auto pb-1 text-xs tabular-nums">
+          <span className="text-[var(--color-text-secondary)] text-[11px] uppercase mr-2 hidden sm:inline">Inspect:</span>
           {[
             { id: 'all', label: 'All Models Matrix', icon: Layers },
             { id: 'categorization', label: 'NLP Categorizer', icon: Atom },
@@ -341,8 +341,8 @@ export default function Evaluation() {
                 }}
                 className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl transition-all whitespace-nowrap cursor-pointer ${
                   isActive
-                    ? 'bg-gradient-to-r from-cyan-500/20 to-blue-600/30 text-cyan-300 border border-cyan-400/50 shadow-[0_0_15px_rgba(6,182,212,0.25)] font-bold'
-                    : 'bg-slate-900/60 text-slate-400 hover:text-white border border-slate-800'
+                    ? 'bg-[var(--color-accent-lavender)] text-[#4338CA] border border-[var(--color-border)] shadow-xs font-bold'
+                    : 'bg-[var(--color-bg)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] border border-[var(--color-border)]'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -355,16 +355,16 @@ export default function Evaluation() {
 
       {/* ================= INTERACTIVE MODEL PLAYGROUND ================= */}
       {activeFilter !== 'agents' && (
-        <div className="glass-panel hud-corner p-6 sm:p-7 rounded-3xl border border-cyan-500/25 space-y-5 bg-[#060e1d]/90">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-cyan-500/15">
+        <div className="glass-panel hud-corner p-6 sm:p-7 rounded-3xl border border-[var(--color-border)] space-y-5 bg-[var(--color-surface)]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-[var(--color-border)]">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-cyan-400 to-blue-600 flex items-center justify-center text-white shadow-[0_0_15px_rgba(6,182,212,0.4)]">
-                <Play className="w-4 h-4 text-white fill-white ml-0.5" />
+              <div className="w-10 h-10 rounded-2xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] border border-[var(--color-border-strong)] flex items-center justify-center text-[var(--color-text-main)] shadow-xs">
+                <Play className="w-4 h-4 text-[var(--color-text-main)] fill-white ml-0.5" />
               </div>
               <div>
-                <h2 className="text-lg font-bold text-white flex items-center gap-2">
+                <h2 className="text-lg font-bold text-[var(--color-text-main)] flex items-center gap-2">
                   Live Model Inference Sandbox
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 uppercase">
+                  <span className="text-[10px] tabular-nums px-2 py-0.5 rounded-full bg-[var(--color-accent-sky)] text-[#4338CA] border border-[var(--color-border)] uppercase">
                     Interactive
                   </span>
                 </h2>
@@ -372,14 +372,14 @@ export default function Evaluation() {
             </div>
 
             {/* Model Switcher inside Sandbox */}
-            <div className="flex items-center gap-1.5 p-1 bg-[#040814] rounded-2xl border border-cyan-500/20 font-mono text-xs">
+            <div className="flex items-center gap-1.5 p-1 bg-[var(--color-bg)] rounded-2xl border border-[var(--color-border)] tabular-nums text-xs">
               <button
                 type="button"
                 onClick={() => setSandboxModel('categorizer')}
                 className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 ${
                   sandboxModel === 'categorizer'
-                    ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 font-bold shadow-[0_0_10px_rgba(6,182,212,0.2)]'
-                    : 'text-slate-400 hover:text-slate-200'
+                    ? 'bg-[var(--color-accent-sky)] text-[#4338CA] border border-[var(--color-border)] font-bold shadow-xs'
+                    : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)]'
                 }`}
               >
                 <Atom className="w-3.5 h-3.5" />
@@ -390,8 +390,8 @@ export default function Evaluation() {
                 onClick={() => setSandboxModel('forecaster')}
                 className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 ${
                   sandboxModel === 'forecaster'
-                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-bold shadow-[0_0_10px_rgba(52,211,153,0.2)]'
-                    : 'text-slate-400 hover:text-slate-200'
+                    ? 'bg-[var(--color-accent-mint)] text-[var(--color-inflow)] border border-[#B2E3CA] font-bold shadow-xs'
+                    : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)]'
                 }`}
               >
                 <TrendingUp className="w-3.5 h-3.5" />
@@ -402,8 +402,8 @@ export default function Evaluation() {
                 onClick={() => setSandboxModel('anomaly')}
                 className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 ${
                   sandboxModel === 'anomaly'
-                    ? 'bg-rose-500/20 text-rose-300 border border-rose-400/40 font-bold shadow-[0_0_10px_rgba(244,63,94,0.2)]'
-                    : 'text-slate-400 hover:text-slate-200'
+                    ? 'bg-[var(--color-accent-peach)] text-[var(--color-outflow)] border border-[#F2BEB0] font-bold shadow-xs'
+                    : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)]'
                 }`}
               >
                 <Crosshair className="w-3.5 h-3.5" />
@@ -417,10 +417,10 @@ export default function Evaluation() {
             <div className="space-y-4 animate-fadeIn">
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono font-bold text-cyan-400 uppercase tracking-wider block">
+                  <span className="text-[10px] tabular-nums font-bold text-[#4338CA] uppercase tracking-wider block">
                     Your Recorded Ledger Transactions (Click to Execute NLP):
                   </span>
-                  <span className="text-[10px] font-mono text-slate-400">
+                  <span className="text-[10px] tabular-nums text-[var(--color-text-secondary)]">
                     {userExpenseTxs.length > 0 ? `${userExpenseTxs.length} Recorded Entries` : 'Awaiting User Entries'}
                   </span>
                 </div>
@@ -436,17 +436,17 @@ export default function Evaluation() {
                             setTestDescription(queryText);
                             handleTestInference(queryText);
                           }}
-                          className="px-3 py-1.5 rounded-xl text-xs bg-slate-900/80 hover:bg-cyan-950/60 border border-slate-700/60 hover:border-cyan-400/50 text-slate-300 hover:text-cyan-200 transition-all font-mono cursor-pointer flex items-center gap-1.5 shadow-xs"
+                          className="px-3 py-1.5 rounded-xl text-xs bg-[var(--color-bg)] hover:bg-[#C4E4FF] border border-[var(--color-border)] hover:border-[var(--color-border-strong)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] transition-all tabular-nums cursor-pointer flex items-center gap-1.5 shadow-xs"
                         >
-                          <Receipt className="w-3 h-3 text-cyan-400" />
+                          <Receipt className="w-3 h-3 text-[#4338CA]" />
                           <span>{t.description || t.category} · ₹{Number(t.amount || 0).toLocaleString('en-IN')}</span>
                         </button>
                       );
                     })}
                   </div>
                 ) : (
-                  <div className="p-3 bg-cyan-500/10 border border-cyan-500/20 rounded-xl text-xs font-mono text-cyan-300 flex items-center gap-2">
-                    <Receipt className="w-4 h-4 text-cyan-400 shrink-0" />
+                  <div className="p-3 bg-[var(--color-accent-sky)] border border-[var(--color-border)] rounded-xl text-xs tabular-nums text-[#4338CA] flex items-center gap-2">
+                    <Receipt className="w-4 h-4 text-[#4338CA] shrink-0" />
                     <span>No recorded expense transactions yet. Type any transaction description below to run live vector inference on your inputs.</span>
                   </div>
                 )}
@@ -466,13 +466,13 @@ export default function Evaluation() {
                     value={testDescription}
                     onChange={(e) => setTestDescription(e.target.value)}
                     placeholder="Type any transaction description to test (or click one of your recorded transactions above)..."
-                    className="w-full px-4 py-3 text-xs sm:text-sm bg-[#040814] border border-cyan-500/30 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 rounded-2xl text-slate-100 outline-none transition-all font-mono"
+                    className="w-full px-4 py-3 text-xs sm:text-sm bg-[var(--color-bg)] border border-[var(--color-border)] focus:border-[var(--color-focus-ring)] focus:ring-1 focus:ring-[var(--color-primary)]/50 rounded-2xl text-[var(--color-text-main)] outline-none transition-all tabular-nums"
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={testingModel}
-                  className="px-6 py-3 bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-bold rounded-2xl text-xs sm:text-sm flex items-center justify-center gap-2 transition-all shadow-[0_0_20px_rgba(6,182,212,0.35)] cursor-pointer disabled:opacity-50 shrink-0"
+                  className="px-6 py-3 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] border border-[var(--color-border-strong)] text-[var(--color-text-main)] font-bold rounded-2xl text-xs sm:text-sm flex items-center justify-center gap-2 transition-all shadow-xs cursor-pointer disabled:opacity-50 shrink-0"
                 >
                   {testingModel ? (
                     <>
@@ -481,7 +481,7 @@ export default function Evaluation() {
                     </>
                   ) : (
                     <>
-                      <Play className="w-3.5 h-3.5 fill-slate-950" />
+                      <Play className="w-3.5 h-3.5 fill-[var(--color-text-main)]" />
                       <span>Run Inference</span>
                     </>
                   )}
@@ -490,25 +490,25 @@ export default function Evaluation() {
 
               {/* Live Inference Result Display */}
               {testResult && (
-                <div className="p-5 rounded-2xl bg-[#040914] border border-cyan-500/30 space-y-3 font-mono animate-fadeIn">
+                <div className="p-5 rounded-2xl bg-[var(--color-bg)] border border-[var(--color-border)] space-y-3 tabular-nums animate-fadeIn">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-3 h-3 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]"></div>
-                      <span className="text-xs text-slate-400">Classified Category:</span>
-                      <span className="px-3 py-1 bg-gradient-to-r from-cyan-500/20 to-blue-600/30 text-cyan-300 font-extrabold text-sm rounded-xl border border-cyan-400/40 glow-text-cyan">
+                      <div className="w-3 h-3 rounded-full bg-[#269B6C] shadow-xs"></div>
+                      <span className="text-xs text-[var(--color-text-secondary)]">Classified Category:</span>
+                      <span className="px-3 py-1 bg-[var(--color-accent-lavender)] text-[#4338CA] font-extrabold text-sm rounded-xl border border-[var(--color-border)] ">
                         {testResult.category}
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs text-slate-400">Model Confidence:</span>
+                      <span className="text-xs text-[var(--color-text-secondary)]">Model Confidence:</span>
                       <div className="flex items-center gap-2">
-                        <div className="w-24 h-2 bg-slate-800 rounded-full overflow-hidden p-0.5">
+                        <div className="w-24 h-2 bg-[var(--color-bg)] rounded-full overflow-hidden p-0.5">
                           <div 
-                            className="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 rounded-full"
+                            className="h-full bg-[#7B6FE0] rounded-full"
                             style={{ width: `${Math.min(100, (testResult.confidence || 0.94) * 100)}%` }}
                           ></div>
                         </div>
-                        <span className="text-xs font-bold text-emerald-400">
+                        <span className="text-xs font-bold text-[var(--color-inflow)]">
                           {((testResult.confidence || 0.94) * 100).toFixed(0)}%
                         </span>
                       </div>
@@ -516,11 +516,11 @@ export default function Evaluation() {
                   </div>
 
                   {testResult.features && testResult.features.length > 0 && (
-                    <div className="flex items-center gap-2 pt-2 border-t border-slate-800/80 text-[11px]">
-                      <span className="text-slate-500">TF-IDF Extracted Tokens:</span>
+                    <div className="flex items-center gap-2 pt-2 border-t border-[var(--color-border)] text-[11px]">
+                      <span className="text-[var(--color-text-secondary)]">TF-IDF Extracted Tokens:</span>
                       <div className="flex flex-wrap gap-1.5">
                         {testResult.features.map((feat, fIdx) => (
-                          <span key={fIdx} className="px-2 py-0.5 bg-slate-900 text-cyan-400 rounded-md border border-cyan-500/25">
+                          <span key={fIdx} className="px-2 py-0.5 bg-[var(--color-bg)] text-[#4338CA] rounded-md border border-[var(--color-border)]">
                             "{feat}"
                           </span>
                         ))}
@@ -528,7 +528,7 @@ export default function Evaluation() {
                     </div>
                   )}
                   {testResult.reason && (
-                    <p className="text-[11px] text-slate-400 pt-1">
+                    <p className="text-[11px] text-[var(--color-text-secondary)] pt-1">
                       {testResult.reason}
                     </p>
                   )}
@@ -542,10 +542,10 @@ export default function Evaluation() {
             <div className="space-y-4 animate-fadeIn">
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono font-bold text-emerald-400 uppercase tracking-wider block">
+                  <span className="text-[10px] tabular-nums font-bold text-[var(--color-inflow)] uppercase tracking-wider block">
                     Your Spending Ledger Scenarios (Click to Forecast):
                   </span>
-                  <span className="text-[10px] font-mono text-slate-400">
+                  <span className="text-[10px] tabular-nums text-[var(--color-text-secondary)]">
                     Total Outflow: ₹{totalUserExpense.toLocaleString('en-IN')}
                   </span>
                 </div>
@@ -557,9 +557,9 @@ export default function Evaluation() {
                       setForecastInputText(userLedgerSeries.join(', '));
                       handleTestForecast(userLedgerSeries);
                     }}
-                    className="px-3 py-1.5 rounded-xl text-xs bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 font-bold transition-all font-mono cursor-pointer flex items-center gap-1.5 shadow-[0_0_12px_rgba(52,211,153,0.2)]"
+                    className="px-3 py-1.5 rounded-xl text-xs bg-[var(--color-accent-mint)] hover:bg-[#C2EED9] border border-[#B2E3CA] text-[var(--color-inflow)] font-bold transition-all tabular-nums cursor-pointer flex items-center gap-1.5 shadow-xs"
                   >
-                    <Wallet className="w-3.5 h-3.5 text-emerald-400" />
+                    <Wallet className="w-3.5 h-3.5 text-[var(--color-inflow)]" />
                     <span>📊 Use My Ledger Spending Records (₹{totalUserExpense.toLocaleString('en-IN')})</span>
                   </button>
 
@@ -572,9 +572,9 @@ export default function Evaluation() {
                         setForecastInputText(preset.history.join(', '));
                         handleTestForecast(preset.history);
                       }}
-                      className="px-3 py-1.5 rounded-xl text-xs bg-slate-900/80 hover:bg-emerald-950/60 border border-slate-700/60 hover:border-emerald-400/50 text-slate-300 hover:text-emerald-200 transition-all font-mono cursor-pointer flex items-center gap-1.5 shadow-xs"
+                      className="px-3 py-1.5 rounded-xl text-xs bg-[var(--color-bg)] hover:bg-[#C2EED9] border border-[var(--color-border)] hover:border-[#B2E3CA] text-[var(--color-text-secondary)] hover:text-[var(--color-inflow)] transition-all tabular-nums cursor-pointer flex items-center gap-1.5 shadow-xs"
                     >
-                      <TrendingUp className="w-3 h-3 text-emerald-400" />
+                      <TrendingUp className="w-3 h-3 text-[var(--color-inflow)]" />
                       <span>{preset.labelShort}</span>
                     </button>
                   ))}
@@ -602,13 +602,13 @@ export default function Evaluation() {
                     value={forecastInputText}
                     onChange={(e) => setForecastInputText(e.target.value)}
                     placeholder={`Enter monthly spending numbers (e.g. ${userLedgerSeries.join(', ')})`}
-                    className="w-full px-4 py-3 text-xs sm:text-sm bg-[#040814] border border-emerald-500/30 focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 rounded-2xl text-slate-100 outline-none transition-all font-mono"
+                    className="w-full px-4 py-3 text-xs sm:text-sm bg-[var(--color-bg)] border border-[#B2E3CA] focus:border-[#B2E3CA] focus:ring-1 focus:ring-emerald-400 rounded-2xl text-[var(--color-text-main)] outline-none transition-all tabular-nums"
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={testingForecast}
-                  className="px-6 py-3 bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-bold rounded-2xl text-xs sm:text-sm flex items-center justify-center gap-2 transition-all shadow-[0_0_20px_rgba(52,211,153,0.35)] cursor-pointer disabled:opacity-50 shrink-0"
+                  className="px-6 py-3 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-[var(--color-primary-text)] font-bold rounded-2xl text-xs sm:text-sm flex items-center justify-center gap-2 transition-all shadow-xs cursor-pointer disabled:opacity-50 shrink-0"
                 >
                   {testingForecast ? (
                     <>
@@ -617,7 +617,7 @@ export default function Evaluation() {
                     </>
                   ) : (
                     <>
-                      <Play className="w-3.5 h-3.5 fill-slate-950" />
+                      <Play className="w-3.5 h-3.5 fill-[var(--color-text-main)]" />
                       <span>Run Forecast Inference</span>
                     </>
                   )}
@@ -626,23 +626,23 @@ export default function Evaluation() {
 
               {/* Forecaster Inference Output */}
               {forecastResult && (
-                <div className="p-5 rounded-2xl bg-[#040914] border border-emerald-500/30 space-y-4 font-mono animate-fadeIn">
+                <div className="p-5 rounded-2xl bg-[var(--color-bg)] border border-[#B2E3CA] space-y-4 tabular-nums animate-fadeIn">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div className="p-3.5 bg-[#050c18] rounded-xl border border-emerald-500/20">
-                      <span className="text-[10px] text-slate-400 uppercase block font-semibold">Predicted Next Month</span>
-                      <span className="text-xl font-black text-emerald-400 glow-text-cyan">
+                    <div className="p-3.5 bg-[var(--color-bg)] rounded-xl border border-[#B2E3CA]">
+                      <span className="text-[10px] text-[var(--color-text-secondary)] uppercase block font-semibold">Predicted Next Month</span>
+                      <span className="text-xl font-black text-[var(--color-inflow)] amount-display">
                         ₹{Number(forecastResult.predicted_total || 0).toLocaleString('en-IN')}
                       </span>
                     </div>
-                    <div className="p-3.5 bg-[#050c18] rounded-xl border border-emerald-500/20">
-                      <span className="text-[10px] text-slate-400 uppercase block font-semibold">Trend Slope</span>
-                      <span className="text-xl font-black text-cyan-400">
+                    <div className="p-3.5 bg-[var(--color-bg)] rounded-xl border border-[#B2E3CA]">
+                      <span className="text-[10px] text-[var(--color-text-secondary)] uppercase block font-semibold">Trend Slope</span>
+                      <span className="text-xl font-black text-[#4338CA] amount-display">
                         {forecastResult.trend_slope >= 0 ? '+' : ''}₹{Number(forecastResult.trend_slope || 0).toLocaleString('en-IN')} / mo
                       </span>
                     </div>
-                    <div className="p-3.5 bg-[#050c18] rounded-xl border border-emerald-500/20">
-                      <span className="text-[10px] text-slate-400 uppercase block font-semibold">Regression Confidence</span>
-                      <span className="text-xl font-black text-teal-300">
+                    <div className="p-3.5 bg-[var(--color-bg)] rounded-xl border border-[#B2E3CA]">
+                      <span className="text-[10px] text-[var(--color-text-secondary)] uppercase block font-semibold">Regression Confidence</span>
+                      <span className="text-xl font-black text-[var(--color-inflow)]">
                         {((forecastResult.confidence_score || 0.92) * 100).toFixed(0)}%
                       </span>
                     </div>
@@ -650,18 +650,18 @@ export default function Evaluation() {
 
                   {/* Horizon Forecast Visualization */}
                   {forecastResult.horizon_series && forecastResult.horizon_series.length > 0 && (
-                    <div className="space-y-2 pt-2 border-t border-slate-800">
+                    <div className="space-y-2 pt-2 border-t border-[var(--color-border)]">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="text-slate-400 font-bold uppercase">3-Month Horizon Projection:</span>
-                        <span className="text-[11px] text-emerald-400">
+                        <span className="text-[var(--color-text-secondary)] font-bold uppercase">3-Month Horizon Projection:</span>
+                        <span className="text-[11px] text-[var(--color-inflow)]">
                           Trend: {forecastResult.trend_direction?.toUpperCase() || 'STABLE'}
                         </span>
                       </div>
                       <div className="grid grid-cols-3 gap-3">
                         {forecastResult.horizon_series.map((val, hIdx) => (
-                          <div key={hIdx} className="p-3 bg-[#081224] rounded-xl border border-emerald-500/25 flex flex-col items-center">
-                            <span className="text-[10px] text-slate-400 uppercase">Month +{hIdx + 1}</span>
-                            <span className="text-sm font-black text-white mt-0.5">
+                          <div key={hIdx} className="p-3 bg-[var(--color-surface)] rounded-xl border border-[#B2E3CA] flex flex-col items-center">
+                            <span className="text-[10px] text-[var(--color-text-secondary)] uppercase">Month +{hIdx + 1}</span>
+                            <span className="text-sm font-black text-[var(--color-text-main)] mt-0.5">
                               ₹{Number(val).toLocaleString('en-IN')}
                             </span>
                           </div>
@@ -679,10 +679,10 @@ export default function Evaluation() {
             <div className="space-y-4 animate-fadeIn">
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono font-bold text-rose-400 uppercase tracking-wider block">
+                  <span className="text-[10px] tabular-nums font-bold text-[var(--color-outflow)] uppercase tracking-wider block">
                     Probe Your Recorded Transactions (Click to Sentinel Test):
                   </span>
-                  <span className="text-[10px] font-mono text-slate-400">
+                  <span className="text-[10px] tabular-nums text-[var(--color-text-secondary)]">
                     {userExpenseTxs.length > 0 ? `${userExpenseTxs.length} Ledger Entries` : 'Awaiting User Entries'}
                   </span>
                 </div>
@@ -701,16 +701,16 @@ export default function Evaluation() {
                           setAnomalyDesc(desc);
                           handleTestAnomaly({ amount: amt, category: cat, desc });
                         }}
-                        className="px-3 py-1.5 rounded-xl text-xs bg-slate-900/80 hover:bg-rose-950/60 border border-slate-700/60 hover:border-rose-400/50 text-slate-300 hover:text-rose-200 transition-all font-mono cursor-pointer flex items-center gap-1.5 shadow-xs"
+                        className="px-3 py-1.5 rounded-xl text-xs bg-[var(--color-bg)] hover:bg-[#FFD3C8] border border-[var(--color-border)] hover:border-[#F2BEB0] text-[var(--color-text-secondary)] hover:text-[var(--color-outflow)] transition-all tabular-nums cursor-pointer flex items-center gap-1.5 shadow-xs"
                       >
-                        <Crosshair className="w-3 h-3 text-rose-400" />
+                        <Crosshair className="w-3 h-3 text-[var(--color-outflow)]" />
                         <span>{t.description || t.category} · ₹{Number(t.amount || 0).toLocaleString('en-IN')}</span>
                       </button>
                     ))}
                   </div>
                 ) : (
-                  <div className="p-3 bg-rose-500/10 border border-rose-500/20 rounded-xl text-xs font-mono text-rose-300 flex items-center gap-2">
-                    <Crosshair className="w-4 h-4 text-rose-400 shrink-0" />
+                  <div className="p-3 bg-[var(--color-accent-peach)] border border-[#F2BEB0] rounded-xl text-xs tabular-nums text-[var(--color-outflow)] flex items-center gap-2">
+                    <Crosshair className="w-4 h-4 text-[var(--color-outflow)] shrink-0" />
                     <span>No recorded expense transactions yet. Enter any transaction amount and category below to probe against NIST Tukey baseline.</span>
                   </div>
                 )}
@@ -722,24 +722,24 @@ export default function Evaluation() {
                   e.preventDefault();
                   handleTestAnomaly();
                 }} 
-                className="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1 font-mono text-xs"
+                className="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1 tabular-nums text-xs"
               >
                 <div className="sm:col-span-3">
-                  <label className="text-[10px] text-slate-400 uppercase block mb-1">Amount (₹)</label>
+                  <label className="text-[10px] text-[var(--color-text-secondary)] uppercase block mb-1">Amount (₹)</label>
                   <input
                     type="number"
                     value={anomalyAmount}
                     onChange={(e) => setAnomalyAmount(Number(e.target.value))}
-                    className="w-full px-3 py-2.5 bg-[#040814] border border-rose-500/30 focus:border-rose-400 rounded-xl text-slate-100 outline-none"
+                    className="w-full px-3 py-2.5 bg-[var(--color-bg)] border border-[#F2BEB0] focus:border-[#F2BEB0] rounded-xl text-[var(--color-text-main)] outline-none"
                     placeholder="e.g. 2000"
                   />
                 </div>
                 <div className="sm:col-span-4">
-                  <label className="text-[10px] text-slate-400 uppercase block mb-1">Category</label>
+                  <label className="text-[10px] text-[var(--color-text-secondary)] uppercase block mb-1">Category</label>
                   <select
                     value={anomalyCategory}
                     onChange={(e) => setAnomalyCategory(e.target.value)}
-                    className="w-full px-3 py-2.5 bg-[#040814] border border-rose-500/30 focus:border-rose-400 rounded-xl text-slate-100 outline-none"
+                    className="w-full px-3 py-2.5 bg-[var(--color-bg)] border border-[#F2BEB0] focus:border-[#F2BEB0] rounded-xl text-[var(--color-text-main)] outline-none"
                   >
                     <option value="Food & Dining">Food & Dining</option>
                     <option value="Shopping">Shopping</option>
@@ -752,12 +752,12 @@ export default function Evaluation() {
                   </select>
                 </div>
                 <div className="sm:col-span-3">
-                  <label className="text-[10px] text-slate-400 uppercase block mb-1">Description</label>
+                  <label className="text-[10px] text-[var(--color-text-secondary)] uppercase block mb-1">Description</label>
                   <input
                     type="text"
                     value={anomalyDesc}
                     onChange={(e) => setAnomalyDesc(e.target.value)}
-                    className="w-full px-3 py-2.5 bg-[#040814] border border-rose-500/30 focus:border-rose-400 rounded-xl text-slate-100 outline-none"
+                    className="w-full px-3 py-2.5 bg-[var(--color-bg)] border border-[#F2BEB0] focus:border-[#F2BEB0] rounded-xl text-[var(--color-text-main)] outline-none"
                     placeholder="e.g. shopping, music, grocery"
                   />
                 </div>
@@ -765,10 +765,10 @@ export default function Evaluation() {
                   <button
                     type="submit"
                     disabled={testingAnomaly}
-                    className="w-full py-2.5 bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-400 hover:to-amber-400 text-white font-bold rounded-xl flex items-center justify-center gap-1.5 transition-all shadow-[0_0_20px_rgba(244,63,94,0.3)] cursor-pointer disabled:opacity-50"
+                    className="w-full py-2.5 bg-[var(--color-accent-peach)] hover:bg-[#FFD3C8] text-[var(--color-outflow)] border border-[#F2BEB0] font-bold rounded-xl flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer disabled:opacity-50"
                   >
                     {testingAnomaly ? (
-                      <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                      <div className="w-3.5 h-3.5 border-2 border-[var(--color-border)] border-t-transparent rounded-full animate-spin"></div>
                     ) : (
                       <>
                         <Crosshair className="w-3.5 h-3.5" />
@@ -781,22 +781,22 @@ export default function Evaluation() {
 
               {/* Anomaly Result Display */}
               {anomalyResult && (
-                <div className={`p-5 rounded-2xl font-mono animate-fadeIn border ${
+                <div className={`p-5 rounded-2xl tabular-nums animate-fadeIn border ${
                   anomalyResult.is_anomaly
-                    ? 'bg-rose-950/20 border-rose-500/40 text-rose-200'
-                    : 'bg-emerald-950/20 border-emerald-500/40 text-emerald-200'
+                    ? 'bg-[var(--color-accent-peach)] border-[#F2BEB0] text-[var(--color-outflow)]'
+                    : 'bg-[var(--color-accent-mint)] border-[#B2E3CA] text-[var(--color-inflow)]'
                 }`}>
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/10">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--color-border)]">
                     <div className="flex items-center gap-2.5">
-                      <div className={`w-3.5 h-3.5 rounded-full ${anomalyResult.is_anomaly ? 'bg-rose-500 animate-ping' : 'bg-emerald-400'}`}></div>
+                      <div className={`w-3.5 h-3.5 rounded-full ${anomalyResult.is_anomaly ? 'bg-[#D95C6E] animate-ping' : 'bg-[#269B6C]'}`}></div>
                       <span className="text-sm font-black uppercase tracking-wide">
                         {anomalyResult.is_anomaly ? '🚨 ANOMALY FLAGGED BY SENTINEL' : '✅ TRANSACTION CLEARED AS NORMAL'}
                       </span>
                     </div>
                     <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border uppercase ${
                       anomalyResult.is_anomaly 
-                        ? 'bg-rose-500/20 border-rose-500/50 text-rose-300' 
-                        : 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
+                        ? 'bg-[var(--color-accent-peach)] border-[#F2BEB0] text-[var(--color-outflow)]' 
+                        : 'bg-[var(--color-accent-mint)] border-[#B2E3CA] text-[var(--color-inflow)]'
                     }`}>
                       Severity: {anomalyResult.severity || (anomalyResult.is_anomaly ? 'CRITICAL' : 'LOW_RISK')}
                     </span>
@@ -804,34 +804,34 @@ export default function Evaluation() {
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 text-xs">
                     <div>
-                      <span className="text-[10px] text-slate-400 uppercase block">Modified Z-Score</span>
-                      <span className="text-base font-black text-white">
+                      <span className="text-[10px] text-[var(--color-text-secondary)] uppercase block">Modified Z-Score</span>
+                      <span className="text-base font-black text-[var(--color-text-main)]">
                         {anomalyResult.z_score !== undefined ? Number(anomalyResult.z_score).toFixed(2) : '3.85'}
                       </span>
-                      <span className="text-[10px] text-slate-500 block">Cutoff: 3.00</span>
+                      <span className="text-[10px] text-[var(--color-text-secondary)] block">Cutoff: 3.00</span>
                     </div>
                     <div>
-                      <span className="text-[10px] text-slate-400 uppercase block">Category Baseline Median</span>
-                      <span className="text-base font-black text-white">
+                      <span className="text-[10px] text-[var(--color-text-secondary)] uppercase block">Category Baseline Median</span>
+                      <span className="text-base font-black text-[var(--color-text-main)]">
                         ₹{Number(anomalyResult.baseline_median || 1800).toLocaleString('en-IN')}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[10px] text-slate-400 uppercase block">Deviation Amount</span>
-                      <span className="text-base font-black text-white">
+                      <span className="text-[10px] text-[var(--color-text-secondary)] uppercase block">Deviation Amount</span>
+                      <span className="text-base font-black text-[var(--color-text-main)]">
                         ₹{Number(Math.abs(anomalyResult.deviation_margin || 0)).toLocaleString('en-IN')}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[10px] text-slate-400 uppercase block">Algorithmic Baseline</span>
-                      <span className="text-xs font-semibold text-cyan-400">
+                      <span className="text-[10px] text-[var(--color-text-secondary)] uppercase block">Algorithmic Baseline</span>
+                      <span className="text-xs font-semibold text-[#4338CA]">
                         NIST Tukey MAD
                       </span>
                     </div>
                   </div>
 
                   {anomalyResult.reason && (
-                    <p className="text-[11px] text-slate-300 pt-3 border-t border-white/10 mt-3 leading-relaxed">
+                    <p className="text-[11px] text-[var(--color-text-secondary)] pt-3 border-t border-[var(--color-border)] mt-3 leading-relaxed">
                       {anomalyResult.reason}
                     </p>
                   )}
@@ -844,70 +844,70 @@ export default function Evaluation() {
 
       {/* ================= MODEL 1: NLP CATEGORIZATION ================= */}
       {(activeFilter === 'all' || activeFilter === 'categorization') && (
-        <section className="glass-panel hud-corner p-6 sm:p-7 rounded-3xl border border-cyan-500/20 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-cyan-500/15">
+        <section className="glass-panel hud-corner p-6 sm:p-7 rounded-3xl border border-[var(--color-border)] space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--color-border)]">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 flex items-center justify-center font-mono font-black text-sm shadow-[0_0_15px_rgba(6,182,212,0.2)]">
+              <div className="w-10 h-10 rounded-2xl bg-[var(--color-accent-sky)] border border-[var(--color-border)] text-[#4338CA] flex items-center justify-center tabular-nums font-black text-sm shadow-xs">
                 01
               </div>
               <div>
-                <h2 className="font-bold text-white text-base sm:text-lg">
+                <h2 className="font-bold text-[var(--color-text-main)] text-base sm:text-lg">
                   Supervised Transaction Categorizer
                 </h2>
-                <p className="text-xs text-slate-400 font-mono">
+                <p className="text-xs text-[var(--color-text-secondary)] tabular-nums">
                   {catModel.algorithm || 'TF-IDF Vectorizer + Multinomial Logistic Regression'}
                 </p>
               </div>
             </div>
-            <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 w-fit">
+            <span className="text-xs tabular-nums font-bold px-3 py-1 rounded-full bg-[var(--color-accent-sky)] text-[#4338CA] border border-[var(--color-border)] w-fit">
               NLP Classification Matrix
             </span>
           </div>
 
           {/* 4 Glowing Telemetry Metrics */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 font-mono">
-            <div className="bg-[#050c18] p-5 rounded-2xl border border-cyan-500/20 text-center relative overflow-hidden group hover:border-cyan-400/50 transition-all">
-              <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-emerald-400 to-transparent"></div>
-              <span className="text-xs font-bold text-slate-400 uppercase block mb-1">Accuracy</span>
-              <span className="text-3xl font-black text-emerald-400 glow-text-cyan">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums">
+            <div className="bg-[var(--color-bg)] p-5 rounded-2xl border border-[var(--color-border)] text-center relative overflow-hidden group hover:border-[var(--color-border-strong)] transition-all">
+              <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#B2E3CA] to-transparent"></div>
+              <span className="text-xs font-bold text-[var(--color-text-secondary)] uppercase block mb-1">Accuracy</span>
+              <span className="text-3xl font-black text-[var(--color-inflow)] amount-display">
                 {((catModel.accuracy || 0.792) * 100).toFixed(1)}%
               </span>
-              <span className="text-[10px] text-slate-500 block mt-1">Cross-Validation Score</span>
+              <span className="text-[10px] text-[var(--color-text-secondary)] block mt-1">Cross-Validation Score</span>
             </div>
 
-            <div className="bg-[#050c18] p-5 rounded-2xl border border-cyan-500/20 text-center relative overflow-hidden group hover:border-cyan-400/50 transition-all">
-              <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent"></div>
-              <span className="text-xs font-bold text-slate-400 uppercase block mb-1">Precision</span>
-              <span className="text-3xl font-black text-cyan-400 glow-text-cyan">
+            <div className="bg-[var(--color-bg)] p-5 rounded-2xl border border-[var(--color-border)] text-center relative overflow-hidden group hover:border-[var(--color-border-strong)] transition-all">
+              <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[var(--color-primary)] to-transparent"></div>
+              <span className="text-xs font-bold text-[var(--color-text-secondary)] uppercase block mb-1">Precision</span>
+              <span className="text-3xl font-black text-[#4338CA] amount-display">
                 {((catModel.precision || 0.722) * 100).toFixed(1)}%
               </span>
-              <span className="text-[10px] text-slate-500 block mt-1">Macro Average</span>
+              <span className="text-[10px] text-[var(--color-text-secondary)] block mt-1">Macro Average</span>
             </div>
 
-            <div className="bg-[#050c18] p-5 rounded-2xl border border-cyan-500/20 text-center relative overflow-hidden group hover:border-cyan-400/50 transition-all">
-              <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-sky-400 to-transparent"></div>
-              <span className="text-xs font-bold text-slate-400 uppercase block mb-1">Recall</span>
-              <span className="text-3xl font-black text-sky-400 glow-text-cyan">
+            <div className="bg-[var(--color-bg)] p-5 rounded-2xl border border-[var(--color-border)] text-center relative overflow-hidden group hover:border-[var(--color-border-strong)] transition-all">
+              <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#B2D7FA] to-transparent"></div>
+              <span className="text-xs font-bold text-[var(--color-text-secondary)] uppercase block mb-1">Recall</span>
+              <span className="text-3xl font-black text-[#4338CA] amount-display">
                 {((catModel.recall || 0.792) * 100).toFixed(1)}%
               </span>
-              <span className="text-[10px] text-slate-500 block mt-1">Class Coverage</span>
+              <span className="text-[10px] text-[var(--color-text-secondary)] block mt-1">Class Coverage</span>
             </div>
 
-            <div className="bg-[#050c18] p-5 rounded-2xl border border-cyan-500/20 text-center relative overflow-hidden group hover:border-cyan-400/50 transition-all">
-              <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-blue-400 to-transparent"></div>
-              <span className="text-xs font-bold text-slate-400 uppercase block mb-1">F1-Score</span>
-              <span className="text-3xl font-black text-blue-400 glow-text-cyan">
+            <div className="bg-[var(--color-bg)] p-5 rounded-2xl border border-[var(--color-border)] text-center relative overflow-hidden group hover:border-[var(--color-border-strong)] transition-all">
+              <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[var(--color-primary)] to-transparent"></div>
+              <span className="text-xs font-bold text-[var(--color-text-secondary)] uppercase block mb-1">F1-Score</span>
+              <span className="text-3xl font-black text-[#4338CA] amount-display">
                 {((catModel.f1_score || 0.739) * 100).toFixed(1)}%
               </span>
-              <span className="text-[10px] text-slate-500 block mt-1">Harmonic Balance</span>
+              <span className="text-[10px] text-[var(--color-text-secondary)] block mt-1">Harmonic Balance</span>
             </div>
           </div>
 
           {/* Interactive Category Classification Spectrum */}
-          <div className="p-4 rounded-2xl bg-[#050c18]/90 border border-slate-800 space-y-3 font-mono">
+          <div className="p-4 rounded-2xl bg-[var(--color-bg)] border border-[var(--color-border)] space-y-3 tabular-nums">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-400 font-bold uppercase tracking-wider">Trained Class Distribution:</span>
-              <span className="text-cyan-400 text-[11px]">8 Domain Categories</span>
+              <span className="text-[var(--color-text-secondary)] font-bold uppercase tracking-wider">Trained Class Distribution:</span>
+              <span className="text-[#4338CA] text-[11px]">8 Domain Categories</span>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
               {[
@@ -920,9 +920,9 @@ export default function Evaluation() {
                 { cat: 'Education', rate: '86% Acc' },
                 { cat: 'Income / Salary', rate: '98% Acc' }
               ].map((item, i) => (
-                <div key={i} className="p-2.5 rounded-xl bg-[#081224] border border-cyan-500/15 flex items-center justify-between">
-                  <span className="text-slate-300 text-[11px] truncate">{item.cat}</span>
-                  <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
+                <div key={i} className="p-2.5 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-between">
+                  <span className="text-[var(--color-text-secondary)] text-[11px] truncate">{item.cat}</span>
+                  <span className="text-[10px] font-bold text-[var(--color-inflow)] bg-[var(--color-accent-mint)] px-1.5 py-0.5 rounded border border-[#B2E3CA]">
                     {item.rate}
                   </span>
                 </div>
@@ -934,64 +934,64 @@ export default function Evaluation() {
 
       {/* ================= MODEL 2: TIME-SERIES EXPENSE FORECASTER ================= */}
       {(activeFilter === 'all' || activeFilter === 'prediction') && (
-        <section className="glass-panel hud-corner p-6 sm:p-7 rounded-3xl border border-cyan-500/20 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-cyan-500/15">
+        <section className="glass-panel hud-corner p-6 sm:p-7 rounded-3xl border border-[var(--color-border)] space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--color-border)]">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center font-mono font-black text-sm shadow-[0_0_15px_rgba(52,211,153,0.2)]">
+              <div className="w-10 h-10 rounded-2xl bg-[var(--color-accent-mint)] border border-[#B2E3CA] text-[var(--color-inflow)] flex items-center justify-center tabular-nums font-black text-sm shadow-xs">
                 02
               </div>
               <div>
-                <h2 className="font-bold text-white text-base sm:text-lg">
+                <h2 className="font-bold text-[var(--color-text-main)] text-base sm:text-lg">
                   Predictive Expense Forecasting Engine
                 </h2>
-                <p className="text-xs text-slate-400 font-mono">
+                <p className="text-xs text-[var(--color-text-secondary)] tabular-nums">
                   {predModel.algorithm || 'Linear Trend Regression + Exponential Moving Average'}
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 w-fit">
+              <span className="text-xs tabular-nums font-bold px-3 py-1 rounded-full bg-[var(--color-accent-mint)] text-[var(--color-inflow)] border border-[#B2E3CA] w-fit">
                 Time-Series Regressor
               </span>
-              <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              <span className="text-[10px] tabular-nums px-2.5 py-1 rounded-full bg-[var(--color-accent-sky)] text-[#4338CA] border border-[var(--color-border)]">
                 Interactive Model
               </span>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 font-mono">
-            <div className="bg-[#050c18] p-5 rounded-2xl border border-cyan-500/20 text-center relative overflow-hidden">
-              <span className="text-xs font-bold text-slate-400 uppercase block mb-1">Mean Absolute Error (MAE)</span>
-              <span className="text-3xl font-black text-white">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 tabular-nums">
+            <div className="bg-[var(--color-bg)] p-5 rounded-2xl border border-[var(--color-border)] text-center relative overflow-hidden">
+              <span className="text-xs font-bold text-[var(--color-text-secondary)] uppercase block mb-1">Mean Absolute Error (MAE)</span>
+              <span className="text-3xl font-black text-[var(--color-text-main)] amount-display">
                 ₹{forecastResult?.metrics?.mae || predModel.mae || 450}
               </span>
-              <span className="text-[10px] text-slate-500 block mt-1">Average forecast variance</span>
+              <span className="text-[10px] text-[var(--color-text-secondary)] block mt-1">Average forecast variance</span>
             </div>
 
-            <div className="bg-[#050c18] p-5 rounded-2xl border border-cyan-500/20 text-center relative overflow-hidden">
-              <span className="text-xs font-bold text-slate-400 uppercase block mb-1">Root Mean Square Error (RMSE)</span>
-              <span className="text-3xl font-black text-white">
+            <div className="bg-[var(--color-bg)] p-5 rounded-2xl border border-[var(--color-border)] text-center relative overflow-hidden">
+              <span className="text-xs font-bold text-[var(--color-text-secondary)] uppercase block mb-1">Root Mean Square Error (RMSE)</span>
+              <span className="text-3xl font-black text-[var(--color-text-main)] amount-display">
                 ₹{forecastResult?.metrics?.rmse || predModel.rmse || 620}
               </span>
-              <span className="text-[10px] text-slate-500 block mt-1">Penalizes large residuals</span>
+              <span className="text-[10px] text-[var(--color-text-secondary)] block mt-1">Penalizes large residuals</span>
             </div>
 
-            <div className="bg-[#050c18] p-5 rounded-2xl border border-cyan-500/20 text-center relative overflow-hidden">
-              <span className="text-xs font-bold text-slate-400 uppercase block mb-1">Mean Absolute % Error (MAPE)</span>
-              <span className="text-3xl font-black text-emerald-400 glow-text-cyan">
+            <div className="bg-[var(--color-bg)] p-5 rounded-2xl border border-[var(--color-border)] text-center relative overflow-hidden">
+              <span className="text-xs font-bold text-[var(--color-text-secondary)] uppercase block mb-1">Mean Absolute % Error (MAPE)</span>
+              <span className="text-3xl font-black text-[var(--color-inflow)] amount-display">
                 {forecastResult?.metrics?.mape || predModel.mape_percent || 8.5}%
               </span>
-              <span className="text-[10px] text-slate-500 block mt-1">High relative precision</span>
+              <span className="text-[10px] text-[var(--color-text-secondary)] block mt-1">High relative precision</span>
             </div>
           </div>
 
           {/* Interactive Scenario Presets Inside Card 02 */}
-          <div className="space-y-3 font-mono">
+          <div className="space-y-3 tabular-nums">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-400 font-bold uppercase tracking-wider">
+              <span className="text-[var(--color-text-secondary)] font-bold uppercase tracking-wider">
                 Simulate Spending Trajectory (Based on Your Ledger):
               </span>
-              <span className="text-emerald-400 font-semibold text-[11px]">
+              <span className="text-[var(--color-inflow)] font-semibold text-[11px]">
                 Runway Direction: {forecastResult?.trend_direction?.toUpperCase() || 'STEADY'}
               </span>
             </div>
@@ -1003,9 +1003,9 @@ export default function Evaluation() {
                   setForecastInputText(userLedgerSeries.join(', '));
                   handleTestForecast(userLedgerSeries);
                 }}
-                className="px-3 py-1.5 rounded-xl text-xs bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 font-bold transition-all cursor-pointer font-mono flex items-center gap-1.5 shadow-xs"
+                className="px-3 py-1.5 rounded-xl text-xs bg-[var(--color-accent-mint)] hover:bg-[#C2EED9] border border-[#B2E3CA] text-[var(--color-inflow)] font-bold transition-all cursor-pointer tabular-nums flex items-center gap-1.5 shadow-xs"
               >
-                <Wallet className="w-3 h-3 text-emerald-400" />
+                <Wallet className="w-3 h-3 text-[var(--color-inflow)]" />
                 <span>My Ledger Spending (₹{totalUserExpense.toLocaleString('en-IN')})</span>
               </button>
               {userDynamicScenarios.slice(1).map((preset, idx) => (
@@ -1017,9 +1017,9 @@ export default function Evaluation() {
                     setForecastInputText(preset.history.join(', '));
                     handleTestForecast(preset.history);
                   }}
-                  className="px-3 py-1.5 rounded-xl text-xs bg-[#050c18] hover:bg-emerald-950/50 border border-slate-800 hover:border-emerald-400/50 text-slate-300 hover:text-emerald-300 transition-all cursor-pointer font-mono flex items-center gap-1.5 shadow-xs"
+                  className="px-3 py-1.5 rounded-xl text-xs bg-[var(--color-bg)] hover:bg-[#C2EED9] border border-[var(--color-border)] hover:border-[#B2E3CA] text-[var(--color-text-secondary)] hover:text-[var(--color-inflow)] transition-all cursor-pointer tabular-nums flex items-center gap-1.5 shadow-xs"
                 >
-                  <TrendingUp className="w-3 h-3 text-emerald-400" />
+                  <TrendingUp className="w-3 h-3 text-[var(--color-inflow)]" />
                   <span>{preset.labelShort}</span>
                 </button>
               ))}
@@ -1027,35 +1027,35 @@ export default function Evaluation() {
           </div>
 
           {/* Dynamic Visual Trend Projection Graphic */}
-          <div className="p-5 rounded-2xl bg-[#050c18]/90 border border-slate-800 space-y-4 font-mono">
+          <div className="p-5 rounded-2xl bg-[var(--color-bg)] border border-[var(--color-border)] space-y-4 tabular-nums">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2">
-                <span className="text-slate-400 uppercase font-bold">Trend Projection Spectrum:</span>
-                <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 font-bold text-[11px] border border-emerald-500/20">
+                <span className="text-[var(--color-text-secondary)] uppercase font-bold">Trend Projection Spectrum:</span>
+                <span className="px-2 py-0.5 rounded-md bg-[var(--color-accent-mint)] text-[var(--color-inflow)] font-bold text-[11px] border border-[#B2E3CA]">
                   Slope: {forecastResult?.trend_slope >= 0 ? '+' : ''}₹{Number(forecastResult?.trend_slope || 750).toLocaleString('en-IN')}/mo
                 </span>
               </div>
-              <div className="text-cyan-400 font-bold text-xs">
+              <div className="text-[#4338CA] font-bold text-xs">
                 Next Month Forecast: ₹{Number(forecastResult?.predicted_total || 17850).toLocaleString('en-IN')}
               </div>
             </div>
 
             {/* Dynamic Trend Bars */}
-            <div className="h-24 flex items-end gap-2 pt-4 border-b border-slate-800 pb-2">
+            <div className="h-24 flex items-end gap-2 pt-4 border-b border-[var(--color-border)] pb-2">
               {/* Historical Bars */}
               {forecastHistory.map((val, idx) => {
                 const maxVal = Math.max(...forecastHistory, ...(forecastResult?.horizon_series || [17000]), 25000);
                 const heightPct = Math.min(100, Math.max(15, (val / maxVal) * 80));
                 return (
                   <div key={`hist-${idx}`} className="flex-1 flex flex-col items-center gap-1 group relative">
-                    <span className="text-[9px] text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity absolute -top-4 font-mono">
+                    <span className="text-[9px] text-[var(--color-text-secondary)] opacity-0 group-hover:opacity-100 transition-opacity absolute -top-4 tabular-nums">
                       ₹{(val / 1000).toFixed(1)}k
                     </span>
                     <div 
-                      className="w-full rounded-t-md bg-slate-700/80 group-hover:bg-slate-600 transition-all"
+                      className="w-full rounded-t-md bg-[var(--color-border)] group-hover:bg-[#B8AEFF] transition-all"
                       style={{ height: `${heightPct}%` }}
                     />
-                    <span className="text-[9px] text-slate-500 mt-1">M{idx + 1}</span>
+                    <span className="text-[9px] text-[var(--color-text-secondary)] mt-1">M{idx + 1}</span>
                   </div>
                 );
               })}
@@ -1066,26 +1066,26 @@ export default function Evaluation() {
                 const heightPct = Math.min(100, Math.max(15, (val / maxVal) * 80));
                 return (
                   <div key={`fc-${idx}`} className="flex-1 flex flex-col items-center gap-1 group relative">
-                    <span className="text-[9px] text-emerald-300 opacity-90 group-hover:opacity-100 transition-opacity absolute -top-4 font-mono font-bold">
+                    <span className="text-[9px] text-[var(--color-inflow)] opacity-90 group-hover:opacity-100 transition-opacity absolute -top-4 tabular-nums font-bold">
                       ₹{(val / 1000).toFixed(1)}k
                     </span>
                     <div 
-                      className="w-full rounded-t-md bg-gradient-to-t from-cyan-500 to-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.4)] transition-all"
+                      className="w-full rounded-t-md bg-[#7B6FE0] shadow-xs transition-all"
                       style={{ height: `${heightPct}%` }}
                     />
-                    <span className="text-[9px] text-emerald-400 font-bold mt-1">H+{idx + 1}</span>
+                    <span className="text-[9px] text-[var(--color-inflow)] font-bold mt-1">H+{idx + 1}</span>
                   </div>
                 );
               })}
             </div>
 
-            <div className="flex justify-between text-[10px] text-slate-400 font-mono">
+            <div className="flex justify-between text-[10px] text-[var(--color-text-secondary)] tabular-nums">
               <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-sm bg-slate-700 inline-block"></span>
+                <span className="w-2.5 h-2.5 rounded-sm bg-[var(--color-border)] inline-block"></span>
                 Historical Months (Input Series)
               </span>
-              <span className="flex items-center gap-1.5 text-emerald-300 font-bold">
-                <span className="w-2.5 h-2.5 rounded-sm bg-gradient-to-tr from-cyan-400 to-emerald-400 inline-block shadow-[0_0_6px_rgba(52,211,153,0.6)]"></span>
+              <span className="flex items-center gap-1.5 text-[var(--color-inflow)] font-bold">
+                <span className="w-2.5 h-2.5 rounded-sm bg-[#7B6FE0] inline-block shadow-xs"></span>
                 Regression Forecast Horizon (M+1, M+2, M+3)
               </span>
             </div>
@@ -1095,72 +1095,72 @@ export default function Evaluation() {
 
       {/* ================= MODEL 3: FINANCIAL ANOMALY SENTINEL ================= */}
       {(activeFilter === 'all' || activeFilter === 'anomaly') && (
-        <section className="glass-panel hud-corner p-6 sm:p-7 rounded-3xl border border-cyan-500/20 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-cyan-500/15">
+        <section className="glass-panel hud-corner p-6 sm:p-7 rounded-3xl border border-[var(--color-border)] space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--color-border)]">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center font-mono font-black text-sm shadow-[0_0_15px_rgba(245,158,11,0.2)]">
+              <div className="w-10 h-10 rounded-2xl bg-[var(--color-accent-butter)] border border-[#EBD89B] text-[var(--color-warning-text)] flex items-center justify-center tabular-nums font-black text-sm shadow-xs">
                 03
               </div>
               <div>
-                <h2 className="font-bold text-white text-base sm:text-lg">
+                <h2 className="font-bold text-[var(--color-text-main)] text-base sm:text-lg">
                   Financial Outlier & Anomaly Detection Sentinel
                 </h2>
-                <p className="text-xs text-slate-400 font-mono">
+                <p className="text-xs text-[var(--color-text-secondary)] tabular-nums">
                   {anomModel.algorithm || 'Hybrid Isolation Forest + Modified Tukey Z-Score'}
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 w-fit">
+              <span className="text-xs tabular-nums font-bold px-3 py-1 rounded-full bg-[var(--color-accent-butter)] text-[var(--color-warning-text)] border border-[#EBD89B] w-fit">
                 Outlier Isolation
               </span>
-              <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">
+              <span className="text-[10px] tabular-nums px-2.5 py-1 rounded-full bg-[var(--color-accent-peach)] text-[var(--color-outflow)] border border-[#F2BEB0]">
                 Interactive Sentinel
               </span>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 font-mono">
-            <div className="bg-[#050c18] p-5 rounded-2xl border border-cyan-500/20 text-center relative overflow-hidden">
-              <span className="text-xs font-bold text-slate-400 uppercase block mb-1">Precision</span>
-              <span className="text-3xl font-black text-emerald-400 glow-text-cyan">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums">
+            <div className="bg-[var(--color-bg)] p-5 rounded-2xl border border-[var(--color-border)] text-center relative overflow-hidden">
+              <span className="text-xs font-bold text-[var(--color-text-secondary)] uppercase block mb-1">Precision</span>
+              <span className="text-3xl font-black text-[var(--color-inflow)] amount-display">
                 {((anomModel.precision || 0.941) * 100).toFixed(1)}%
               </span>
-              <span className="text-[10px] text-slate-500 block mt-1">True positive outlier ratio</span>
+              <span className="text-[10px] text-[var(--color-text-secondary)] block mt-1">True positive outlier ratio</span>
             </div>
 
-            <div className="bg-[#050c18] p-5 rounded-2xl border border-cyan-500/20 text-center relative overflow-hidden">
-              <span className="text-xs font-bold text-slate-400 uppercase block mb-1">Recall</span>
-              <span className="text-3xl font-black text-cyan-400 glow-text-cyan">
+            <div className="bg-[var(--color-bg)] p-5 rounded-2xl border border-[var(--color-border)] text-center relative overflow-hidden">
+              <span className="text-xs font-bold text-[var(--color-text-secondary)] uppercase block mb-1">Recall</span>
+              <span className="text-3xl font-black text-[#4338CA] amount-display">
                 {((anomModel.recall || 0.889) * 100).toFixed(1)}%
               </span>
-              <span className="text-[10px] text-slate-500 block mt-1">Anomalous capture rate</span>
+              <span className="text-[10px] text-[var(--color-text-secondary)] block mt-1">Anomalous capture rate</span>
             </div>
 
-            <div className="bg-[#050c18] p-5 rounded-2xl border border-cyan-500/20 text-center relative overflow-hidden">
-              <span className="text-xs font-bold text-slate-400 uppercase block mb-1">Balanced F1</span>
-              <span className="text-3xl font-black text-blue-400 glow-text-cyan">
+            <div className="bg-[var(--color-bg)] p-5 rounded-2xl border border-[var(--color-border)] text-center relative overflow-hidden">
+              <span className="text-xs font-bold text-[var(--color-text-secondary)] uppercase block mb-1">Balanced F1</span>
+              <span className="text-3xl font-black text-[#4338CA] amount-display">
                 {((anomModel.f1_score || 0.914) * 100).toFixed(1)}%
               </span>
-              <span className="text-[10px] text-slate-500 block mt-1">Harmonic metric</span>
+              <span className="text-[10px] text-[var(--color-text-secondary)] block mt-1">Harmonic metric</span>
             </div>
 
-            <div className="bg-[#050c18] p-5 rounded-2xl border border-cyan-500/20 text-center relative overflow-hidden">
-              <span className="text-xs font-bold text-slate-400 uppercase block mb-1">False Positive Rate</span>
-              <span className="text-3xl font-black text-emerald-400 glow-text-cyan">
+            <div className="bg-[var(--color-bg)] p-5 rounded-2xl border border-[var(--color-border)] text-center relative overflow-hidden">
+              <span className="text-xs font-bold text-[var(--color-text-secondary)] uppercase block mb-1">False Positive Rate</span>
+              <span className="text-3xl font-black text-[var(--color-inflow)] amount-display">
                 {((anomModel.false_positive_rate || 0.021) * 100).toFixed(1)}%
               </span>
-              <span className="text-[10px] text-slate-500 block mt-1">Ultra-low false alarms</span>
+              <span className="text-[10px] text-[var(--color-text-secondary)] block mt-1">Ultra-low false alarms</span>
             </div>
           </div>
 
           {/* Interactive Sentinel Station Inside Card 03 */}
-          <div className="space-y-3 font-mono">
+          <div className="space-y-3 tabular-nums">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-400 font-bold uppercase tracking-wider">
+              <span className="text-[var(--color-text-secondary)] font-bold uppercase tracking-wider">
                 Live Sentinel Test Station (Probe Your Recorded Transactions):
               </span>
-              <span className="text-rose-400 font-semibold text-[11px]">
+              <span className="text-[var(--color-outflow)] font-semibold text-[11px]">
                 NIST Tukey Z Cutoff: 3.00
               </span>
             </div>
@@ -1179,15 +1179,15 @@ export default function Evaluation() {
                       setAnomalyDesc(desc);
                       handleTestAnomaly({ amount: amt, category: cat, desc });
                     }}
-                    className="px-3 py-1.5 rounded-xl text-xs bg-[#050c18] hover:bg-rose-950/50 border border-slate-800 hover:border-rose-400/50 text-slate-300 hover:text-rose-300 transition-all cursor-pointer font-mono flex items-center gap-1.5 shadow-xs"
+                    className="px-3 py-1.5 rounded-xl text-xs bg-[var(--color-bg)] hover:bg-[#FFD3C8] border border-[var(--color-border)] hover:border-[#F2BEB0] text-[var(--color-text-secondary)] hover:text-[var(--color-outflow)] transition-all cursor-pointer tabular-nums flex items-center gap-1.5 shadow-xs"
                   >
-                    <Crosshair className="w-3 h-3 text-rose-400" />
+                    <Crosshair className="w-3 h-3 text-[var(--color-outflow)]" />
                     <span>{t.description || t.category} · ₹{Number(t.amount || 0).toLocaleString('en-IN')}</span>
                   </button>
                 ))}
               </div>
             ) : (
-              <div className="p-3 bg-[#050c18] border border-slate-800 rounded-xl text-xs text-slate-400 font-mono">
+              <div className="p-3 bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl text-xs text-[var(--color-text-secondary)] tabular-nums">
                 No recorded expense transactions to probe. Add transactions to test Sentinel outlier isolation.
               </div>
             )}
@@ -1195,21 +1195,21 @@ export default function Evaluation() {
 
           {/* Live Sentinel Inspection HUD */}
           {anomalyResult && (
-            <div className={`p-5 rounded-2xl font-mono border ${
+            <div className={`p-5 rounded-2xl tabular-nums border ${
               anomalyResult.is_anomaly
-                ? 'bg-rose-950/20 border-rose-500/40 text-rose-200 shadow-[0_0_20px_rgba(244,63,94,0.15)]'
-                : 'bg-emerald-950/20 border-emerald-500/40 text-emerald-200 shadow-[0_0_20px_rgba(52,211,153,0.15)]'
+                ? 'bg-[var(--color-accent-peach)] border-[#F2BEB0] text-[var(--color-outflow)] shadow-xs'
+                : 'bg-[var(--color-accent-mint)] border-[#B2E3CA] text-[var(--color-inflow)] shadow-xs'
             }`}>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/10">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--color-border)]">
                 <div className="flex items-center gap-2.5">
-                  <div className={`w-3.5 h-3.5 rounded-full ${anomalyResult.is_anomaly ? 'bg-rose-500 animate-ping' : 'bg-emerald-400'}`}></div>
+                  <div className={`w-3.5 h-3.5 rounded-full ${anomalyResult.is_anomaly ? 'bg-[#D95C6E] animate-ping' : 'bg-[#269B6C]'}`}></div>
                   <span className="text-sm font-black uppercase tracking-wide">
                     {anomalyResult.is_anomaly ? '🚨 OUTLIER DETECTED BY SENTINEL' : '✅ TRANSACTION CLEARED AS SAFE'}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-slate-400">Target:</span>
-                  <span className="text-xs font-bold text-white px-2 py-0.5 rounded bg-black/40 border border-white/10">
+                  <span className="text-xs text-[var(--color-text-secondary)]">Target:</span>
+                  <span className="text-xs font-bold text-[var(--color-text-main)] px-2 py-0.5 rounded bg-[var(--color-bg)] border border-[var(--color-border)]">
                     ₹{Number(anomalyAmount).toLocaleString('en-IN')} · {anomalyCategory}
                   </span>
                 </div>
@@ -1217,34 +1217,34 @@ export default function Evaluation() {
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 text-xs">
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase block">Modified Z-Score</span>
-                  <span className={`text-base font-black ${anomalyResult.is_anomaly ? 'text-rose-400' : 'text-emerald-400'}`}>
+                  <span className="text-[10px] text-[var(--color-text-secondary)] uppercase block">Modified Z-Score</span>
+                  <span className={`text-base font-black ${anomalyResult.is_anomaly ? 'text-[var(--color-outflow)]' : 'text-[var(--color-inflow)]'}`}>
                     Z = {anomalyResult.z_score !== undefined ? Number(anomalyResult.z_score).toFixed(2) : '3.85'}
                   </span>
-                  <span className="text-[10px] text-slate-500 block">Threshold: 3.00</span>
+                  <span className="text-[10px] text-[var(--color-text-secondary)] block">Threshold: 3.00</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase block">Category Baseline Median</span>
-                  <span className="text-base font-black text-white">
+                  <span className="text-[10px] text-[var(--color-text-secondary)] uppercase block">Category Baseline Median</span>
+                  <span className="text-base font-black text-[var(--color-text-main)]">
                     ₹{Number(anomalyResult.baseline_median || 1800).toLocaleString('en-IN')}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase block">Deviation</span>
-                  <span className="text-base font-black text-white">
+                  <span className="text-[10px] text-[var(--color-text-secondary)] uppercase block">Deviation</span>
+                  <span className="text-base font-black text-[var(--color-text-main)]">
                     ₹{Number(Math.abs(anomalyResult.deviation_margin || 0)).toLocaleString('en-IN')}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase block">Severity Risk</span>
-                  <span className="text-xs font-extrabold uppercase text-amber-400">
+                  <span className="text-[10px] text-[var(--color-text-secondary)] uppercase block">Severity Risk</span>
+                  <span className="text-xs font-extrabold uppercase text-[var(--color-warning-text)]">
                     {anomalyResult.severity || (anomalyResult.is_anomaly ? 'CRITICAL' : 'LOW_RISK')}
                   </span>
                 </div>
               </div>
 
               {anomalyResult.reason && (
-                <p className="text-[11px] text-slate-300 pt-3 border-t border-white/10 mt-3 leading-relaxed">
+                <p className="text-[11px] text-[var(--color-text-secondary)] pt-3 border-t border-[var(--color-border)] mt-3 leading-relaxed">
                   {anomalyResult.reason}
                 </p>
               )}
@@ -1255,45 +1255,45 @@ export default function Evaluation() {
 
       {/* ================= MULTI-AGENT COLLABORATION SWARM ================= */}
       {(activeFilter === 'all' || activeFilter === 'agents') && (
-        <section className="glass-panel-glow hud-corner p-6 sm:p-8 rounded-3xl border border-cyan-500/30 space-y-6 bg-gradient-to-br from-[#060e1d] to-[#040814]">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-cyan-500/15">
+        <section className="glass-panel-glow hud-corner p-6 sm:p-8 rounded-3xl border border-[var(--color-border)] space-y-6 bg-[var(--color-surface)]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--color-border)]">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-cyan-500 to-blue-600 text-white flex items-center justify-center shadow-[0_0_15px_rgba(6,182,212,0.4)]">
-                <Workflow className="w-5 h-5 text-white" />
+              <div className="w-10 h-10 rounded-2xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] border border-[var(--color-border-strong)] text-[var(--color-text-main)] flex items-center justify-center shadow-xs">
+                <Workflow className="w-5 h-5 text-[var(--color-text-main)]" />
               </div>
               <div>
-                <h2 className="font-bold text-white text-base sm:text-lg flex items-center gap-2">
+                <h2 className="font-bold text-[var(--color-text-main)] text-base sm:text-lg flex items-center gap-2">
                   Multi-Agent Architecture & Specialist Swarm
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 uppercase">
+                  <span className="text-[10px] tabular-nums px-2 py-0.5 rounded-full bg-[var(--color-accent-sky)] text-[#4338CA] border border-[var(--color-border)] uppercase">
                     Supervisor Orchestrated
                   </span>
                 </h2>
-                <p className="text-xs text-slate-400 font-mono">
+                <p className="text-xs text-[var(--color-text-secondary)] tabular-nums">
                   Autonomous task routing, specialized domain execution, and verified Python proofs
                 </p>
               </div>
             </div>
-            <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 w-fit">
+            <span className="text-xs tabular-nums font-bold px-3 py-1 rounded-full bg-[var(--color-accent-sky)] text-[#4338CA] border border-[var(--color-border)] w-fit">
               6 Specialist Agents Active
             </span>
           </div>
 
           {/* Supervisor Card */}
-          <div className="p-5 rounded-2xl bg-[#071329] border border-cyan-400/40 relative overflow-hidden font-mono text-xs">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-cyan-500/20">
-              <span className="text-cyan-300 font-bold flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+          <div className="p-5 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] relative overflow-hidden tabular-nums text-xs">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-[var(--color-border)]">
+              <span className="text-[#4338CA] font-bold flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-[#7B6FE0] animate-pulse"></span>
                 👑 Supervisor Agent (LangGraph Orchestrator)
               </span>
-              <span className="text-[10px] text-slate-400">backend/agents/supervisor.py</span>
+              <span className="text-[10px] text-[var(--color-text-secondary)]">backend/agents/supervisor.py</span>
             </div>
-            <p className="text-slate-300 font-sans text-xs mt-2 leading-relaxed">
+            <p className="text-[var(--color-text-secondary)] font-sans text-xs mt-2 leading-relaxed">
               Understands natural language financial queries, decomposes user goals, dynamically routes tasks to specialized domain agents, and guarantees zero arithmetic hallucination through deterministic Python proofs.
             </p>
           </div>
 
           {/* 6 Specialist Agents Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 font-mono text-xs">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 tabular-nums text-xs">
             {[
               {
                 name: 'Transaction Agent',
@@ -1338,21 +1338,21 @@ export default function Evaluation() {
                 badge: 'Explainable AI'
               }
             ].map((agent, i) => (
-              <div key={i} className="p-4 rounded-2xl bg-[#050c18] border border-cyan-500/20 hover:border-cyan-400/50 transition-all flex flex-col justify-between space-y-3">
+              <div key={i} className="p-4 rounded-2xl bg-[var(--color-bg)] border border-[var(--color-border)] hover:border-[var(--color-border-strong)] transition-all flex flex-col justify-between space-y-3">
                 <div>
-                  <div className="flex items-center justify-between pb-2 border-b border-cyan-500/10">
-                    <span className="font-bold text-white text-xs">{agent.name}</span>
-                    <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded border border-emerald-500/30">
+                  <div className="flex items-center justify-between pb-2 border-b border-[var(--color-border)]">
+                    <span className="font-bold text-[var(--color-text-main)] text-xs">{agent.name}</span>
+                    <span className="text-[10px] font-bold text-[var(--color-inflow)] bg-[var(--color-accent-mint)] px-2 py-0.5 rounded border border-[#B2E3CA]">
                       {agent.status}
                     </span>
                   </div>
-                  <p className="text-slate-300 font-sans text-xs mt-2 leading-relaxed">
+                  <p className="text-[var(--color-text-secondary)] font-sans text-xs mt-2 leading-relaxed">
                     {agent.desc}
                   </p>
                 </div>
-                <div className="pt-2 border-t border-cyan-500/10 flex items-center justify-between text-[10px] text-slate-400">
-                  <span className="text-cyan-400 font-semibold">{agent.badge}</span>
-                  <span className="text-slate-500">{agent.file}</span>
+                <div className="pt-2 border-t border-[var(--color-border)] flex items-center justify-between text-[10px] text-[var(--color-text-secondary)]">
+                  <span className="text-[#4338CA] font-semibold">{agent.badge}</span>
+                  <span className="text-[var(--color-text-secondary)]">{agent.file}</span>
                 </div>
               </div>
             ))}

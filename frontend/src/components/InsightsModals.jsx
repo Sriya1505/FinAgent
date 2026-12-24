@@ -41,124 +41,124 @@ export function ExpensePredictionModal({
   const adjustedTotal = Math.max(0, Math.round(predicted_total * (1 + simulatedGrowth / 100)));
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#02050e]/85 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div className="fixed inset-0 z-50 bg-[#28254A]/35 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
       <motion.div 
         initial={{ opacity: 0, scale: 0.95, y: 15 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 15 }}
-        className="glass-panel-glow hud-corner rounded-t-3xl sm:rounded-3xl max-w-2xl w-full p-5 sm:p-7 border border-cyan-500/35 space-y-6 shadow-2xl relative bg-[#091325]/95 max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto"
+        className="glass-panel-glow hud-corner rounded-t-3xl sm:rounded-3xl max-w-2xl w-full p-5 sm:p-7 border border-[var(--color-border)] space-y-6 shadow-2xl relative bg-[var(--color-surface)] max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto"
       >
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-cyan-500/20">
+        <div className="flex items-center justify-between pb-4 border-b border-[var(--color-border)]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 flex items-center justify-center shadow-[0_0_15px_rgba(6,182,212,0.3)]">
+            <div className="w-10 h-10 rounded-2xl bg-[var(--color-accent-sky)] border border-[var(--color-border)] text-[#4338CA] flex items-center justify-center shadow-xs">
               <TrendingUp className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-lg font-black text-white tracking-tight">
+                <h3 className="text-lg font-black text-[var(--color-text-main)] tracking-tight">
                   Predictive Regression Engine
                 </h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+                <span className="px-2 py-0.5 rounded-full text-[10px] tabular-nums font-bold bg-[var(--color-accent-sky)] text-[#4338CA] border border-[var(--color-border)]">
                   Linear ML
                 </span>
               </div>
-              <p className="text-xs text-slate-400 font-mono">
+              <p className="text-xs text-[var(--color-text-secondary)] tabular-nums">
                 Model Telemetry, Residual Metrics & Mathematical Proof
               </p>
             </div>
           </div>
           <button 
             onClick={onClose}
-            className="w-8 h-8 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer border border-slate-700"
+            className="w-8 h-8 rounded-xl bg-[var(--color-bg)] hover:bg-[var(--color-sidebar)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] flex items-center justify-center transition-colors cursor-pointer border border-[var(--color-border)]"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Finny Mascot Commentary */}
-        <div className="p-4 rounded-2xl bg-[#061022] border border-purple-500/30 flex items-center gap-4">
+        <div className="p-4 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center gap-4">
           <FinnyMascot state="thinking" size="sm" interactive={false} />
           <div className="text-xs space-y-1">
-            <span className="font-bold text-purple-300 font-mono flex items-center gap-1.5">
+            <span className="font-bold text-[#5243A8] tabular-nums flex items-center gap-1.5">
               Finny ML Verification Note
             </span>
-            <p className="text-slate-300 leading-relaxed">
+            <p className="text-[var(--color-text-secondary)] leading-relaxed">
               "This prediction uses deterministic ordinary least squares regression in Python! We never allow an LLM to guess or hallucinate your forecast numbers."
             </p>
           </div>
         </div>
 
         {/* Core Predictions & Regression Formula */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 font-mono">
-          <div className="p-4 rounded-2xl bg-[#060e1d] border border-cyan-500/20">
-            <span className="text-[10px] text-slate-400 uppercase font-bold block mb-1">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 tabular-nums">
+          <div className="p-4 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)]">
+            <span className="text-[10px] text-[var(--color-text-secondary)] uppercase font-bold block mb-1">
               Projected Total Expenditure
             </span>
-            <span className="text-2xl font-black text-cyan-400 glow-text-cyan block">
+            <span className="text-2xl font-black text-[#4338CA] amount-display block">
               ₹{Number(predicted_total || 0).toLocaleString('en-IN')}
             </span>
             <div className="mt-2 flex items-center gap-1.5 text-[11px]">
               <span className={`px-2 py-0.5 rounded font-bold uppercase ${
                 trend_direction === 'increasing' 
-                  ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30' 
+                  ? 'bg-[var(--color-accent-peach)] text-[var(--color-outflow)] border border-[#F2BEB0]' 
                   : trend_direction === 'decreasing'
-                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                  : 'bg-white/10 text-slate-300'
+                  ? 'bg-[var(--color-accent-mint)] text-[var(--color-inflow)] border border-[#B2E3CA]'
+                  : 'bg-[var(--color-sidebar)] text-[var(--color-text-secondary)]'
               }`}>
                 {trend_direction}
               </span>
-              <span className="text-slate-400">Slope: {trend_slope > 0 ? '+' : ''}₹{trend_slope}/month</span>
+              <span className="text-[var(--color-text-secondary)]">Slope: {trend_slope > 0 ? '+' : ''}₹{trend_slope}/month</span>
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#060e1d] border border-cyan-500/20">
-            <span className="text-[10px] text-slate-400 uppercase font-bold block mb-1">
+          <div className="p-4 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)]">
+            <span className="text-[10px] text-[var(--color-text-secondary)] uppercase font-bold block mb-1">
               Linear Regression Formula
             </span>
-            <span className="text-sm font-black text-white font-mono block bg-black/40 p-2 rounded-lg border border-cyan-500/15">
+            <span className="text-sm font-black text-[var(--color-text-main)] tabular-nums block bg-[var(--color-bg)] p-2 rounded-lg border border-[var(--color-border)]">
               ŷ = ({trend_slope}) · t + b
             </span>
-            <span className="text-[11px] text-emerald-400 font-semibold block mt-2">
+            <span className="text-[11px] text-[var(--color-inflow)] font-semibold block mt-2">
               Model Confidence: {Math.round(confidence_score * 100)}% Verified
             </span>
           </div>
         </div>
 
         {/* Residual Metrics (MAE, RMSE, MAPE) */}
-        <div className="space-y-2 font-mono">
-          <span className="text-xs font-bold text-slate-300 uppercase tracking-wider block">
+        <div className="space-y-2 tabular-nums">
+          <span className="text-xs font-bold text-[var(--color-text-secondary)] uppercase tracking-wider block">
             Model Performance Residuals:
           </span>
           <div className="grid grid-cols-3 gap-3">
-            <div className="p-3 bg-[#060e1d] rounded-xl border border-cyan-500/15 text-center">
-              <span className="text-[10px] text-slate-400 font-bold uppercase block">MAE</span>
-              <span className="text-base font-extrabold text-white">₹{metrics.mae || 0}</span>
-              <span className="text-[9px] text-slate-500 block">Mean Absolute Error</span>
+            <div className="p-3 bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] text-center">
+              <span className="text-[10px] text-[var(--color-text-secondary)] font-bold uppercase block">MAE</span>
+              <span className="text-base font-extrabold text-[var(--color-text-main)]">₹{metrics.mae || 0}</span>
+              <span className="text-[9px] text-[var(--color-text-secondary)] block">Mean Absolute Error</span>
             </div>
-            <div className="p-3 bg-[#060e1d] rounded-xl border border-cyan-500/15 text-center">
-              <span className="text-[10px] text-slate-400 font-bold uppercase block">RMSE</span>
-              <span className="text-base font-extrabold text-white">₹{metrics.rmse || 0}</span>
-              <span className="text-[9px] text-slate-500 block">Root Mean Square Error</span>
+            <div className="p-3 bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] text-center">
+              <span className="text-[10px] text-[var(--color-text-secondary)] font-bold uppercase block">RMSE</span>
+              <span className="text-base font-extrabold text-[var(--color-text-main)]">₹{metrics.rmse || 0}</span>
+              <span className="text-[9px] text-[var(--color-text-secondary)] block">Root Mean Square Error</span>
             </div>
-            <div className="p-3 bg-[#060e1d] rounded-xl border border-cyan-500/15 text-center">
-              <span className="text-[10px] text-slate-400 font-bold uppercase block">MAPE</span>
-              <span className="text-base font-extrabold text-cyan-400">
+            <div className="p-3 bg-[var(--color-surface)] rounded-xl border border-[var(--color-border)] text-center">
+              <span className="text-[10px] text-[var(--color-text-secondary)] font-bold uppercase block">MAPE</span>
+              <span className="text-base font-extrabold text-[#4338CA]">
                 {metrics.mape_percent || metrics.mape || 0}%
               </span>
-              <span className="text-[9px] text-slate-500 block">Percentage Error</span>
+              <span className="text-[9px] text-[var(--color-text-secondary)] block">Percentage Error</span>
             </div>
           </div>
         </div>
 
         {/* Interactive Sensitivity Simulator */}
-        <div className="p-4 rounded-2xl bg-[#060e1d] border border-cyan-500/20 space-y-3 font-mono">
+        <div className="p-4 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] space-y-3 tabular-nums">
           <div className="flex justify-between items-center text-xs">
-            <span className="font-bold text-slate-300 flex items-center gap-1.5">
-              <Sliders className="w-4 h-4 text-cyan-400" />
+            <span className="font-bold text-[var(--color-text-secondary)] flex items-center gap-1.5">
+              <Sliders className="w-4 h-4 text-[#4338CA]" />
               Simulate Spending Variance:
             </span>
-            <span className="font-bold text-cyan-300 bg-cyan-500/15 px-2 py-0.5 rounded border border-cyan-500/30">
+            <span className="font-bold text-[#4338CA] bg-[var(--color-accent-sky)] px-2 py-0.5 rounded border border-[var(--color-border)]">
               {simulatedGrowth > 0 ? `+${simulatedGrowth}%` : `${simulatedGrowth}%`}
             </span>
           </div>
@@ -169,21 +169,21 @@ export function ExpensePredictionModal({
             step="5"
             value={simulatedGrowth}
             onChange={(e) => setSimulatedGrowth(parseInt(e.target.value))}
-            className="w-full accent-cyan-400 h-2 bg-[#050c18] border border-cyan-500/20 rounded-lg cursor-pointer"
+            className="w-full accent-[#6D5FD8] h-2 bg-[var(--color-bg)] border border-[var(--color-border)] rounded-lg cursor-pointer"
           />
-          <div className="flex justify-between items-center text-xs pt-1 border-t border-cyan-500/10">
-            <span className="text-slate-400">Simulated Next-Month Target:</span>
-            <span className="font-black text-emerald-400 text-sm">
+          <div className="flex justify-between items-center text-xs pt-1 border-t border-[var(--color-border)]">
+            <span className="text-[var(--color-text-secondary)]">Simulated Next-Month Target:</span>
+            <span className="font-black text-[var(--color-inflow)] text-sm">
               ₹{Number(adjustedTotal || 0).toLocaleString('en-IN')}
             </span>
           </div>
         </div>
 
         {/* Action Buttons */}
-        <div className="pt-2 flex items-center justify-end gap-3 font-mono">
+        <div className="pt-2 flex items-center justify-end gap-3 tabular-nums">
           <button
             onClick={onClose}
-            className="px-4 py-2 text-xs font-semibold text-slate-400 hover:text-white rounded-xl bg-slate-900 border border-slate-700 transition-colors"
+            className="px-4 py-2 text-xs font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)] transition-colors"
           >
             Close
           </button>
@@ -193,7 +193,7 @@ export function ExpensePredictionModal({
                 onClose();
                 onOpenWhatIf();
               }}
-              className="px-4 py-2 text-xs font-bold text-black bg-gradient-to-r from-cyan-400 to-blue-500 hover:opacity-90 rounded-xl transition-all shadow-[0_0_15px_rgba(6,182,212,0.3)] flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2 text-xs font-bold text-[var(--color-text-main)] bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] border border-[var(--color-border-strong)] hover:opacity-90 rounded-xl transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
             >
               <span>Explore in What-If Simulator</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -233,60 +233,60 @@ export function AnomalyDetailModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#02050e]/85 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div className="fixed inset-0 z-50 bg-[#28254A]/35 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
       <motion.div 
         initial={{ opacity: 0, scale: 0.95, y: 15 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 15 }}
-        className="glass-panel-glow hud-corner rounded-t-3xl sm:rounded-3xl max-w-xl w-full p-5 sm:p-7 border border-amber-500/35 space-y-5 shadow-2xl relative bg-[#091325]/95 max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto"
+        className="glass-panel-glow hud-corner rounded-t-3xl sm:rounded-3xl max-w-xl w-full p-5 sm:p-7 border border-[#EBD89B] space-y-5 shadow-2xl relative bg-[var(--color-surface)] max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto"
       >
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-amber-500/20">
+        <div className="flex items-center justify-between pb-4 border-b border-[#EBD89B]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center shadow-[0_0_15px_rgba(245,158,11,0.3)]">
+            <div className="w-10 h-10 rounded-2xl bg-[var(--color-accent-butter)] border border-[#EBD89B] text-[var(--color-warning-text)] flex items-center justify-center shadow-xs">
               <AlertTriangle className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-lg font-black text-white tracking-tight">
+                <h3 className="text-lg font-black text-[var(--color-text-main)] tracking-tight">
                   Anomaly Investigation
                 </h3>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase ${
+                <span className={`px-2 py-0.5 rounded-full text-[10px] tabular-nums font-bold uppercase ${
                   anomaly.severity === 'HIGH'
-                    ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
-                    : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                    ? 'bg-[var(--color-accent-peach)] text-[var(--color-outflow)] border border-[#F2BEB0]'
+                    : 'bg-[var(--color-accent-butter)] text-[var(--color-warning-text)] border border-[#EBD89B]'
                 }`}>
                   {anomaly.severity} Priority
                 </span>
               </div>
-              <p className="text-xs text-slate-400 font-mono">
+              <p className="text-xs text-[var(--color-text-secondary)] tabular-nums">
                 Isolation Forest & Robust Tukey Outlier Analysis
               </p>
             </div>
           </div>
           <button 
             onClick={onClose}
-            className="w-8 h-8 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer border border-slate-700"
+            className="w-8 h-8 rounded-xl bg-[var(--color-bg)] hover:bg-[var(--color-sidebar)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] flex items-center justify-center transition-colors cursor-pointer border border-[var(--color-border)]"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Transaction Summary Card */}
-        <div className="p-4 rounded-2xl bg-[#060e1d] border border-amber-500/20 space-y-3 font-mono">
+        <div className="p-4 rounded-2xl bg-[var(--color-surface)] border border-[#EBD89B] space-y-3 tabular-nums">
           <div className="flex justify-between items-start">
             <div>
-              <span className="text-[10px] text-slate-400 uppercase font-bold block">{anomaly.date}</span>
-              <h4 className="text-base font-bold text-white mt-0.5">{anomaly.description}</h4>
-              <span className="inline-block text-xs text-cyan-300 bg-cyan-500/10 border border-cyan-500/25 px-2 py-0.5 rounded mt-1">
+              <span className="text-[10px] text-[var(--color-text-secondary)] uppercase font-bold block">{anomaly.date}</span>
+              <h4 className="text-base font-bold text-[var(--color-text-main)] mt-0.5">{anomaly.description}</h4>
+              <span className="inline-block text-xs text-[#4338CA] bg-[var(--color-accent-sky)] border border-[var(--color-border)] px-2 py-0.5 rounded mt-1">
                 {anomaly.category}
               </span>
             </div>
             <div className="text-right">
-              <span className="text-2xl font-black text-rose-400 glow-text-cyan block">
+              <span className="text-2xl font-black text-[var(--color-outflow)] amount-display block">
                 ₹{Number(anomaly?.amount || 0).toLocaleString('en-IN')}
               </span>
-              <span className="text-[11px] font-bold text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded border border-amber-500/30 inline-block mt-1">
+              <span className="text-[11px] font-bold text-[var(--color-warning-text)] bg-[var(--color-accent-butter)] px-2 py-0.5 rounded border border-[#EBD89B] inline-block mt-1">
                 {anomaly.multiplier}x Category Median
               </span>
             </div>
@@ -294,28 +294,28 @@ export function AnomalyDetailModal({
         </div>
 
         {/* Mathematical Proof & Detection Reason */}
-        <div className="p-4 rounded-2xl bg-[#070e1c] border border-amber-500/20 space-y-2 font-mono text-xs">
-          <span className="text-amber-300 font-bold flex items-center gap-1.5">
-            <Calculator className="w-4 h-4 text-amber-400" />
+        <div className="p-4 rounded-2xl bg-[var(--color-surface)] border border-[#EBD89B] space-y-2 tabular-nums text-xs">
+          <span className="text-[var(--color-warning-text)] font-bold flex items-center gap-1.5">
+            <Calculator className="w-4 h-4 text-[var(--color-warning-text)]" />
             Detection Justification:
           </span>
-          <p className="text-slate-300 leading-relaxed">
+          <p className="text-[var(--color-text-secondary)] leading-relaxed">
             {anomaly.reason}
           </p>
-          <div className="pt-2 flex items-center justify-between border-t border-amber-500/10 text-[11px] text-amber-400">
+          <div className="pt-2 flex items-center justify-between border-t border-[#EBD89B] text-[11px] text-[var(--color-warning-text)]">
             <span>NumPy Z-Score: +{anomaly.z_score || '3.2'}σ</span>
             <span>Isolation Score: {anomaly.anomaly_score || '-0.24'}</span>
           </div>
         </div>
 
         {/* Finny Mascot Recommendation */}
-        <div className="p-4 rounded-2xl bg-[#061022] border border-purple-500/30 flex items-center gap-4">
+        <div className="p-4 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center gap-4">
           <FinnyMascot state="alert" size="sm" interactive={false} />
           <div className="text-xs space-y-1">
-            <span className="font-bold text-purple-300 font-mono">
+            <span className="font-bold text-[#5243A8] tabular-nums">
               Finny Sentinel Recommendation:
             </span>
-            <p className="text-slate-300 leading-relaxed">
+            <p className="text-[var(--color-text-secondary)] leading-relaxed">
               💡 {anomaly.recommended_action || 'Review this transaction. If this is a valid one-off expense, mark it as acknowledged so future predictions ignore this spike.'}
             </p>
           </div>
@@ -323,13 +323,13 @@ export function AnomalyDetailModal({
 
         {/* Recategorize dropdown if requested */}
         {editingCategory && (
-          <div className="p-4 rounded-2xl bg-[#050c18] border border-cyan-500/30 space-y-3 font-mono text-xs">
-            <span className="font-bold text-cyan-300 block">Select Correct Spending Category:</span>
+          <div className="p-4 rounded-2xl bg-[var(--color-bg)] border border-[var(--color-border)] space-y-3 tabular-nums text-xs">
+            <span className="font-bold text-[#4338CA] block">Select Correct Spending Category:</span>
             <div className="flex gap-2">
               <select
                 value={selectedCat}
                 onChange={(e) => setSelectedCat(e.target.value)}
-                className="flex-1 bg-slate-900 border border-cyan-500/30 rounded-xl px-3 py-2 text-white"
+                className="flex-1 bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-3 py-2 text-[var(--color-text-main)]"
               >
                 {['Food & Dining', 'Shopping', 'Transportation', 'Bills & Utilities', 'Entertainment', 'Healthcare', 'Education', 'Travel', 'Other Expenses'].map(c => (
                   <option key={c} value={c}>{c}</option>
@@ -337,7 +337,7 @@ export function AnomalyDetailModal({
               </select>
               <button
                 onClick={handleSaveCategory}
-                className="px-4 py-2 bg-cyan-500 hover:bg-cyan-400 text-black font-bold rounded-xl cursor-pointer"
+                className="px-4 py-2 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-[var(--color-primary-text)] font-bold rounded-xl cursor-pointer"
               >
                 Save
               </button>
@@ -346,10 +346,10 @@ export function AnomalyDetailModal({
         )}
 
         {/* Action Buttons */}
-        <div className="pt-2 flex flex-wrap items-center justify-between gap-3 font-mono">
+        <div className="pt-2 flex flex-wrap items-center justify-between gap-3 tabular-nums">
           <button
             onClick={() => setEditingCategory(!editingCategory)}
-            className="px-3.5 py-2 text-xs font-semibold text-cyan-300 hover:text-white rounded-xl bg-cyan-950/40 border border-cyan-500/30 hover:border-cyan-400 transition-colors flex items-center gap-1.5 cursor-pointer"
+            className="px-3.5 py-2 text-xs font-semibold text-[#4338CA] hover:text-[var(--color-text-main)] rounded-xl bg-[var(--color-accent-sky)] border border-[var(--color-border)] hover:border-[var(--color-border-strong)] transition-colors flex items-center gap-1.5 cursor-pointer"
           >
             <Tag className="w-3.5 h-3.5" />
             <span>{editingCategory ? 'Cancel Recategorize' : 'Recategorize'}</span>
@@ -357,14 +357,14 @@ export function AnomalyDetailModal({
 
           <div className="flex items-center gap-2">
             {acknowledged ? (
-              <span className="px-4 py-2 text-xs font-bold text-emerald-400 bg-emerald-500/15 rounded-xl border border-emerald-500/30 flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+              <span className="px-4 py-2 text-xs font-bold text-[var(--color-inflow)] bg-[var(--color-accent-mint)] rounded-xl border border-[#B2E3CA] flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-[var(--color-inflow)]" />
                 Acknowledged as Legitimate
               </span>
             ) : (
               <button
                 onClick={handleAck}
-                className="px-4 py-2 text-xs font-bold text-white bg-amber-600 hover:bg-amber-500 rounded-xl transition-all shadow-[0_0_15px_rgba(245,158,11,0.3)] flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2 text-xs font-bold text-[var(--color-warning-text)] bg-[var(--color-accent-butter)] hover:bg-[#FFE6A3] border border-[#EBD89B] rounded-xl transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>Acknowledge Outlier</span>
@@ -372,7 +372,7 @@ export function AnomalyDetailModal({
             )}
             <button
               onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold text-slate-400 hover:text-white rounded-xl bg-slate-900 border border-slate-700 transition-colors cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)] transition-colors cursor-pointer"
             >
               Done
             </button>

@@ -48,28 +48,28 @@ export default function ChallengeCalendarView({
   const nextMilestone = milestones.find(m => m > streakDays) || 100;
 
   return (
-    <div className="glass-panel-glow hud-corner p-6 sm:p-7 rounded-3xl border border-cyan-500/30 space-y-5 bg-gradient-to-br from-[#060e1d] to-[#040814] font-mono text-xs">
+    <div className="glass-panel-glow hud-corner p-6 sm:p-7 rounded-3xl border border-[var(--color-border)] space-y-5 bg-[var(--color-surface)] tabular-nums text-xs">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-cyan-500/15">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--color-border)]">
         <div className="flex items-center gap-2.5">
-          <div className="w-10 h-10 rounded-2xl bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 flex items-center justify-center">
-            <CalendarIcon className="w-5 h-5 text-cyan-400" />
+          <div className="w-10 h-10 rounded-2xl bg-[var(--color-accent-sky)] border border-[var(--color-border)] text-[#4338CA] flex items-center justify-center">
+            <CalendarIcon className="w-5 h-5 text-[#4338CA]" />
           </div>
           <div>
-            <h3 className="font-extrabold text-white text-base font-sans">
+            <h3 className="font-extrabold text-[var(--color-text-main)] text-base font-sans">
               Financial Challenge Calendar & Streaks
             </h3>
-            <p className="text-slate-400 text-[11px]">
+            <p className="text-[var(--color-text-secondary)] text-[11px]">
               Track daily habits, weekly missions and monthly discipline milestones
             </p>
           </div>
         </div>
 
         {/* Streak Flame Pill */}
-        <div className="flex items-center gap-2 bg-[#040814] px-4 py-2 rounded-2xl border border-amber-500/30 text-amber-300 font-bold">
-          <Flame className="w-4 h-4 fill-amber-400 text-amber-400 animate-pulse" />
+        <div className="flex items-center gap-2 bg-[var(--color-bg)] px-4 py-2 rounded-2xl border border-[#EBD89B] text-[var(--color-warning-text)] font-bold">
+          <Flame className="w-4 h-4 fill-amber-400 text-[var(--color-warning-text)] animate-pulse" />
           <span>{streakDays} Day Discipline Streak!</span>
-          <span className="text-[10px] text-slate-500">(Next Milestone: {nextMilestone}d)</span>
+          <span className="text-[10px] text-[var(--color-text-secondary)]">(Next Milestone: {nextMilestone}d)</span>
         </div>
       </div>
 
@@ -78,19 +78,19 @@ export default function ChallengeCalendarView({
         <div className="lg:col-span-2 space-y-3">
           {/* Calendar Month Switcher */}
           <div className="flex items-center justify-between px-2">
-            <span className="text-sm font-black text-white font-sans">
+            <span className="text-sm font-black text-[var(--color-text-main)] font-sans">
               {monthNames[month]} {year}
             </span>
             <div className="flex items-center gap-1">
               <button 
                 onClick={prevMonth}
-                className="p-1.5 rounded-lg bg-slate-900 border border-cyan-500/20 text-slate-300 hover:text-white cursor-pointer"
+                className="p-1.5 rounded-lg bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <button 
                 onClick={nextMonth}
-                className="p-1.5 rounded-lg bg-slate-900 border border-cyan-500/20 text-slate-300 hover:text-white cursor-pointer"
+                className="p-1.5 rounded-lg bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -98,7 +98,7 @@ export default function ChallengeCalendarView({
           </div>
 
           {/* Days of week */}
-          <div className="grid grid-cols-7 gap-1.5 text-center text-[10px] font-bold text-slate-500 uppercase">
+          <div className="grid grid-cols-7 gap-1.5 text-center text-[10px] font-bold text-[var(--color-text-secondary)] uppercase">
             <span>Sun</span>
             <span>Mon</span>
             <span>Tue</span>
@@ -125,19 +125,19 @@ export default function ChallengeCalendarView({
                   key={day}
                   type="button"
                   onClick={() => setSelectedDayNum(day)}
-                  className={`p-2 sm:p-2.5 rounded-xl border transition-all text-xs font-mono relative flex flex-col items-center justify-center cursor-pointer ${
+                  className={`p-2 sm:p-2.5 rounded-xl border transition-all text-xs tabular-nums relative flex flex-col items-center justify-center cursor-pointer ${
                     isSelected
-                      ? 'bg-cyan-500 text-black border-cyan-300 font-extrabold shadow-[0_0_15px_rgba(6,182,212,0.6)]'
+                      ? 'bg-[var(--color-primary)] text-[var(--color-primary-text)] border-[var(--color-border)] font-extrabold shadow-xs'
                       : isToday
-                      ? 'bg-cyan-950/60 border-cyan-400 text-cyan-300 font-bold'
+                      ? 'bg-[var(--color-accent-sky)] border-[var(--color-border)] text-[#4338CA] font-bold'
                       : isStreakDay
-                      ? 'bg-[#09152b] border-amber-500/30 text-amber-300'
-                      : 'bg-[#040814]/70 border-slate-800 text-slate-400 hover:border-cyan-500/40'
+                      ? 'bg-[var(--color-surface)] border-[#EBD89B] text-[var(--color-warning-text)]'
+                      : 'bg-[var(--color-bg)] border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-[var(--color-border-strong)]'
                   }`}
                 >
                   <span>{day}</span>
                   {isStreakDay && !isSelected && (
-                    <span className="w-1 h-1 rounded-full bg-amber-400 mt-0.5"></span>
+                    <span className="w-1 h-1 rounded-full bg-[#D99B26] mt-0.5"></span>
                   )}
                 </button>
               );
@@ -146,12 +146,12 @@ export default function ChallengeCalendarView({
         </div>
 
         {/* Selected Day Quests & Timeline */}
-        <div className="p-4 rounded-2xl bg-[#040814] border border-cyan-500/20 space-y-3">
-          <div className="flex items-center justify-between pb-2 border-b border-cyan-500/15">
-            <span className="font-bold text-white text-xs">
+        <div className="p-4 rounded-2xl bg-[var(--color-bg)] border border-[var(--color-border)] space-y-3">
+          <div className="flex items-center justify-between pb-2 border-b border-[var(--color-border)]">
+            <span className="font-bold text-[var(--color-text-main)] text-xs">
               Missions for Day {selectedDayNum}
             </span>
-            <span className="text-[10px] text-cyan-400">
+            <span className="text-[10px] text-[#4338CA]">
               {monthNames[month]} {selectedDayNum}, {year}
             </span>
           </div>
@@ -159,11 +159,11 @@ export default function ChallengeCalendarView({
           <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
             {activeDaily.length > 0 && (
               <div className="space-y-1">
-                <span className="text-[10px] uppercase font-bold text-sky-400 block">Daily Sprints:</span>
+                <span className="text-[10px] uppercase font-bold text-[#4338CA] block">Daily Sprints:</span>
                 {activeDaily.map(c => (
-                  <div key={c.id} className="p-2 rounded-xl bg-slate-900/80 border border-cyan-500/15 flex items-center justify-between text-[11px]">
+                  <div key={c.id} className="p-2 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)] flex items-center justify-between text-[11px]">
                     <span className="truncate max-w-[150px]">{c.icon} {c.title}</span>
-                    <span className="text-cyan-300 font-bold">{c.progress_pct}%</span>
+                    <span className="text-[#4338CA] font-bold">{c.progress_pct}%</span>
                   </div>
                 ))}
               </div>
@@ -171,11 +171,11 @@ export default function ChallengeCalendarView({
 
             {activeWeekly.length > 0 && (
               <div className="space-y-1 pt-1">
-                <span className="text-[10px] uppercase font-bold text-cyan-400 block">Weekly Quests:</span>
+                <span className="text-[10px] uppercase font-bold text-[#4338CA] block">Weekly Quests:</span>
                 {activeWeekly.map(c => (
-                  <div key={c.id} className="p-2 rounded-xl bg-slate-900/80 border border-cyan-500/15 flex items-center justify-between text-[11px]">
+                  <div key={c.id} className="p-2 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)] flex items-center justify-between text-[11px]">
                     <span className="truncate max-w-[150px]">{c.icon} {c.title}</span>
-                    <span className="text-cyan-300 font-bold">{c.progress_pct}%</span>
+                    <span className="text-[#4338CA] font-bold">{c.progress_pct}%</span>
                   </div>
                 ))}
               </div>
@@ -183,18 +183,18 @@ export default function ChallengeCalendarView({
 
             {activeMonthly.length > 0 && (
               <div className="space-y-1 pt-1">
-                <span className="text-[10px] uppercase font-bold text-purple-400 block">Monthly Campaign:</span>
+                <span className="text-[10px] uppercase font-bold text-[#5243A8] block">Monthly Campaign:</span>
                 {activeMonthly.map(c => (
-                  <div key={c.id} className="p-2 rounded-xl bg-slate-900/80 border border-cyan-500/15 flex items-center justify-between text-[11px]">
+                  <div key={c.id} className="p-2 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)] flex items-center justify-between text-[11px]">
                     <span className="truncate max-w-[150px]">{c.icon} {c.title}</span>
-                    <span className="text-purple-300 font-bold">{c.progress_pct}%</span>
+                    <span className="text-[#5243A8] font-bold">{c.progress_pct}%</span>
                   </div>
                 ))}
               </div>
             )}
 
             {activeDaily.length === 0 && activeWeekly.length === 0 && activeMonthly.length === 0 && (
-              <p className="text-slate-500 text-[11px] italic text-center py-4">
+              <p className="text-[var(--color-text-secondary)] text-[11px] italic text-center py-4">
                 No active challenges scheduled for this date. Accept a quest from the catalog below!
               </p>
             )}

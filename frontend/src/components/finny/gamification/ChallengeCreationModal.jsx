@@ -72,38 +72,38 @@ export default function ChallengeCreationModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#02050e]/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-[#28254A]/35 backdrop-blur-md flex items-center justify-center p-4">
       <motion.div 
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
-        className="glass-panel-glow hud-corner rounded-3xl max-w-lg w-full border border-cyan-500/35 p-6 sm:p-7 space-y-5 bg-[#091325]/95 shadow-2xl relative font-mono text-xs"
+        className="glass-panel-glow hud-corner rounded-3xl max-w-lg w-full border border-[var(--color-border)] p-6 sm:p-7 space-y-5 bg-[var(--color-surface)] shadow-2xl relative tabular-nums text-xs"
       >
         {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-cyan-500/20">
+        <div className="flex items-center justify-between pb-3 border-b border-[var(--color-border)]">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 flex items-center justify-center">
-              <Plus className="w-5 h-5 text-cyan-400" />
+            <div className="w-9 h-9 rounded-xl bg-[var(--color-accent-sky)] border border-[var(--color-border)] text-[#4338CA] flex items-center justify-center">
+              <Plus className="w-5 h-5 text-[#4338CA]" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-white font-sans">
+              <h3 className="text-base font-bold text-[var(--color-text-main)] font-sans">
                 Challenge Creation Studio
               </h3>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-[var(--color-text-secondary)]">
                 Design and launch your personalized financial quest
               </p>
             </div>
           </div>
           <button 
             onClick={onClose}
-            className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-xl text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-sidebar)] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {error && (
-          <div className="p-3 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-300">
+          <div className="p-3 rounded-xl bg-[var(--color-accent-peach)] border border-[#F2BEB0] text-[var(--color-outflow)]">
             {error}
           </div>
         )}
@@ -111,7 +111,7 @@ export default function ChallengeCreationModal({
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Title */}
           <div className="space-y-1">
-            <label className="text-slate-300 font-bold block uppercase text-[10px]">
+            <label className="text-[var(--color-text-secondary)] font-bold block uppercase text-[10px]">
               Challenge Title
             </label>
             <input
@@ -120,28 +120,28 @@ export default function ChallengeCreationModal({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Save ₹5,000 for Emergency Fund"
-              className="w-full bg-[#040814] border border-cyan-500/25 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+              className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-3.5 py-2.5 text-[var(--color-text-main)] placeholder-[var(--color-text-secondary)]/70 focus:outline-none focus:border-[var(--color-focus-ring)]"
             />
           </div>
 
           {/* Category & Difficulty */}
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="text-slate-400 font-bold block uppercase text-[10px]">
+              <label className="text-[var(--color-text-secondary)] font-bold block uppercase text-[10px]">
                 Category
               </label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full bg-[#040814] border border-cyan-500/25 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-cyan-400"
+                className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-3 py-2 text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-focus-ring)]"
               >
                 {CATEGORIES.map(c => (
-                  <option key={c} value={c} className="bg-[#040814] text-white">{c}</option>
+                  <option key={c} value={c} className="bg-[var(--color-bg)] text-[var(--color-text-main)]">{c}</option>
                 ))}
               </select>
             </div>
             <div className="space-y-1">
-              <label className="text-slate-400 font-bold block uppercase text-[10px]">
+              <label className="text-[var(--color-text-secondary)] font-bold block uppercase text-[10px]">
                 Difficulty Rating
               </label>
               <select
@@ -152,10 +152,10 @@ export default function ChallengeCreationModal({
                   const xpMap = { 'Easy': '40', 'Medium': '80', 'Hard': '150', 'Expert': '250', 'Legendary': '400' };
                   setRewardXP(xpMap[e.target.value] || '100');
                 }}
-                className="w-full bg-[#040814] border border-cyan-500/25 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-cyan-400"
+                className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-3 py-2 text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-focus-ring)]"
               >
                 {DIFFICULTIES.map(d => (
-                  <option key={d} value={d} className="bg-[#040814] text-white">{d}</option>
+                  <option key={d} value={d} className="bg-[var(--color-bg)] text-[var(--color-text-main)]">{d}</option>
                 ))}
               </select>
             </div>
@@ -164,7 +164,7 @@ export default function ChallengeCreationModal({
           {/* Target Amount & Duration */}
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="text-slate-400 font-bold block uppercase text-[10px]">
+              <label className="text-[var(--color-text-secondary)] font-bold block uppercase text-[10px]">
                 Target Amount (₹)
               </label>
               <input
@@ -174,17 +174,17 @@ export default function ChallengeCreationModal({
                 required
                 value={targetAmount}
                 onChange={(e) => setTargetAmount(e.target.value)}
-                className="w-full bg-[#040814] border border-cyan-500/25 rounded-xl px-3.5 py-2 text-white focus:outline-none focus:border-cyan-400"
+                className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-3.5 py-2 text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-focus-ring)]"
               />
             </div>
             <div className="space-y-1">
-              <label className="text-slate-400 font-bold block uppercase text-[10px]">
+              <label className="text-[var(--color-text-secondary)] font-bold block uppercase text-[10px]">
                 Duration (Days)
               </label>
               <select
                 value={durationDays}
                 onChange={(e) => setDurationDays(e.target.value)}
-                className="w-full bg-[#040814] border border-cyan-500/25 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-cyan-400"
+                className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-3 py-2 text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-focus-ring)]"
               >
                 <option value="7">7 Days (1 Week)</option>
                 <option value="14">14 Days (2 Weeks)</option>
@@ -196,7 +196,7 @@ export default function ChallengeCreationModal({
 
           {/* Description */}
           <div className="space-y-1">
-            <label className="text-slate-400 font-bold block uppercase text-[10px]">
+            <label className="text-[var(--color-text-secondary)] font-bold block uppercase text-[10px]">
               Mission Brief (Optional)
             </label>
             <textarea
@@ -204,25 +204,25 @@ export default function ChallengeCreationModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Provide context or motivation for your future self..."
-              className="w-full bg-[#040814] border border-cyan-500/25 rounded-xl px-3.5 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+              className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-3.5 py-2 text-[var(--color-text-main)] placeholder-[var(--color-text-secondary)]/70 focus:outline-none focus:border-[var(--color-focus-ring)]"
             />
           </div>
 
           {/* Action buttons */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-cyan-500/15">
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[var(--color-border)]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-white/10 text-slate-300 hover:text-white rounded-xl transition-colors cursor-pointer"
+              className="px-4 py-2 border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] rounded-xl transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-6 py-2 bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 text-slate-950 font-black rounded-xl shadow-[0_0_20px_rgba(6,182,212,0.3)] transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-6 py-2 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] border border-[var(--color-border-strong)] text-[var(--color-text-main)] font-black rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
             >
-              <Sparkles className="w-4 h-4 fill-slate-950" />
+              <Sparkles className="w-4 h-4 fill-[var(--color-text-main)]" />
               <span>{loading ? 'Launching Quest...' : 'Launch Custom Quest'}</span>
             </button>
           </div>

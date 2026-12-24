@@ -160,33 +160,33 @@ export default function CalendarModal({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 overflow-y-auto bg-black/80 backdrop-blur-md">
+      <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 overflow-y-auto bg-[#28254A]/35 backdrop-blur-md">
         <motion.div
           initial={{ opacity: 0, scale: 0.95, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 15 }}
-          className="relative w-full max-w-4xl bg-[#070e1e] border border-cyan-500/30 rounded-t-3xl sm:rounded-3xl shadow-[0_20px_60px_rgba(0,0,0,0.8),0_0_40px_rgba(6,182,212,0.15)] overflow-hidden flex flex-col max-h-[92dvh] sm:max-h-[90vh]"
+          className="relative w-full max-w-4xl bg-[var(--color-surface)] border border-[var(--color-border)] rounded-t-3xl sm:rounded-3xl shadow-[0_16px_40px_rgba(40,37,74,0.12)] overflow-hidden flex flex-col max-h-[92dvh] sm:max-h-[90vh]"
         >
           {/* Top Bar Header */}
-          <div className="p-5 sm:p-6 bg-gradient-to-r from-[#0d1c38] via-[#09152b] to-[#060e1d] border-b border-cyan-500/20 flex items-center justify-between shrink-0">
+          <div className="p-5 sm:p-6 bg-[var(--color-surface)] border-b border-[var(--color-border)] flex items-center justify-between shrink-0">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shadow-[0_0_15px_rgba(6,182,212,0.2)]">
-                <CalendarIcon className="w-5 h-5 text-cyan-300" />
+              <div className="w-10 h-10 rounded-2xl bg-[var(--color-accent-sky)] border border-[var(--color-border)] flex items-center justify-center text-[#4338CA] shadow-xs">
+                <CalendarIcon className="w-5 h-5 text-[#4338CA]" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="font-black text-white text-lg tracking-tight">Financial Calendar & Date Inspector</h3>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                  <h3 className="font-black text-[var(--color-text-main)] text-lg tracking-tight">Financial Calendar & Date Inspector</h3>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] tabular-nums font-bold bg-[var(--color-accent-sky)] text-[#4338CA] border border-[var(--color-border)]">
                     Live Telemetry
                   </span>
                 </div>
-                <p className="text-xs text-slate-400 font-medium">Click any date to view inside cashflow, recorded transactions, and daily telemetry</p>
+                <p className="text-xs text-[var(--color-text-secondary)] font-medium">Click any date to view inside cashflow, recorded transactions, and daily telemetry</p>
               </div>
             </div>
 
             <button
               onClick={onClose}
-              className="p-2 text-slate-400 hover:text-white rounded-xl bg-white/5 hover:bg-white/10 transition-colors cursor-pointer"
+              className="p-2 text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] rounded-xl bg-[var(--color-sidebar)] hover:bg-[var(--color-sidebar)] transition-colors cursor-pointer"
               title="Close Calendar"
             >
               <X className="w-5 h-5" />
@@ -194,24 +194,24 @@ export default function CalendarModal({
           </div>
 
           {/* Month Navigation & Summary Strip */}
-          <div className="px-6 py-3 bg-[#050a16] border-b border-cyan-500/15 flex flex-wrap items-center justify-between gap-3 shrink-0">
+          <div className="px-6 py-3 bg-[var(--color-bg)] border-b border-[var(--color-border)] flex flex-wrap items-center justify-between gap-3 shrink-0">
             {/* Month & Year Controller */}
             <div className="flex items-center gap-2">
               <button
                 onClick={handlePrevMonth}
-                className="p-1.5 rounded-lg bg-slate-900 border border-cyan-500/20 hover:border-cyan-400 text-slate-300 hover:text-white transition-all cursor-pointer"
+                className="p-1.5 rounded-lg bg-[var(--color-bg)] border border-[var(--color-border)] hover:border-[var(--color-border-strong)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] transition-all cursor-pointer"
                 title="Previous Month"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               
-              <span className="text-sm font-extrabold text-white font-mono px-3 py-1 bg-cyan-950/40 border border-cyan-500/30 rounded-xl min-w-[150px] text-center">
+              <span className="text-sm font-extrabold text-[var(--color-text-main)] tabular-nums px-3 py-1 bg-[var(--color-accent-sky)] border border-[var(--color-border)] rounded-xl min-w-[150px] text-center">
                 {monthName} {currentYear}
               </span>
 
               <button
                 onClick={handleNextMonth}
-                className="p-1.5 rounded-lg bg-slate-900 border border-cyan-500/20 hover:border-cyan-400 text-slate-300 hover:text-white transition-all cursor-pointer"
+                className="p-1.5 rounded-lg bg-[var(--color-bg)] border border-[var(--color-border)] hover:border-[var(--color-border-strong)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] transition-all cursor-pointer"
                 title="Next Month"
               >
                 <ChevronRight className="w-4 h-4" />
@@ -219,24 +219,24 @@ export default function CalendarModal({
 
               <button
                 onClick={handleToday}
-                className="px-2.5 py-1 text-xs font-mono font-bold text-cyan-300 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/25 rounded-xl transition-all ml-1 cursor-pointer"
+                className="px-2.5 py-1 text-xs tabular-nums font-bold text-[#4338CA] bg-[var(--color-accent-sky)] hover:bg-[#C4E4FF] border border-[var(--color-border)] rounded-xl transition-all ml-1 cursor-pointer"
               >
                 Today
               </button>
             </div>
 
             {/* Quick Month Metrics */}
-            <div className="flex items-center gap-4 text-xs font-mono">
-              <span className="flex items-center gap-1.5 text-emerald-400">
-                <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <div className="flex items-center gap-4 text-xs tabular-nums">
+              <span className="flex items-center gap-1.5 text-[var(--color-inflow)]">
+                <span className="w-2 h-2 rounded-full bg-[#269B6C]"></span>
                 In: +₹{Number(monthStats.income || 0).toLocaleString('en-IN')}
               </span>
-              <span className="flex items-center gap-1.5 text-rose-400">
-                <span className="w-2 h-2 rounded-full bg-rose-400"></span>
+              <span className="flex items-center gap-1.5 text-[var(--color-outflow)]">
+                <span className="w-2 h-2 rounded-full bg-[#D95C6E]"></span>
                 Out: -₹{Number(monthStats.expense || 0).toLocaleString('en-IN')}
               </span>
-              <span className="hidden sm:inline-block text-slate-400">
-                Active Days: <strong className="text-cyan-300">{monthStats.activeDays}</strong>/{daysInMonth}
+              <span className="hidden sm:inline-block text-[var(--color-text-secondary)]">
+                Active Days: <strong className="text-[#4338CA]">{monthStats.activeDays}</strong>/{daysInMonth}
               </span>
             </div>
           </div>
@@ -247,7 +247,7 @@ export default function CalendarModal({
             {/* Left 7 Columns: Monthly Calendar Grid */}
             <div className="lg:col-span-7 space-y-2">
               {/* Day of Week Headers */}
-              <div className="grid grid-cols-7 gap-1 text-center font-mono text-[11px] font-bold text-slate-400 pb-1">
+              <div className="grid grid-cols-7 gap-1 text-center tabular-nums text-[11px] font-bold text-[var(--color-text-secondary)] pb-1">
                 {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
                   <div key={day} className="py-1 uppercase tracking-wider">{day}</div>
                 ))}
@@ -278,38 +278,38 @@ export default function CalendarModal({
                       onClick={() => setSelectedDateStr(dateStr)}
                       className={`h-16 sm:h-20 p-1.5 rounded-xl border flex flex-col justify-between text-left transition-all relative overflow-hidden cursor-pointer ${
                         isSelected 
-                          ? 'bg-cyan-500/20 border-cyan-400 shadow-[0_0_15px_rgba(6,182,212,0.3)] ring-1 ring-cyan-400' 
+                          ? 'bg-[var(--color-accent-sky)] border-[var(--color-border)] shadow-xs ring-1 ring-cyan-400' 
                           : isToday
-                            ? 'bg-slate-900/90 border-cyan-500/40 hover:border-cyan-400'
-                            : 'bg-slate-950/60 border-cyan-500/10 hover:border-cyan-500/30 hover:bg-slate-900/50'
+                            ? 'bg-[var(--color-bg)] border-[var(--color-border)] hover:border-[var(--color-border-strong)]'
+                            : 'bg-[var(--color-bg)] border-[var(--color-border)] hover:border-[var(--color-border-strong)] hover:bg-[var(--color-sidebar)]'
                       }`}
                     >
                       {/* Top row: day number + today pill */}
                       <div className="flex items-center justify-between w-full">
-                        <span className={`text-xs font-mono font-bold ${
-                          isSelected ? 'text-white' : isToday ? 'text-cyan-400' : 'text-slate-300'
+                        <span className={`text-xs tabular-nums font-bold ${
+                          isSelected ? 'text-[var(--color-text-main)]' : isToday ? 'text-[#4338CA]' : 'text-[var(--color-text-secondary)]'
                         }`}>
                           {dayNum}
                         </span>
                         {isToday && (
-                          <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_#38bdf8] animate-pulse" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#7B6FE0] shadow-xs animate-pulse" />
                         )}
                       </div>
 
                       {/* Cashflow Indicators */}
                       <div className="w-full space-y-0.5">
                         {hasExpense && (
-                          <div className="text-[9px] font-mono font-bold text-rose-400 truncate leading-none">
+                          <div className="text-[9px] tabular-nums font-bold text-[var(--color-outflow)] truncate leading-none">
                             -₹{Number(dataForDay.expense || 0).toLocaleString('en-IN')}
                           </div>
                         )}
                         {hasIncome && (
-                          <div className="text-[9px] font-mono font-bold text-emerald-400 truncate leading-none">
+                          <div className="text-[9px] tabular-nums font-bold text-[var(--color-inflow)] truncate leading-none">
                             +₹{Number(dataForDay.income || 0).toLocaleString('en-IN')}
                           </div>
                         )}
                         {!hasIncome && !hasExpense && (
-                          <div className="text-[9px] text-slate-600 font-mono leading-none">
+                          <div className="text-[9px] text-slate-600 tabular-nums leading-none">
                             —
                           </div>
                         )}
@@ -318,9 +318,9 @@ export default function CalendarModal({
                       {/* Transaction Count Badge */}
                       {txCount > 0 && (
                         <div className="flex items-center gap-1">
-                          {hasExpense && <span className="w-1 h-1 rounded-full bg-rose-400"></span>}
-                          {hasIncome && <span className="w-1 h-1 rounded-full bg-emerald-400"></span>}
-                          <span className="text-[8px] font-mono text-slate-400">{txCount} tx</span>
+                          {hasExpense && <span className="w-1 h-1 rounded-full bg-[#D95C6E]"></span>}
+                          {hasIncome && <span className="w-1 h-1 rounded-full bg-[#269B6C]"></span>}
+                          <span className="text-[8px] tabular-nums text-[var(--color-text-secondary)]">{txCount} tx</span>
                         </div>
                       )}
                     </button>
@@ -330,37 +330,37 @@ export default function CalendarModal({
             </div>
 
             {/* Right 5 Columns: Selected Date Details Inspector ("See Inside") */}
-            <div className="lg:col-span-5 bg-slate-950/80 border border-cyan-500/20 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+            <div className="lg:col-span-5 bg-[var(--color-bg)] border border-[var(--color-border)] rounded-2xl p-5 flex flex-col justify-between space-y-4">
               <div className="space-y-4">
                 {/* Header for Selected Date */}
-                <div className="border-b border-cyan-500/15 pb-3">
-                  <div className="flex items-center gap-2 text-cyan-400 text-xs font-mono">
+                <div className="border-b border-[var(--color-border)] pb-3">
+                  <div className="flex items-center gap-2 text-[#4338CA] text-xs tabular-nums">
                     <Clock className="w-3.5 h-3.5" />
                     <span>Selected Date Telemetry</span>
                   </div>
-                  <h4 className="text-base font-black text-white mt-1">{formattedSelectedDate}</h4>
-                  <p className="text-[11px] text-slate-400 font-mono mt-0.5">Date Key: {selectedDateStr}</p>
+                  <h4 className="text-base font-black text-[var(--color-text-main)] mt-1">{formattedSelectedDate}</h4>
+                  <p className="text-[11px] text-[var(--color-text-secondary)] tabular-nums mt-0.5">Date Key: {selectedDateStr}</p>
                 </div>
 
                 {/* Day Summary Cards */}
                 <div className="grid grid-cols-2 gap-2">
-                  <div className="p-3 rounded-xl bg-emerald-950/20 border border-emerald-500/25">
-                    <span className="text-[10px] font-mono text-emerald-400 block uppercase font-bold">Inflow</span>
-                    <span className="text-sm font-black text-white font-mono">+₹{Number(selectedDayData.income || 0).toLocaleString('en-IN')}</span>
+                  <div className="p-3 rounded-xl bg-[var(--color-accent-mint)] border border-[#B2E3CA]">
+                    <span className="text-[10px] tabular-nums text-[var(--color-inflow)] block uppercase font-bold">Inflow</span>
+                    <span className="text-sm font-black text-[var(--color-text-main)] tabular-nums">+₹{Number(selectedDayData.income || 0).toLocaleString('en-IN')}</span>
                   </div>
-                  <div className="p-3 rounded-xl bg-rose-950/20 border border-rose-500/25">
-                    <span className="text-[10px] font-mono text-rose-400 block uppercase font-bold">Outflow</span>
-                    <span className="text-sm font-black text-white font-mono">-₹{Number(selectedDayData.expense || 0).toLocaleString('en-IN')}</span>
+                  <div className="p-3 rounded-xl bg-[var(--color-accent-peach)] border border-[#F2BEB0]">
+                    <span className="text-[10px] tabular-nums text-[var(--color-outflow)] block uppercase font-bold">Outflow</span>
+                    <span className="text-sm font-black text-[var(--color-text-main)] tabular-nums">-₹{Number(selectedDayData.expense || 0).toLocaleString('en-IN')}</span>
                   </div>
                 </div>
 
                 {/* Inside Transactions List for this Date */}
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-bold text-slate-300 font-mono">
+                    <span className="text-xs font-bold text-[var(--color-text-secondary)] tabular-nums">
                       Recorded Transactions ({selectedDayData.items.length})
                     </span>
-                    <span className="text-[10px] font-mono text-cyan-400">
+                    <span className="text-[10px] tabular-nums text-[#4338CA]">
                       Net: ₹{Number((selectedDayData.income || 0) - (selectedDayData.expense || 0)).toLocaleString('en-IN')}
                     </span>
                   </div>
@@ -370,16 +370,16 @@ export default function CalendarModal({
                       {selectedDayData.items.map((tx, idx) => (
                         <div
                           key={tx.transaction_id || idx}
-                          className="p-2.5 rounded-xl bg-slate-900/90 border border-cyan-500/15 flex items-center justify-between gap-2"
+                          className="p-2.5 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)] flex items-center justify-between gap-2"
                         >
                           <div className="min-w-0">
-                            <p className="text-xs font-bold text-white truncate">{tx.description}</p>
-                            <span className="text-[10px] font-mono text-cyan-400/80 bg-cyan-950/50 px-1.5 py-0.5 rounded border border-cyan-500/20">
+                            <p className="text-xs font-bold text-[var(--color-text-main)] truncate">{tx.description}</p>
+                            <span className="text-[10px] tabular-nums text-[#4338CA] bg-[var(--color-accent-sky)] px-1.5 py-0.5 rounded border border-[var(--color-border)]">
                               {tx.category}
                             </span>
                           </div>
-                          <span className={`text-xs font-mono font-black shrink-0 ${
-                            tx.type === 'income' ? 'text-emerald-400' : 'text-rose-400'
+                          <span className={`text-xs tabular-nums font-black shrink-0 ${
+                            tx.type === 'income' ? 'text-[var(--color-inflow)]' : 'text-[var(--color-outflow)]'
                           }`}>
                             {tx.type === 'income' ? '+' : '-'}₹{Number(tx.amount || 0).toLocaleString('en-IN')}
                           </span>
@@ -387,10 +387,10 @@ export default function CalendarModal({
                       ))}
                     </div>
                   ) : (
-                    <div className="p-6 rounded-xl bg-slate-900/40 border border-dashed border-cyan-500/20 text-center space-y-1.5">
-                      <CheckCircle2 className="w-6 h-6 text-cyan-400/60 mx-auto" />
-                      <p className="text-xs font-bold text-white">No transactions on this date</p>
-                      <p className="text-[11px] text-slate-400 leading-tight">
+                    <div className="p-6 rounded-xl bg-[var(--color-bg)] border border-dashed border-[var(--color-border)] text-center space-y-1.5">
+                      <CheckCircle2 className="w-6 h-6 text-[#4338CA] mx-auto" />
+                      <p className="text-xs font-bold text-[var(--color-text-main)]">No transactions on this date</p>
+                      <p className="text-[11px] text-[var(--color-text-secondary)] leading-tight">
                         Zero spending recorded. Your budget was 100% preserved for this day!
                       </p>
                     </div>
@@ -399,7 +399,7 @@ export default function CalendarModal({
               </div>
 
               {/* Action Button: Add Transaction for this exact date */}
-              <div className="pt-2 border-t border-cyan-500/15">
+              <div className="pt-2 border-t border-[var(--color-border)]">
                 <button
                   type="button"
                   onClick={() => {
@@ -408,7 +408,7 @@ export default function CalendarModal({
                       onAddTxOnDate(selectedDateStr);
                     }
                   }}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-mono font-bold text-xs transition-all shadow-[0_0_15px_rgba(6,182,212,0.3)] cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] border border-[var(--color-border-strong)] text-[var(--color-text-main)] tabular-nums font-bold text-xs transition-all shadow-xs cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Record Transaction on {selectedDateStr}</span>

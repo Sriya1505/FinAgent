@@ -74,18 +74,18 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
   const getFormatIcon = (filename) => {
     const ext = filename.split('.').pop().toLowerCase();
     if (['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif', 'gif', 'bmp', 'tiff', 'tif'].includes(ext)) {
-      return <ImageIcon className="w-5 h-5 text-sky-400" />;
+      return <ImageIcon className="w-5 h-5 text-[#4338CA]" />;
     }
     if (['csv', 'xls', 'xlsx', 'xlsm', 'ods'].includes(ext)) {
-      return <FileSpreadsheet className="w-5 h-5 text-emerald-400" />;
+      return <FileSpreadsheet className="w-5 h-5 text-[var(--color-inflow)]" />;
     }
     if (['pdf', 'doc', 'docx', 'txt', 'rtf'].includes(ext)) {
-      return <FileText className="w-5 h-5 text-cyan-400" />;
+      return <FileText className="w-5 h-5 text-[#4338CA]" />;
     }
     if (['json', 'xml'].includes(ext)) {
-      return <FileCode className="w-5 h-5 text-amber-400" />;
+      return <FileCode className="w-5 h-5 text-[var(--color-warning-text)]" />;
     }
-    return <FileText className="w-5 h-5 text-slate-400" />;
+    return <FileText className="w-5 h-5 text-[var(--color-text-secondary)]" />;
   };
 
   const formatFileSize = (bytes) => {
@@ -316,37 +316,37 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
   const hasAnyPage = safeExtracted.some((t) => t.page !== null && t.page !== undefined);
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#02050e]/85 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-[#28254A]/35 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
       {/* Modal Container */}
-      <div className={`bg-[#071329]/95 rounded-t-3xl sm:rounded-3xl w-full border border-cyan-500/35 shadow-[0_0_60px_rgba(6,182,212,0.25)] overflow-hidden relative hud-corner transition-all duration-300 max-h-[92dvh] sm:max-h-[90vh] flex flex-col ${
+      <div className={`bg-[var(--color-surface)] rounded-t-3xl sm:rounded-3xl w-full border border-[var(--color-border)] shadow-xs overflow-hidden relative hud-corner transition-all duration-300 max-h-[92dvh] sm:max-h-[90vh] flex flex-col ${
         stage === 'review' ? 'max-w-5xl' : 'max-w-2xl'
       }`}>
         {/* Top Glow Accent Bar */}
-        <div className="h-1.5 bg-gradient-to-r from-cyan-400 via-sky-500 to-indigo-600 shadow-[0_0_15px_#38bdf8]"></div>
+        <div className="h-1.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] border border-[var(--color-border-strong)] shadow-xs"></div>
 
         {/* Modal Header */}
-        <div className="p-6 pb-4 border-b border-cyan-500/15 flex items-center justify-between bg-[#050c1b]/80">
+        <div className="p-6 pb-4 border-b border-[var(--color-border)] flex items-center justify-between bg-[var(--color-bg)]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-cyan-950/70 border border-cyan-400/40 text-cyan-300 flex items-center justify-center shadow-[0_0_15px_rgba(6,182,212,0.3)]">
-              <UploadCloud className="w-5 h-5 text-cyan-400" />
+            <div className="w-10 h-10 rounded-2xl bg-[var(--color-accent-sky)] border border-[var(--color-border)] text-[#4338CA] flex items-center justify-center shadow-xs">
+              <UploadCloud className="w-5 h-5 text-[#4338CA]" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-extrabold text-white text-lg tracking-tight">
+                <h3 className="font-extrabold text-[var(--color-text-main)] text-lg tracking-tight">
                   Upload Financial Documents
                 </h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                <span className="px-2 py-0.5 rounded-full text-[10px] tabular-nums font-bold bg-[var(--color-accent-sky)] text-[#4338CA] border border-[var(--color-border)]">
                   AI OCR & PARSER
                 </span>
               </div>
-              <p className="text-xs text-slate-400 font-mono mt-0.5">
+              <p className="text-xs text-[var(--color-text-secondary)] tabular-nums mt-0.5">
                 Bank statements, receipts, invoices, spreadsheets, Word documents, & structured exports
               </p>
             </div>
           </div>
           <button 
             onClick={handleClose}
-            className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 transition-colors"
+            className="p-1.5 rounded-xl text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-sidebar)] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -354,8 +354,8 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
 
         {/* Error Notification */}
         {error && (
-          <div className="mx-6 mt-4 p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-300 text-xs flex items-center gap-2.5 animate-in fade-in duration-200">
-            <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
+          <div className="mx-6 mt-4 p-3.5 rounded-xl bg-[var(--color-accent-peach)] border border-[#F2BEB0] text-[var(--color-outflow)] text-xs flex items-center gap-2.5 animate-in fade-in duration-200">
+            <AlertCircle className="w-4 h-4 shrink-0 text-[var(--color-outflow)]" />
             <span className="font-medium">{error}</span>
           </div>
         )}
@@ -371,8 +371,8 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
               onClick={() => fileInputRef.current?.click()}
               className={`p-8 border-2 border-dashed rounded-3xl text-center cursor-pointer transition-all relative overflow-hidden group ${
                 isDragging 
-                  ? 'border-cyan-400 bg-cyan-950/30 shadow-[0_0_30px_rgba(6,182,212,0.3)]' 
-                  : 'border-cyan-500/30 bg-[#040916]/80 hover:border-cyan-400/60 hover:bg-[#050f24]'
+                  ? 'border-[var(--color-border)] bg-[var(--color-accent-sky)] shadow-xs' 
+                  : 'border-[var(--color-border)] bg-[var(--color-bg)] hover:border-[var(--color-border-strong)] hover:bg-[var(--color-sidebar)]'
               }`}
             >
               <input
@@ -387,14 +387,14 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
               />
 
               <div className="space-y-3">
-                <div className="w-14 h-14 rounded-2xl bg-cyan-500/10 border border-cyan-400/30 text-cyan-400 flex items-center justify-center mx-auto group-hover:scale-105 transition-transform shadow-[0_0_20px_rgba(6,182,212,0.2)]">
+                <div className="w-14 h-14 rounded-2xl bg-[var(--color-accent-sky)] border border-[var(--color-border)] text-[#4338CA] flex items-center justify-center mx-auto group-hover:scale-105 transition-transform shadow-xs">
                   <UploadCloud className="w-7 h-7" />
                 </div>
                 <div>
-                  <h4 className="text-white font-bold text-base">
-                    Drag and drop your financial files here, or <span className="text-cyan-400 underline decoration-cyan-400/50">Browse Files</span>
+                  <h4 className="text-[var(--color-text-main)] font-bold text-base">
+                    Drag and drop your financial files here, or <span className="text-[#4338CA] underline decoration-cyan-400/50">Browse Files</span>
                   </h4>
-                  <p className="text-xs text-slate-400 font-mono mt-1">
+                  <p className="text-xs text-[var(--color-text-secondary)] tabular-nums mt-1">
                     Upload multiple files simultaneously · Photos from mobile supported
                   </p>
                 </div>
@@ -402,27 +402,27 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
             </div>
 
             {/* Supported Formats Pill Grid */}
-            <div className="p-4 rounded-2xl bg-[#040916]/60 border border-cyan-500/20 space-y-2">
-              <div className="flex items-center gap-2 text-xs font-bold text-cyan-300 font-mono">
-                <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
+            <div className="p-4 rounded-2xl bg-[var(--color-bg)] border border-[var(--color-border)] space-y-2">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#4338CA] tabular-nums">
+                <Sparkles className="w-3.5 h-3.5 text-[#4338CA]" />
                 <span>Supported Multi-Format Financial Inputs:</span>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-mono">
-                <div className="p-2 rounded-xl bg-slate-900/60 border border-cyan-500/15">
-                  <span className="text-sky-400 font-bold block">Images & Photos</span>
-                  <span className="text-slate-400 text-[10px]">JPG, PNG, WEBP, HEIC, BMP, TIFF</span>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] tabular-nums">
+                <div className="p-2 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)]">
+                  <span className="text-[#4338CA] font-bold block">Images & Photos</span>
+                  <span className="text-[var(--color-text-secondary)] text-[10px]">JPG, PNG, WEBP, HEIC, BMP, TIFF</span>
                 </div>
-                <div className="p-2 rounded-xl bg-slate-900/60 border border-cyan-500/15">
-                  <span className="text-cyan-400 font-bold block">Documents</span>
-                  <span className="text-slate-400 text-[10px]">PDF, DOCX, DOC, TXT, RTF</span>
+                <div className="p-2 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)]">
+                  <span className="text-[#4338CA] font-bold block">Documents</span>
+                  <span className="text-[var(--color-text-secondary)] text-[10px]">PDF, DOCX, DOC, TXT, RTF</span>
                 </div>
-                <div className="p-2 rounded-xl bg-slate-900/60 border border-cyan-500/15">
-                  <span className="text-emerald-400 font-bold block">Spreadsheets</span>
-                  <span className="text-slate-400 text-[10px]">CSV, XLSX, XLS, XLSM, ODS</span>
+                <div className="p-2 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)]">
+                  <span className="text-[var(--color-inflow)] font-bold block">Spreadsheets</span>
+                  <span className="text-[var(--color-text-secondary)] text-[10px]">CSV, XLSX, XLS, XLSM, ODS</span>
                 </div>
-                <div className="p-2 rounded-xl bg-slate-900/60 border border-cyan-500/15">
-                  <span className="text-amber-400 font-bold block">Structured Data</span>
-                  <span className="text-slate-400 text-[10px]">JSON, OFX/QFX, XML</span>
+                <div className="p-2 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)]">
+                  <span className="text-[var(--color-warning-text)] font-bold block">Structured Data</span>
+                  <span className="text-[var(--color-text-secondary)] text-[10px]">JSON, OFX/QFX, XML</span>
                 </div>
               </div>
             </div>
@@ -430,11 +430,11 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
             {/* Staged File List */}
             {stagedFiles.length > 0 && (
               <div className="space-y-2.5">
-                <div className="flex items-center justify-between text-xs font-mono font-bold text-slate-300">
+                <div className="flex items-center justify-between text-xs tabular-nums font-bold text-[var(--color-text-secondary)]">
                   <span>Selected Documents ({stagedFiles.length}):</span>
                   <button 
                     onClick={() => setStagedFiles([])}
-                    className="text-rose-400 hover:underline text-[11px]"
+                    className="text-[var(--color-outflow)] hover:underline text-[11px]"
                   >
                     Clear All
                   </button>
@@ -443,13 +443,13 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
                   {stagedFiles.map((file, idx) => (
                     <div 
                       key={idx}
-                      className="p-3 rounded-xl bg-[#040916] border border-cyan-500/20 flex items-center justify-between gap-3 text-xs font-mono"
+                      className="p-3 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)] flex items-center justify-between gap-3 text-xs tabular-nums"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         {getFormatIcon(file.name)}
                         <div className="min-w-0">
-                          <p className="font-bold text-white truncate">{file.name}</p>
-                          <span className="text-[10px] text-slate-400">
+                          <p className="font-bold text-[var(--color-text-main)] truncate">{file.name}</p>
+                          <span className="text-[10px] text-[var(--color-text-secondary)]">
                             {formatFileSize(file.size)} · {file.name.split('.').pop().toUpperCase()}
                           </span>
                         </div>
@@ -459,7 +459,7 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
                           e.stopPropagation();
                           removeFile(idx);
                         }}
-                        className="p-1 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+                        className="p-1 rounded-lg text-[var(--color-text-secondary)] hover:text-[var(--color-outflow)] hover:bg-[var(--color-accent-peach)] transition-colors"
                         title="Remove file"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -472,12 +472,12 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
 
             {/* Locked PDF Password Prompt (in-memory only, never stored) */}
             {lockedFilePrompt && (
-              <div className="p-4 rounded-2xl bg-amber-950/30 border border-amber-500/40 space-y-3 font-mono">
-                <div className="flex items-start gap-2.5 text-xs text-amber-200">
-                  <AlertCircle className="w-4 h-4 shrink-0 text-amber-400 mt-0.5" />
+              <div className="p-4 rounded-2xl bg-[var(--color-accent-butter)] border border-[#EBD89B] space-y-3 tabular-nums">
+                <div className="flex items-start gap-2.5 text-xs text-[var(--color-warning-text)]">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-[var(--color-warning-text)] mt-0.5" />
                   <div>
-                    <p className="font-bold text-white">Password Required for {lockedFilePrompt.filename}</p>
-                    <p className="text-[11px] text-amber-200/80 mt-0.5">
+                    <p className="font-bold text-[var(--color-text-main)]">Password Required for {lockedFilePrompt.filename}</p>
+                    <p className="text-[11px] text-[var(--color-warning-text)] mt-0.5">
                       Enter the PDF password to unlock and extract it. Your password is used once in memory and is never stored.
                     </p>
                   </div>
@@ -495,13 +495,13 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
                     }}
                     placeholder="Enter PDF password"
                     autoComplete="off"
-                    className="flex-1 bg-[#040916] border border-amber-500/40 focus:border-cyan-400 text-white placeholder-slate-500 text-xs rounded-xl px-3.5 py-2.5 outline-none"
+                    className="flex-1 bg-[var(--color-bg)] border border-[#EBD89B] focus:border-[var(--color-focus-ring)] text-[var(--color-text-main)] placeholder-[var(--color-text-secondary)]/70 text-xs rounded-xl px-3.5 py-2.5 outline-none"
                   />
                   <button
                     type="button"
                     disabled={!pdfPassword || loading}
                     onClick={() => handleProcessDocuments(pdfPassword)}
-                    className="px-4 py-2.5 bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 hover:opacity-95 disabled:opacity-50 text-black font-extrabold text-xs rounded-xl transition-all shrink-0"
+                    className="px-4 py-2.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] border border-[var(--color-border-strong)] hover:opacity-95 disabled:opacity-50 text-[var(--color-text-main)] font-extrabold text-xs rounded-xl transition-all shrink-0"
                   >
                     Unlock & Extract
                   </button>
@@ -514,7 +514,7 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
               <button
                 type="button"
                 onClick={handleClose}
-                className="px-4 py-2.5 rounded-xl border border-white/10 text-slate-300 hover:text-white hover:bg-white/5 text-xs font-bold font-mono transition-colors"
+                className="px-4 py-2.5 rounded-xl border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-sidebar)] text-xs font-bold tabular-nums transition-colors"
               >
                 Cancel
               </button>
@@ -522,7 +522,7 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
                 type="button"
                 disabled={stagedFiles.length === 0 || loading}
                 onClick={() => handleProcessDocuments()}
-                className="px-6 py-2.5 bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 hover:opacity-95 disabled:opacity-50 text-black font-extrabold text-xs font-mono rounded-xl shadow-[0_0_20px_rgba(6,182,212,0.3)] transition-all flex items-center gap-2"
+                className="px-6 py-2.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] border border-[var(--color-border-strong)] hover:opacity-95 disabled:opacity-50 text-[var(--color-text-main)] font-extrabold text-xs tabular-nums rounded-xl shadow-xs transition-all flex items-center gap-2"
               >
                 <Sparkles className="w-4 h-4" />
                 <span>Analyze & Extract Transactions</span>
@@ -535,19 +535,19 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
         {stage === 'processing' && (
           <div className="p-16 text-center space-y-4">
             <div className="relative w-16 h-16 mx-auto">
-              <div className="w-16 h-16 rounded-full border-2 border-cyan-500/20 border-t-cyan-400 animate-spin"></div>
-              <div className="absolute inset-0 rounded-full blur-lg bg-cyan-500/25"></div>
+              <div className="w-16 h-16 rounded-full border-2 border-[var(--color-border)] border-t-cyan-400 animate-spin"></div>
+              <div className="absolute inset-0 rounded-full blur-lg bg-[var(--color-accent-sky)]"></div>
             </div>
-            <div className="space-y-1.5 font-mono">
-              <h4 className="text-base font-extrabold text-white glow-text-cyan">
+            <div className="space-y-1.5 tabular-nums">
+              <h4 className="text-base font-extrabold text-[var(--color-text-main)] ">
                 AI Financial Document Processing in Progress...
               </h4>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[var(--color-text-secondary)]">
                 {chunkProgress && chunkProgress.totalChunks > 1
                   ? `Extracting ${chunkProgress.filename} — chunk ${chunkProgress.currentChunk}/${chunkProgress.totalChunks} (pages ${chunkProgress.startPage}-${chunkProgress.endPage} of ${chunkProgress.totalPages})`
                   : 'Sending PDF directly to Gemini for structured extraction & running balance verification'}
               </p>
-              <p className="text-[11px] text-cyan-400/80">
+              <p className="text-[11px] text-[#4338CA]">
                 Checking every page (digital & scanned) and auditing balances
               </p>
             </div>
@@ -558,28 +558,28 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
         {stage === 'review' && (
           <div className="p-4 sm:p-6 space-y-5 overflow-y-auto">
             {/* Extraction Telemetry Summary Cards */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 font-mono">
-              <div className="p-3.5 rounded-xl bg-[#040916] border border-cyan-500/20">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">Total Detected</span>
-                <span className="text-xl font-black text-white glow-text-cyan">
-                  {extractedTransactions.length} <span className="text-xs font-normal text-slate-400">records</span>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 tabular-nums">
+              <div className="p-3.5 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)]">
+                <span className="text-[10px] uppercase font-bold text-[var(--color-text-secondary)] block">Total Detected</span>
+                <span className="text-xl font-black text-[var(--color-text-main)] ">
+                  {extractedTransactions.length} <span className="text-xs font-normal text-[var(--color-text-secondary)]">records</span>
                 </span>
               </div>
-              <div className="p-3.5 rounded-xl bg-[#040916] border border-cyan-500/20">
-                <span className="text-[10px] uppercase font-bold text-emerald-400 block">Selected Inflow</span>
-                <span className="text-xl font-black text-emerald-400 glow-text-cyan">
+              <div className="p-3.5 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)]">
+                <span className="text-[10px] uppercase font-bold text-[var(--color-inflow)] block">Selected Inflow</span>
+                <span className="text-xl font-black text-[var(--color-inflow)] amount-display">
                   +₹{Number(selectedInflow || 0).toLocaleString('en-IN')}
                 </span>
               </div>
-              <div className="p-3.5 rounded-xl bg-[#040916] border border-cyan-500/20">
-                <span className="text-[10px] uppercase font-bold text-rose-400 block">Selected Outflow</span>
-                <span className="text-xl font-black text-rose-400">
+              <div className="p-3.5 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)]">
+                <span className="text-[10px] uppercase font-bold text-[var(--color-outflow)] block">Selected Outflow</span>
+                <span className="text-xl font-black text-[var(--color-outflow)] amount-display">
                   -₹{Number(selectedOutflow || 0).toLocaleString('en-IN')}
                 </span>
               </div>
-              <div className="p-3.5 rounded-xl bg-[#040916] border border-cyan-500/20">
-                <span className="text-[10px] uppercase font-bold text-cyan-300 block">Net Balance Shift</span>
-                <span className={`text-xl font-black ${(Number(selectedInflow || 0) >= Number(selectedOutflow || 0)) ? 'text-emerald-400' : 'text-rose-400'}`}>
+              <div className="p-3.5 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)]">
+                <span className="text-[10px] uppercase font-bold text-[#4338CA] block">Net Balance Shift</span>
+                <span className={`text-xl font-black amount-display ${(Number(selectedInflow || 0) >= Number(selectedOutflow || 0)) ? 'text-[var(--color-inflow)]' : 'text-[var(--color-outflow)]'}`}>
                   {(Number(selectedInflow || 0) >= Number(selectedOutflow || 0)) ? '+' : '-'}₹{Math.abs(Number(selectedInflow || 0) - Number(selectedOutflow || 0)).toLocaleString('en-IN')}
                 </span>
               </div>
@@ -587,18 +587,18 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
 
             {/* Empty State Banner when 0 records found */}
             {extractedTransactions.length === 0 ? (
-              <div className="p-8 rounded-2xl bg-[#040916]/90 border border-cyan-500/25 text-center space-y-4 font-mono shadow-[0_0_30px_rgba(6,182,212,0.1)]">
-                <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-amber-400 flex items-center justify-center mx-auto shadow-[0_0_20px_rgba(245,158,11,0.2)]">
+              <div className="p-8 rounded-2xl bg-[var(--color-bg)] border border-[var(--color-border)] text-center space-y-4 tabular-nums shadow-xs">
+                <div className="w-14 h-14 rounded-2xl bg-[var(--color-accent-butter)] border border-[#EBD89B] text-[var(--color-warning-text)] flex items-center justify-center mx-auto shadow-xs">
                   <AlertCircle className="w-7 h-7" />
                 </div>
                 <div className="space-y-1.5 max-w-xl mx-auto">
-                  <h4 className="text-white font-extrabold text-base">
+                  <h4 className="text-[var(--color-text-main)] font-extrabold text-base">
                     0 Financial Transactions Detected in Document
                   </h4>
-                  <p className="text-xs text-slate-300 leading-relaxed">
+                  <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
                     The uploaded document does not contain structured financial records (date + transaction amount). If this is a general document, webpage printout, login screen, or unformatted text, our AI parser safely found 0 ledger rows.
                   </p>
-                  <p className="text-[11px] text-cyan-400">
+                  <p className="text-[11px] text-[#4338CA]">
                     You can add transaction rows manually, test with our verified sample statement, or upload a bank statement PDF/CSV.
                   </p>
                 </div>
@@ -606,7 +606,7 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
                   <button
                     type="button"
                     onClick={handleAddManualRow}
-                    className="px-5 py-2.5 bg-gradient-to-r from-cyan-400 to-sky-500 hover:opacity-95 text-black font-extrabold text-xs rounded-xl shadow-[0_0_20px_rgba(6,182,212,0.3)] transition-all flex items-center gap-2"
+                    className="px-5 py-2.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] border border-[var(--color-border-strong)] hover:opacity-95 text-[var(--color-text-main)] font-extrabold text-xs rounded-xl shadow-xs transition-all flex items-center gap-2"
                   >
                     <Plus className="w-4 h-4" />
                     <span>+ Add Transaction Row</span>
@@ -614,15 +614,15 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
                   <button
                     type="button"
                     onClick={handleLoadSampleStatement}
-                    className="px-5 py-2.5 bg-[#051126] hover:bg-[#07193b] text-cyan-300 border border-cyan-500/40 font-bold text-xs rounded-xl shadow-[0_0_15px_rgba(6,182,212,0.15)] transition-all flex items-center gap-2"
+                    className="px-5 py-2.5 bg-[var(--color-bg)] hover:bg-[var(--color-sidebar)] text-[#4338CA] border border-[var(--color-border)] font-bold text-xs rounded-xl shadow-xs transition-all flex items-center gap-2"
                   >
-                    <Sparkles className="w-4 h-4 text-cyan-400" />
+                    <Sparkles className="w-4 h-4 text-[#4338CA]" />
                     <span>Load Sample Statement</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setStage('upload')}
-                    className="px-4 py-2.5 bg-transparent hover:bg-white/5 border border-white/10 text-slate-300 hover:text-white font-bold text-xs rounded-xl transition-all"
+                    className="px-4 py-2.5 bg-transparent hover:bg-[var(--color-sidebar)] border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] font-bold text-xs rounded-xl transition-all"
                   >
                     ← Upload Different File
                   </button>
@@ -631,24 +631,24 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
             ) : (
               <>
                 {/* Verification Notice */}
-                <div className="p-3 rounded-xl bg-cyan-950/40 border border-cyan-500/25 flex flex-wrap items-center justify-between gap-2 text-xs text-cyan-300 font-mono">
+                <div className="p-3 rounded-xl bg-[var(--color-accent-sky)] border border-[var(--color-border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[#4338CA] tabular-nums">
                   <div className="flex items-center gap-2">
-                    <ShieldCheck className="w-4 h-4 text-cyan-400 shrink-0" />
+                    <ShieldCheck className="w-4 h-4 text-[#4338CA] shrink-0" />
                     <span>Review extracted data. You can edit dates, descriptions, categories, or deselect duplicates before importing.</span>
                   </div>
                   <div className="flex items-center gap-3 shrink-0">
                     <button
                       type="button"
                       onClick={handleAddManualRow}
-                      className="px-2.5 py-1 bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 rounded-lg text-[11px] font-bold flex items-center gap-1 transition-all"
+                      className="px-2.5 py-1 bg-[var(--color-accent-sky)] hover:bg-[#C4E4FF] text-[#4338CA] border border-[var(--color-border)] rounded-lg text-[11px] font-bold flex items-center gap-1 transition-all"
                     >
-                      <Plus className="w-3.5 h-3.5 text-cyan-400" />
+                      <Plus className="w-3.5 h-3.5 text-[#4338CA]" />
                       <span>Add Row</span>
                     </button>
                     <button
                       type="button"
                       onClick={toggleSelectAll}
-                      className="text-[11px] font-bold text-cyan-400 hover:underline shrink-0"
+                      className="text-[11px] font-bold text-[#4338CA] hover:underline shrink-0"
                     >
                       {selectedIndices.size === extractedTransactions.length ? 'Deselect All' : 'Select All'}
                     </button>
@@ -657,8 +657,8 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
 
                 {/* Balance Mismatch Warning Banner */}
                 {balanceMismatchCount > 0 && (
-                  <div className="p-3 rounded-xl bg-amber-950/40 border border-amber-500/40 flex items-center gap-2.5 text-xs text-amber-200 font-mono">
-                    <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
+                  <div className="p-3 rounded-xl bg-[var(--color-accent-butter)] border border-[#EBD89B] flex items-center gap-2.5 text-xs text-[var(--color-warning-text)] tabular-nums">
+                    <AlertCircle className="w-4 h-4 text-[var(--color-warning-text)] shrink-0" />
                     <span>
                       {balanceMismatchCount} row(s) flagged with running-balance mismatch (previous balance + credit − debit ≠ current balance). Please review highlighted rows before importing.
                     </span>
@@ -666,16 +666,16 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
                 )}
 
                 {/* Extracted Transactions Review Table */}
-                <div className="border border-cyan-500/20 rounded-2xl overflow-hidden max-h-80 overflow-y-auto overflow-x-auto">
-                  <table className="w-full text-left text-xs font-mono">
-                    <thead className="bg-[#040916] text-slate-400 uppercase text-[10px] tracking-wider border-b border-cyan-500/20 sticky top-0 z-10">
+                <div className="border border-[var(--color-border)] rounded-2xl overflow-hidden max-h-80 overflow-y-auto overflow-x-auto">
+                  <table className="w-full text-left text-xs tabular-nums">
+                    <thead className="bg-[var(--color-bg)] text-[var(--color-text-secondary)] uppercase text-[10px] tracking-wider border-b border-[var(--color-border)] sticky top-0 z-10">
                       <tr>
                         <th className="py-2.5 px-3 w-10">
                           <input 
                             type="checkbox" 
                             checked={selectedIndices.size === extractedTransactions.length && extractedTransactions.length > 0}
                             onChange={toggleSelectAll}
-                            className="w-3.5 h-3.5 rounded border-cyan-500/40 bg-[#040a16] text-cyan-400 cursor-pointer accent-cyan-400"
+                            className="w-3.5 h-3.5 rounded border-[var(--color-border)] bg-[var(--color-bg)] text-[#4338CA] cursor-pointer accent-[#6D5FD8]"
                           />
                         </th>
                         {hasAnyPage && <th className="py-2.5 px-2 w-12">Pg</th>}
@@ -688,7 +688,7 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
                         <th className="py-2.5 px-3 w-10"></th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-cyan-500/10 bg-[#071329]/60">
+                    <tbody className="divide-y divide-[var(--color-border)] bg-[var(--color-surface)]">
                       {extractedTransactions.map((tx, idx) => {
                         const isSelected = selectedIndices.has(idx);
                         const isCredit = tx.type === 'credit' || tx.type === 'income';
@@ -706,10 +706,10 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
                             key={idx}
                             className={`transition-colors ${
                               tx.balance_mismatch
-                                ? 'bg-amber-500/10 hover:bg-amber-500/15'
+                                ? 'bg-[var(--color-accent-butter)] hover:bg-[var(--color-accent-butter)]'
                                 : isSelected
-                                ? 'hover:bg-cyan-500/10'
-                                : 'opacity-40 hover:opacity-60 bg-black/20'
+                                ? 'hover:bg-[var(--color-accent-sky)]'
+                                : 'opacity-40 hover:opacity-60 bg-[var(--color-bg)]'
                             }`}
                           >
                             <td className="py-2.5 px-3">
@@ -717,11 +717,11 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
                                 type="checkbox" 
                                 checked={isSelected}
                                 onChange={() => toggleSelect(idx)}
-                                className="w-3.5 h-3.5 rounded border-cyan-500/40 bg-[#040a16] text-cyan-400 cursor-pointer accent-cyan-400"
+                                className="w-3.5 h-3.5 rounded border-[var(--color-border)] bg-[var(--color-bg)] text-[#4338CA] cursor-pointer accent-[#6D5FD8]"
                               />
                             </td>
                             {hasAnyPage && (
-                              <td className="py-2.5 px-2 text-[10px] text-slate-400">
+                              <td className="py-2.5 px-2 text-[10px] text-[var(--color-text-secondary)]">
                                 {tx.page != null ? `p.${tx.page}` : '—'}
                               </td>
                             )}
@@ -730,12 +730,12 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
                                 type="date"
                                 value={tx.date || ''}
                                 onChange={(e) => handleUpdateTx(idx, 'date', e.target.value || null)}
-                                className={`bg-transparent border rounded px-1.5 py-0.5 text-xs text-slate-200 focus:outline-none focus:border-cyan-400 ${
-                                  !tx.date ? 'border-amber-400/60' : 'border-cyan-500/20'
+                                className={`bg-transparent border rounded px-1.5 py-0.5 text-xs text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-focus-ring)] ${
+                                  !tx.date ? 'border-[#EBD89B]' : 'border-[var(--color-border)]'
                                 }`}
                               />
                               {!tx.date && (
-                                <span className="text-[9px] text-amber-300 block mt-0.5">Unreadable (null)</span>
+                                <span className="text-[9px] text-[var(--color-warning-text)] block mt-0.5">Unreadable (null)</span>
                               )}
                             </td>
                             <td className="py-2.5 px-3">
@@ -744,17 +744,17 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
                                 value={tx.description ?? ''}
                                 placeholder="Unreadable (null)"
                                 onChange={(e) => handleUpdateTx(idx, 'description', e.target.value || null)}
-                                className={`w-full bg-transparent border rounded px-1.5 py-0.5 text-xs text-white focus:outline-none focus:border-cyan-400 ${
-                                  !tx.description ? 'border-amber-400/60 placeholder-amber-300/70' : 'border-cyan-500/20'
+                                className={`w-full bg-transparent border rounded px-1.5 py-0.5 text-xs text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-focus-ring)] ${
+                                  !tx.description ? 'border-[#EBD89B] placeholder-amber-300/70' : 'border-[var(--color-border)]'
                                 }`}
                               />
                               {tx.balance_mismatch && (
-                                <span className="text-[10px] text-amber-300 block mt-0.5" title={tx.balance_note}>
+                                <span className="text-[10px] text-[var(--color-warning-text)] block mt-0.5" title={tx.balance_note}>
                                   ⚠️ {tx.balance_note || 'Running balance mismatch'}
                                 </span>
                               )}
                               {tx.is_duplicate && (
-                                <span className="text-[10px] text-amber-300 block mt-0.5" title={tx.duplicate_reason}>
+                                <span className="text-[10px] text-[var(--color-warning-text)] block mt-0.5" title={tx.duplicate_reason}>
                                   ⚠️ {tx.duplicate_reason || 'Potential duplicate'}
                                 </span>
                               )}
@@ -763,11 +763,11 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
                               <select
                                 value={tx.category || ''}
                                 onChange={(e) => handleUpdateTx(idx, 'category', e.target.value || null)}
-                                className="bg-[#040a16] border border-cyan-500/20 rounded px-2 py-0.5 text-xs text-cyan-300 focus:outline-none focus:border-cyan-400"
+                                className="bg-[var(--color-bg)] border border-[var(--color-border)] rounded px-2 py-0.5 text-xs text-[#4338CA] focus:outline-none focus:border-[var(--color-focus-ring)]"
                               >
-                                {!tx.category && <option value="" className="bg-[#040a16] text-amber-300">Unreadable (null)</option>}
+                                {!tx.category && <option value="" className="bg-[var(--color-bg)] text-[var(--color-warning-text)]">Unreadable (null)</option>}
                                 {CATEGORIES.map(c => (
-                                  <option key={c} value={c} className="bg-[#040a16] text-white">{c}</option>
+                                  <option key={c} value={c} className="bg-[var(--color-bg)] text-[var(--color-text-main)]">{c}</option>
                                 ))}
                               </select>
                             </td>
@@ -777,10 +777,10 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
                                 onClick={() => handleUpdateTx(idx, 'type', nextToggleType)}
                                 className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase transition-colors ${
                                   isCredit
-                                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' 
+                                    ? 'bg-[var(--color-accent-mint)] text-[var(--color-inflow)] border border-[#B2E3CA]' 
                                     : isDebit
-                                    ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
-                                    : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                                    ? 'bg-[var(--color-accent-peach)] text-[var(--color-outflow)] border border-[#F2BEB0]'
+                                    : 'bg-[var(--color-accent-butter)] text-[var(--color-warning-text)] border border-[#EBD89B]'
                                 }`}
                               >
                                 {typeLabel}
@@ -796,13 +796,13 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
                                   const raw = e.target.value;
                                   handleUpdateTx(idx, 'amount', raw === '' ? null : (parseFloat(raw) || 0));
                                 }}
-                                className={`w-24 bg-transparent border rounded px-1.5 py-0.5 text-xs text-right font-bold text-white focus:outline-none focus:border-cyan-400 ${
-                                  tx.amount == null ? 'border-amber-400/60 placeholder-amber-300/70' : 'border-cyan-500/20'
+                                className={`w-24 bg-transparent border rounded px-1.5 py-0.5 text-xs text-right font-bold text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-focus-ring)] ${
+                                  tx.amount == null ? 'border-[#EBD89B] placeholder-amber-300/70' : 'border-[var(--color-border)]'
                                 }`}
                               />
                             </td>
                             {hasAnyBalance && (
-                              <td className={`py-2.5 px-3 text-right text-xs ${tx.balance_mismatch ? 'text-amber-300 font-bold' : 'text-slate-300'}`}>
+                              <td className={`py-2.5 px-3 text-right text-xs ${tx.balance_mismatch ? 'text-[var(--color-warning-text)] font-bold' : 'text-[var(--color-text-secondary)]'}`}>
                                 {tx.balance != null ? `₹${Number(tx.balance).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'}
                               </td>
                             )}
@@ -810,7 +810,7 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
                               <button
                                 type="button"
                                 onClick={() => handleDeleteRow(idx)}
-                                className="text-slate-500 hover:text-rose-400 transition-colors"
+                                className="text-[var(--color-text-secondary)] hover:text-[var(--color-outflow)] transition-colors"
                                 title="Remove transaction"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -826,11 +826,11 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
             )}
 
             {/* Review Actions */}
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 font-mono">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 tabular-nums">
               <button
                 type="button"
                 onClick={() => setStage('upload')}
-                className="text-xs text-cyan-400 hover:underline"
+                className="text-xs text-[#4338CA] hover:underline"
               >
                 ← Upload additional files
               </button>
@@ -839,7 +839,7 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="px-4 py-2.5 rounded-xl border border-white/10 text-slate-300 hover:text-white text-xs font-bold transition-colors"
+                  className="px-4 py-2.5 rounded-xl border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] text-xs font-bold transition-colors"
                 >
                   Cancel
                 </button>
@@ -848,7 +848,7 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
                     type="button"
                     disabled={selectedIndices.size === 0 || loading}
                     onClick={handleConfirmImport}
-                    className="px-6 py-2.5 bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 hover:opacity-95 disabled:opacity-50 text-black font-extrabold text-xs rounded-xl shadow-[0_0_20px_rgba(6,182,212,0.3)] transition-all flex items-center gap-2"
+                    className="px-6 py-2.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] border border-[var(--color-border-strong)] hover:opacity-95 disabled:opacity-50 text-[var(--color-text-main)] font-extrabold text-xs rounded-xl shadow-xs transition-all flex items-center gap-2"
                   >
                     {loading ? (
                       <RefreshCw className="w-4 h-4 animate-spin" />
@@ -865,12 +865,12 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
 
         {/* ================= STAGE 4: SUCCESS ================= */}
         {stage === 'success' && (
-          <div className="p-16 text-center space-y-3 font-mono">
-            <div className="w-16 h-16 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-400 flex items-center justify-center mx-auto shadow-[0_0_25px_rgba(16,185,129,0.35)]">
+          <div className="p-16 text-center space-y-3 tabular-nums">
+            <div className="w-16 h-16 rounded-full bg-[var(--color-accent-mint)] border border-[#B2E3CA] text-[var(--color-inflow)] flex items-center justify-center mx-auto shadow-xs">
               <CheckCircle2 className="w-8 h-8" />
             </div>
-            <h4 className="text-lg font-bold text-white">Financial Documents Successfully Imported!</h4>
-            <p className="text-xs text-slate-400">
+            <h4 className="text-lg font-bold text-[var(--color-text-main)]">Financial Documents Successfully Imported!</h4>
+            <p className="text-xs text-[var(--color-text-secondary)]">
               Your ledger, balances, budgets, charts, and AI insights have been dynamically recalculated.
             </p>
           </div>

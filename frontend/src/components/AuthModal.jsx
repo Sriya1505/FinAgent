@@ -178,26 +178,26 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialView 
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#02050e]/85 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div className="fixed inset-0 z-50 bg-[#28254A]/35 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
       {/* Modal Container with Cyber Bounding & Glow */}
-      <div className="bg-[#091326]/95 rounded-t-3xl sm:rounded-3xl max-w-md w-full shadow-[0_0_50px_rgba(6,182,212,0.25)] border border-cyan-500/35 overflow-hidden relative hud-corner animate-in fade-in zoom-in-95 duration-200 max-h-[92dvh] sm:max-h-none overflow-y-auto">
+      <div className="bg-[var(--color-surface)] rounded-t-3xl sm:rounded-3xl max-w-md w-full shadow-xs border border-[var(--color-border)] overflow-hidden relative hud-corner animate-in fade-in zoom-in-95 duration-200 max-h-[92dvh] sm:max-h-none overflow-y-auto">
         {/* Top Glow Accent Bar */}
-        <div className="h-1.5 bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-600 shadow-[0_0_15px_#38bdf8]"></div>
+        <div className="h-1.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] border border-[var(--color-border-strong)] shadow-xs"></div>
 
         {/* Modal Header */}
-        <div className="p-6 pb-4 flex items-center justify-between border-b border-cyan-500/15">
+        <div className="p-6 pb-4 flex items-center justify-between border-b border-[var(--color-border)]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#38bdf8] via-[#0284c7] to-[#2563eb] flex items-center justify-center text-white shadow-[0_0_20px_rgba(56,189,248,0.35)] shrink-0">
-              <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <div className="w-10 h-10 rounded-xl bg-[var(--color-primary)] border border-[var(--color-border-strong)] flex items-center justify-center text-[var(--color-text-main)] shadow-xs shrink-0">
+              <svg className="w-5 h-5 text-[var(--color-text-main)]" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M5 4h14a1 1 0 011 1v2.2a1 1 0 01-1 1H9.2v2.8h7.6a1 1 0 011 1v2.2a1 1 0 01-1 1H9.2V20H5V4z" fill="currentColor"/>
               </svg>
             </div>
             <div>
-              <h3 className="font-extrabold text-white text-lg tracking-tight flex items-center gap-2">
+              <h3 className="font-extrabold text-[var(--color-text-main)] text-lg tracking-tight flex items-center gap-2">
                 FinAgent
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+                <span className="w-1.5 h-1.5 rounded-full bg-[#7B6FE0] animate-pulse"></span>
               </h3>
-              <p className="text-[11px] text-cyan-400/70 font-medium">
+              <p className="text-[11px] text-[#4338CA] font-medium">
                 {view === 'login' && 'Sign in to access your personal finance dashboard'}
                 {view === 'signup' && 'Create your new FinAgent account'}
                 {view === 'forgot' && 'Receive a secure 6-digit recovery code'}
@@ -207,7 +207,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialView 
           </div>
           <button 
             onClick={onClose}
-            className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 transition-colors"
+            className="p-1.5 rounded-xl text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-sidebar)] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -216,14 +216,14 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialView 
         {/* Alert Notifications */}
         <div className="px-6 pt-4">
           {error && (
-            <div className="p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-300 text-xs flex items-center gap-2.5 mb-3">
-              <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
+            <div className="p-3.5 rounded-xl bg-[var(--color-accent-peach)] border border-[#F2BEB0] text-[var(--color-outflow)] text-xs flex items-center gap-2.5 mb-3">
+              <AlertCircle className="w-4 h-4 shrink-0 text-[var(--color-outflow)]" />
               <span className="font-medium leading-relaxed">{error}</span>
             </div>
           )}
           {successMsg && (
-            <div className="p-3.5 rounded-xl bg-cyan-950/40 border border-cyan-400/40 text-cyan-200 text-xs flex items-center gap-2.5 mb-3">
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-cyan-400" />
+            <div className="p-3.5 rounded-xl bg-[var(--color-accent-sky)] border border-[var(--color-border)] text-[#4338CA] text-xs flex items-center gap-2.5 mb-3">
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#4338CA]" />
               <span className="font-semibold">{successMsg}</span>
             </div>
           )}
@@ -235,11 +235,11 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialView 
           {view === 'login' && (
             <form onSubmit={handleLoginSubmit} className="space-y-4">
               <div>
-                <label className="block text-[11px] font-bold text-cyan-300 uppercase tracking-wider mb-1.5">
+                <label className="block text-[11px] font-bold text-[#4338CA] uppercase tracking-wider mb-1.5">
                   Email Address
                 </label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 absolute left-3.5 top-3 text-slate-500" />
+                  <Mail className="w-4 h-4 absolute left-3.5 top-3 text-[var(--color-text-secondary)]" />
                   <input
                     type="email"
                     required
@@ -247,26 +247,26 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialView 
                     placeholder="name@example.com"
                     value={loginForm.email}
                     onChange={(e) => setLoginForm({ ...loginForm, email: e.target.value })}
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-900/80 border border-cyan-500/25 rounded-xl text-sm focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 text-white placeholder:text-slate-600 transition-all font-mono"
+                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl text-sm focus:outline-none focus:border-[var(--color-focus-ring)] focus:ring-1 focus:ring-[var(--color-primary)]/50 text-[var(--color-text-main)] placeholder:text-slate-600 transition-all tabular-nums"
                   />
                 </div>
               </div>
 
               <div>
                 <div className="flex justify-between items-center mb-1.5">
-                  <label className="block text-[11px] font-bold text-cyan-300 uppercase tracking-wider">
+                  <label className="block text-[11px] font-bold text-[#4338CA] uppercase tracking-wider">
                     Password
                   </label>
                   <button
                     type="button"
                     onClick={() => switchView('forgot')}
-                    className="text-xs font-semibold text-cyan-400 hover:text-cyan-300 hover:underline"
+                    className="text-xs font-semibold text-[#4338CA] hover:text-[var(--color-text-main)] hover:underline"
                   >
                     Forgot password?
                   </button>
                 </div>
                 <div className="relative">
-                  <Lock className="w-4 h-4 absolute left-3.5 top-3 text-slate-500" />
+                  <Lock className="w-4 h-4 absolute left-3.5 top-3 text-[var(--color-text-secondary)]" />
                   <input
                     type="password"
                     required
@@ -274,7 +274,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialView 
                     placeholder="••••••••"
                     value={loginForm.password}
                     onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-900/80 border border-cyan-500/25 rounded-xl text-sm focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 text-white placeholder:text-slate-600 transition-all font-mono"
+                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl text-sm focus:outline-none focus:border-[var(--color-focus-ring)] focus:ring-1 focus:ring-[var(--color-primary)]/50 text-[var(--color-text-main)] placeholder:text-slate-600 transition-all tabular-nums"
                   />
                 </div>
               </div>
@@ -286,9 +286,9 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialView 
                     type="checkbox"
                     checked={loginForm.rememberMe}
                     onChange={(e) => setLoginForm({ ...loginForm, rememberMe: e.target.checked })}
-                    className="w-4 h-4 rounded bg-[#060c18] border-slate-700 text-cyan-400 focus:ring-cyan-400 focus:ring-offset-0 cursor-pointer accent-[#22d3ee]"
+                    className="w-4 h-4 rounded bg-[var(--color-bg)] border-[var(--color-border)] text-[#4338CA] focus:ring-[var(--color-primary)]/50 focus:ring-offset-0 cursor-pointer accent-[#7B6FE0]"
                   />
-                  <span className="text-xs text-slate-300 font-medium">
+                  <span className="text-xs text-[var(--color-text-secondary)] font-medium">
                     Remember me for 7 days
                   </span>
                 </label>
@@ -297,20 +297,20 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialView 
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 disabled:opacity-50 text-white rounded-xl font-extrabold text-sm shadow-[0_0_20px_rgba(6,182,212,0.4)] transition-all flex items-center justify-center gap-2"
+                className="w-full py-3 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] border border-[var(--color-border-strong)] disabled:opacity-50 text-[var(--color-text-main)] rounded-xl font-extrabold text-sm shadow-xs transition-all flex items-center justify-center gap-2"
               >
                 {loading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4" />}
                 <span>Sign In</span>
               </button>
 
               {/* Switch to Signup */}
-              <div className="pt-3 text-center border-t border-cyan-500/15">
-                <p className="text-xs text-slate-400">
+              <div className="pt-3 text-center border-t border-[var(--color-border)]">
+                <p className="text-xs text-[var(--color-text-secondary)]">
                   New to FinAgent?{' '}
                   <button
                     type="button"
                     onClick={() => switchView('signup')}
-                    className="font-bold text-cyan-400 hover:text-cyan-300 hover:underline ml-1"
+                    className="font-bold text-[#4338CA] hover:text-[var(--color-text-main)] hover:underline ml-1"
                   >
                     Create an account
                   </button>
@@ -323,69 +323,69 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialView 
           {view === 'signup' && (
             <form onSubmit={handleSignupSubmit} className="space-y-3.5">
               <div>
-                <label className="block text-[11px] font-bold text-cyan-300 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-bold text-[#4338CA] uppercase tracking-wider mb-1">
                   Full Name
                 </label>
                 <div className="relative">
-                  <User className="w-4 h-4 absolute left-3.5 top-3 text-slate-500" />
+                  <User className="w-4 h-4 absolute left-3.5 top-3 text-[var(--color-text-secondary)]" />
                   <input
                     type="text"
                     required
                     placeholder="e.g. Sriya G."
                     value={signupForm.name}
                     onChange={(e) => setSignupForm({ ...signupForm, name: e.target.value })}
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-900/80 border border-cyan-500/25 rounded-xl text-sm focus:outline-none focus:border-cyan-400 text-white placeholder:text-slate-600 transition-all"
+                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl text-sm focus:outline-none focus:border-[var(--color-focus-ring)] text-[var(--color-text-main)] placeholder:text-slate-600 transition-all"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-cyan-300 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-bold text-[#4338CA] uppercase tracking-wider mb-1">
                   Email Address
                 </label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 absolute left-3.5 top-3 text-slate-500" />
+                  <Mail className="w-4 h-4 absolute left-3.5 top-3 text-[var(--color-text-secondary)]" />
                   <input
                     type="email"
                     required
                     placeholder="gs.sriya15@gmail.com"
                     value={signupForm.email}
                     onChange={(e) => setSignupForm({ ...signupForm, email: e.target.value })}
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-900/80 border border-cyan-500/25 rounded-xl text-sm focus:outline-none focus:border-cyan-400 text-white placeholder:text-slate-600 transition-all font-mono"
+                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl text-sm focus:outline-none focus:border-[var(--color-focus-ring)] text-[var(--color-text-main)] placeholder:text-slate-600 transition-all tabular-nums"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-cyan-300 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-bold text-[#4338CA] uppercase tracking-wider mb-1">
                   Password (min 6 characters)
                 </label>
                 <div className="relative">
-                  <Lock className="w-4 h-4 absolute left-3.5 top-3 text-slate-500" />
+                  <Lock className="w-4 h-4 absolute left-3.5 top-3 text-[var(--color-text-secondary)]" />
                   <input
                     type="password"
                     required
                     placeholder="••••••••"
                     value={signupForm.password}
                     onChange={(e) => setSignupForm({ ...signupForm, password: e.target.value })}
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-900/80 border border-cyan-500/25 rounded-xl text-sm focus:outline-none focus:border-cyan-400 text-white placeholder:text-slate-600 transition-all font-mono"
+                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl text-sm focus:outline-none focus:border-[var(--color-focus-ring)] text-[var(--color-text-main)] placeholder:text-slate-600 transition-all tabular-nums"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-cyan-300 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-bold text-[#4338CA] uppercase tracking-wider mb-1">
                   Confirm Password
                 </label>
                 <div className="relative">
-                  <Lock className="w-4 h-4 absolute left-3.5 top-3 text-slate-500" />
+                  <Lock className="w-4 h-4 absolute left-3.5 top-3 text-[var(--color-text-secondary)]" />
                   <input
                     type="password"
                     required
                     placeholder="••••••••"
                     value={signupForm.confirmPassword}
                     onChange={(e) => setSignupForm({ ...signupForm, confirmPassword: e.target.value })}
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-900/80 border border-cyan-500/25 rounded-xl text-sm focus:outline-none focus:border-cyan-400 text-white placeholder:text-slate-600 transition-all font-mono"
+                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl text-sm focus:outline-none focus:border-[var(--color-focus-ring)] text-[var(--color-text-main)] placeholder:text-slate-600 transition-all tabular-nums"
                   />
                 </div>
               </div>
@@ -393,19 +393,19 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialView 
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 disabled:opacity-50 text-white rounded-xl font-extrabold text-sm shadow-[0_0_20px_rgba(6,182,212,0.4)] transition-all flex items-center justify-center gap-2 mt-2"
+                className="w-full py-3 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] border border-[var(--color-border-strong)] disabled:opacity-50 text-[var(--color-text-main)] rounded-xl font-extrabold text-sm shadow-xs transition-all flex items-center justify-center gap-2 mt-2"
               >
                 {loading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
                 <span>Create Account</span>
               </button>
 
-              <div className="pt-2 text-center border-t border-cyan-500/15">
-                <p className="text-xs text-slate-400">
+              <div className="pt-2 text-center border-t border-[var(--color-border)]">
+                <p className="text-xs text-[var(--color-text-secondary)]">
                   Already have an account?{' '}
                   <button
                     type="button"
                     onClick={() => switchView('login')}
-                    className="font-bold text-cyan-400 hover:text-cyan-300 hover:underline ml-1"
+                    className="font-bold text-[#4338CA] hover:text-[var(--color-text-main)] hover:underline ml-1"
                   >
                     Sign In
                   </button>
@@ -418,21 +418,21 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialView 
           {view === 'forgot' && (
             <form onSubmit={handleForgotSubmit} className="space-y-4">
               <div>
-                <label className="block text-[11px] font-bold text-cyan-300 uppercase tracking-wider mb-1.5">
+                <label className="block text-[11px] font-bold text-[#4338CA] uppercase tracking-wider mb-1.5">
                   Your Account Email
                 </label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 absolute left-3.5 top-3 text-slate-500" />
+                  <Mail className="w-4 h-4 absolute left-3.5 top-3 text-[var(--color-text-secondary)]" />
                   <input
                     type="email"
                     required
                     placeholder="gs.sriya15@gmail.com"
                     value={forgotEmail}
                     onChange={(e) => setForgotEmail(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-900/80 border border-cyan-500/25 rounded-xl text-sm focus:outline-none focus:border-cyan-400 text-white placeholder:text-slate-600 transition-all font-mono"
+                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl text-sm focus:outline-none focus:border-[var(--color-focus-ring)] text-[var(--color-text-main)] placeholder:text-slate-600 transition-all tabular-nums"
                   />
                 </div>
-                <p className="text-[11px] text-slate-500 mt-1">
+                <p className="text-[11px] text-[var(--color-text-secondary)] mt-1">
                   We will generate a 6-digit verification code valid for 15 minutes.
                 </p>
               </div>
@@ -440,17 +440,17 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialView 
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white rounded-xl font-extrabold text-sm shadow-[0_0_20px_rgba(6,182,212,0.4)] transition-all flex items-center justify-center gap-2"
+                className="w-full py-3 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] border border-[var(--color-border-strong)] text-[var(--color-text-main)] rounded-xl font-extrabold text-sm shadow-xs transition-all flex items-center justify-center gap-2"
               >
                 {loading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-4 h-4" />}
                 <span>Generate Recovery Code</span>
               </button>
 
-              <div className="pt-3 text-center border-t border-cyan-500/15">
+              <div className="pt-3 text-center border-t border-[var(--color-border)]">
                 <button
                   type="button"
                   onClick={() => switchView('login')}
-                  className="text-xs font-semibold text-slate-400 hover:text-white"
+                  className="text-xs font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)]"
                 >
                   ← Back to Sign In
                 </button>
@@ -462,19 +462,19 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialView 
           {view === 'reset' && (
             <form onSubmit={handleResetSubmit} className="space-y-3.5">
               {demoCodeHint && (
-                <div className="p-3 rounded-xl bg-cyan-950/40 border border-cyan-400/40 text-cyan-200 text-xs">
-                  <span className="font-bold block text-cyan-300">Generated Recovery Code:</span>
-                  <span className="font-mono text-lg font-black text-white tracking-widest block">{demoCodeHint}</span>
-                  <span className="text-[10px] text-cyan-400/70 block mt-0.5">(Pre-filled for your testing convenience)</span>
+                <div className="p-3 rounded-xl bg-[var(--color-accent-sky)] border border-[var(--color-border)] text-[#4338CA] text-xs">
+                  <span className="font-bold block text-[#4338CA]">Generated Recovery Code:</span>
+                  <span className="tabular-nums text-lg font-black text-[var(--color-text-main)] tracking-widest block">{demoCodeHint}</span>
+                  <span className="text-[10px] text-[#4338CA] block mt-0.5">(Pre-filled for your testing convenience)</span>
                 </div>
               )}
 
               <div>
-                <label className="block text-[11px] font-bold text-cyan-300 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-bold text-[#4338CA] uppercase tracking-wider mb-1">
                   6-Digit Recovery Code
                 </label>
                 <div className="relative">
-                  <KeyRound className="w-4 h-4 absolute left-3.5 top-3 text-slate-500" />
+                  <KeyRound className="w-4 h-4 absolute left-3.5 top-3 text-[var(--color-text-secondary)]" />
                   <input
                     type="text"
                     required
@@ -482,41 +482,41 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialView 
                     placeholder="e.g. 123456"
                     value={resetForm.resetCode || demoCodeHint || ''}
                     onChange={(e) => setResetForm({ ...resetForm, resetCode: e.target.value })}
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-900/80 border border-cyan-500/25 rounded-xl text-sm font-mono tracking-widest text-white focus:outline-none focus:border-cyan-400"
+                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl text-sm tabular-nums tracking-widest text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-focus-ring)]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-cyan-300 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-bold text-[#4338CA] uppercase tracking-wider mb-1">
                   New Password (min 6 chars)
                 </label>
                 <div className="relative">
-                  <Lock className="w-4 h-4 absolute left-3.5 top-3 text-slate-500" />
+                  <Lock className="w-4 h-4 absolute left-3.5 top-3 text-[var(--color-text-secondary)]" />
                   <input
                     type="password"
                     required
                     placeholder="••••••••"
                     value={resetForm.newPassword}
                     onChange={(e) => setResetForm({ ...resetForm, newPassword: e.target.value })}
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-900/80 border border-cyan-500/25 rounded-xl text-sm text-white focus:outline-none focus:border-cyan-400 font-mono"
+                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl text-sm text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-focus-ring)] tabular-nums"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-cyan-300 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-bold text-[#4338CA] uppercase tracking-wider mb-1">
                   Confirm New Password
                 </label>
                 <div className="relative">
-                  <Lock className="w-4 h-4 absolute left-3.5 top-3 text-slate-500" />
+                  <Lock className="w-4 h-4 absolute left-3.5 top-3 text-[var(--color-text-secondary)]" />
                   <input
                     type="password"
                     required
                     placeholder="••••••••"
                     value={resetForm.confirmNewPassword}
                     onChange={(e) => setResetForm({ ...resetForm, confirmNewPassword: e.target.value })}
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-900/80 border border-cyan-500/25 rounded-xl text-sm text-white focus:outline-none focus:border-cyan-400 font-mono"
+                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl text-sm text-[var(--color-text-main)] focus:outline-none focus:border-[var(--color-focus-ring)] tabular-nums"
                   />
                 </div>
               </div>
@@ -524,17 +524,17 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialView 
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-white rounded-xl font-extrabold text-sm shadow-[0_0_20px_rgba(16,185,129,0.35)] transition-all flex items-center justify-center gap-2 mt-2"
+                className="w-full py-3 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-[var(--color-primary-text)] rounded-xl font-extrabold text-sm shadow-xs transition-all flex items-center justify-center gap-2 mt-2"
               >
                 {loading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
                 <span>Set New Password</span>
               </button>
 
-              <div className="pt-2 text-center border-t border-cyan-500/15">
+              <div className="pt-2 text-center border-t border-[var(--color-border)]">
                 <button
                   type="button"
                   onClick={() => switchView('login')}
-                  className="text-xs font-semibold text-slate-400 hover:text-white"
+                  className="text-xs font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)]"
                 >
                   ← Cancel and Back to Sign In
                 </button>

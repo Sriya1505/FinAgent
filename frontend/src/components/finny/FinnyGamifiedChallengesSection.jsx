@@ -181,9 +181,9 @@ export default function FinnyGamifiedChallengesSection({
   return (
     <div className="space-y-6">
       {/* ================= 1. FINNY LEVEL & ADVENTURE DASHBOARD HEADER ================= */}
-      <div className="glass-panel-glow hud-corner p-6 sm:p-8 rounded-3xl border border-cyan-500/35 relative overflow-hidden bg-gradient-to-br from-[#0a1730] via-[#060f22] to-[#040814] shadow-2xl font-mono">
+      <div className="glass-panel-glow hud-corner p-6 sm:p-8 rounded-3xl border border-[var(--color-border)] relative overflow-hidden bg-[var(--color-surface)] shadow-2xl tabular-nums">
         {/* Ambient Top Glow */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div className="absolute top-0 right-0 w-96 h-96 bg-[var(--color-accent-sky)] rounded-full blur-3xl pointer-events-none"></div>
 
         <div className="flex flex-col lg:flex-row items-center justify-between gap-6 relative z-10">
           {/* Finny Mascot & Level Identity */}
@@ -193,10 +193,10 @@ export default function FinnyGamifiedChallengesSection({
               className="relative cursor-pointer group"
               title="Click to view Finny Evolution Matrix"
             >
-              <div className="w-24 h-24 rounded-3xl bg-black/40 border-2 border-cyan-400/50 flex items-center justify-center shadow-[0_0_30px_rgba(6,182,212,0.4)] group-hover:scale-105 transition-transform">
+              <div className="w-24 h-24 rounded-3xl bg-[var(--color-bg)] border-2 border-[var(--color-border)] flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
                 <FinnyMascot state="happy" size="md" interactive={true} />
               </div>
-              <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full text-[9px] font-black bg-cyan-400 text-slate-950 uppercase shadow-md flex items-center gap-1 whitespace-nowrap">
+              <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full text-[9px] font-black bg-[var(--color-primary)] text-[var(--color-primary-text)] uppercase shadow-md flex items-center gap-1 whitespace-nowrap">
                 <Crown className="w-2.5 h-2.5" />
                 LV.{currentLevel}
               </span>
@@ -204,49 +204,49 @@ export default function FinnyGamifiedChallengesSection({
 
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-400/40">
+                <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-[var(--color-accent-lavender)] text-[#5243A8] border border-[var(--color-border)]">
                   {evolution.name}
                 </span>
-                <span className="text-amber-400 text-xs font-bold flex items-center gap-1">
-                  <Flame className="w-3.5 h-3.5 fill-amber-400 text-amber-400 animate-pulse" />
+                <span className="text-[var(--color-warning-text)] text-xs font-bold flex items-center gap-1">
+                  <Flame className="w-3.5 h-3.5 fill-amber-400 text-[var(--color-warning-text)] animate-pulse" />
                   {streakDays} Day Streak
                 </span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black text-white font-sans tracking-tight">
+              <h2 className="text-xl sm:text-2xl font-black text-[var(--color-text-main)] font-sans tracking-tight">
                 {overview?.level_name || 'Money Beginner'}
               </h2>
-              <p className="text-xs text-slate-300 font-sans max-w-md">
-                Active Perk: <strong className="text-cyan-300">{evolution.perk}</strong>. Complete quests to power up Finny's evolution!
+              <p className="text-xs text-[var(--color-text-secondary)] font-sans max-w-md">
+                Active Perk: <strong className="text-[#4338CA]">{evolution.perk}</strong>. Complete quests to power up Finny's evolution!
               </p>
             </div>
           </div>
 
           {/* XP Progress & Quick Status Telemetry */}
-          <div className="w-full lg:w-80 space-y-2.5 bg-[#040814]/80 p-4 rounded-2xl border border-cyan-500/20">
+          <div className="w-full lg:w-80 space-y-2.5 bg-[var(--color-bg)] p-4 rounded-2xl border border-[var(--color-border)]">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-400 font-bold uppercase text-[10px]">
+              <span className="text-[var(--color-text-secondary)] font-bold uppercase text-[10px]">
                 XP Progress to Level {Math.min(8, currentLevel + 1)}
               </span>
-              <span className="text-cyan-300 font-bold">
+              <span className="text-[#4338CA] font-bold">
                 {currentXP} XP ({levelProgressPct}%)
               </span>
             </div>
 
             {/* Neon XP Bar */}
-            <div className="w-full h-3 bg-[#02050f] rounded-full overflow-hidden p-0.5 border border-cyan-500/20">
+            <div className="w-full h-3 bg-[#28254A]/35 rounded-full overflow-hidden p-0.5 border border-[var(--color-border)]">
               <motion.div 
                 initial={{ width: 0 }}
                 animate={{ width: `${levelProgressPct}%` }}
                 transition={{ duration: 1, ease: "easeOut" }}
-                className="h-full bg-gradient-to-r from-cyan-400 via-sky-400 to-purple-500 rounded-full shadow-[0_0_12px_#38bdf8]"
+                className="h-full bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] border border-[var(--color-border-strong)] rounded-full shadow-xs"
               />
             </div>
 
-            <div className="flex justify-between text-[10px] text-slate-400">
+            <div className="flex justify-between text-[10px] text-[var(--color-text-secondary)]">
               <span>{xpNeeded > 0 ? `${xpNeeded} XP to next level` : 'MAX LEVEL ACHIEVED!'}</span>
               <button 
                 onClick={() => setShowEvolutionModal(true)}
-                className="text-cyan-400 font-bold hover:underline cursor-pointer flex items-center gap-0.5"
+                className="text-[#4338CA] font-bold hover:underline cursor-pointer flex items-center gap-0.5"
               >
                 <span>Evolutions</span>
                 <ChevronRight className="w-3 h-3" />
@@ -256,16 +256,16 @@ export default function FinnyGamifiedChallengesSection({
         </div>
 
         {/* Action Bar: Adventure Map, Spin, Chest, Custom Quest, Badges */}
-        <div className="mt-6 pt-5 border-t border-cyan-500/15 flex flex-wrap items-center gap-2.5">
+        <div className="mt-6 pt-5 border-t border-[var(--color-border)] flex flex-wrap items-center gap-2.5">
           <button
             onClick={() => setActiveSubView('challenges')}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
               activeSubView === 'challenges'
-                ? 'bg-gradient-to-r from-cyan-500/25 to-blue-600/30 text-cyan-300 border border-cyan-400/50 shadow-[0_0_15px_rgba(6,182,212,0.25)]'
-                : 'bg-slate-900/60 text-slate-400 hover:text-white border border-slate-800'
+                ? 'bg-[var(--color-primary)] text-[#4338CA] border border-[var(--color-border)] shadow-xs'
+                : 'bg-[var(--color-bg)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] border border-[var(--color-border)]'
             }`}
           >
-            <Target className="w-3.5 h-3.5 text-cyan-400" />
+            <Target className="w-3.5 h-3.5 text-[#4338CA]" />
             <span>Quests ({filteredChallenges.length + (bossChallenge ? 1 : 0)})</span>
           </button>
 
@@ -273,11 +273,11 @@ export default function FinnyGamifiedChallengesSection({
             onClick={() => setActiveSubView('map')}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
               activeSubView === 'map'
-                ? 'bg-gradient-to-r from-cyan-500/25 to-blue-600/30 text-cyan-300 border border-cyan-400/50 shadow-[0_0_15px_rgba(6,182,212,0.25)]'
-                : 'bg-slate-900/60 text-slate-400 hover:text-white border border-slate-800'
+                ? 'bg-[var(--color-primary)] text-[#4338CA] border border-[var(--color-border)] shadow-xs'
+                : 'bg-[var(--color-bg)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] border border-[var(--color-border)]'
             }`}
           >
-            <Compass className="w-3.5 h-3.5 text-cyan-400" />
+            <Compass className="w-3.5 h-3.5 text-[#4338CA]" />
             <span>Adventure Map</span>
           </button>
 
@@ -285,11 +285,11 @@ export default function FinnyGamifiedChallengesSection({
             onClick={() => setActiveSubView('calendar')}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
               activeSubView === 'calendar'
-                ? 'bg-gradient-to-r from-cyan-500/25 to-blue-600/30 text-cyan-300 border border-cyan-400/50 shadow-[0_0_15px_rgba(6,182,212,0.25)]'
-                : 'bg-slate-900/60 text-slate-400 hover:text-white border border-slate-800'
+                ? 'bg-[var(--color-primary)] text-[#4338CA] border border-[var(--color-border)] shadow-xs'
+                : 'bg-[var(--color-bg)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] border border-[var(--color-border)]'
             }`}
           >
-            <Calendar className="w-3.5 h-3.5 text-cyan-400" />
+            <Calendar className="w-3.5 h-3.5 text-[#4338CA]" />
             <span>Streak Calendar</span>
           </button>
 
@@ -297,45 +297,45 @@ export default function FinnyGamifiedChallengesSection({
             onClick={() => setActiveSubView('leaderboard')}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
               activeSubView === 'leaderboard'
-                ? 'bg-gradient-to-r from-cyan-500/25 to-blue-600/30 text-cyan-300 border border-cyan-400/50 shadow-[0_0_15px_rgba(6,182,212,0.25)]'
-                : 'bg-slate-900/60 text-slate-400 hover:text-white border border-slate-800'
+                ? 'bg-[var(--color-primary)] text-[#4338CA] border border-[var(--color-border)] shadow-xs'
+                : 'bg-[var(--color-bg)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] border border-[var(--color-border)]'
             }`}
           >
-            <Trophy className="w-3.5 h-3.5 text-amber-400" />
+            <Trophy className="w-3.5 h-3.5 text-[var(--color-warning-text)]" />
             <span>Leaderboard</span>
           </button>
 
           {/* Dedicated How to Play Game Rules Trigger */}
           <button
             onClick={() => setShowHowToPlayModal(true)}
-            className="px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer bg-gradient-to-r from-amber-500/20 via-pink-500/20 to-purple-500/20 hover:from-amber-500/30 hover:to-purple-500/30 text-amber-300 border border-amber-400/50 shadow-[0_0_15px_rgba(251,191,36,0.25)]"
+            className="px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer bg-[var(--color-accent-butter)] hover:bg-[#FFE6A3] text-[var(--color-warning-text)] border border-[#EBD89B] shadow-xs"
           >
-            <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
+            <Sparkles className="w-3.5 h-3.5 text-[var(--color-warning-text)] animate-pulse" />
             <span>🎮 How to Play</span>
           </button>
 
-          <div className="h-4 w-[1px] bg-cyan-500/20 hidden sm:block mx-1"></div>
+          <div className="h-4 w-[1px] bg-[var(--color-accent-sky)] hidden sm:block mx-1"></div>
 
           {/* Special Feature Triggers */}
           <button
             onClick={() => setShowDailySpinModal(true)}
-            className="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#071733] hover:bg-[#0a2046] border border-cyan-400/40 text-cyan-300 flex items-center gap-1.5 cursor-pointer transition-all shadow-[0_0_15px_rgba(6,182,212,0.15)] relative"
+            className="px-3.5 py-2 rounded-xl text-xs font-bold bg-[var(--color-bg)] hover:bg-[var(--color-sidebar)] border border-[var(--color-border)] text-[#4338CA] flex items-center gap-1.5 cursor-pointer transition-all shadow-xs relative"
           >
-            <RotateCw className="w-3.5 h-3.5 text-cyan-400" />
+            <RotateCw className="w-3.5 h-3.5 text-[#4338CA]" />
             <span>Daily Spin</span>
             {dailySpinReady && (
-              <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+              <span className="w-2 h-2 rounded-full bg-[#7B6FE0] animate-ping"></span>
             )}
           </button>
 
           <button
             onClick={() => setShowTreasureBoxModal(true)}
-            className="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#140b26] hover:bg-[#1f113d] border border-purple-400/40 text-purple-300 flex items-center gap-1.5 cursor-pointer transition-all shadow-[0_0_15px_rgba(168,85,247,0.2)] relative"
+            className="px-3.5 py-2 rounded-xl text-xs font-bold bg-[var(--color-card-lavender)] hover:bg-[var(--color-card-lavender)] border border-[var(--color-border)] text-[#5243A8] flex items-center gap-1.5 cursor-pointer transition-all shadow-xs relative"
           >
-            <Gift className="w-3.5 h-3.5 text-purple-400" />
+            <Gift className="w-3.5 h-3.5 text-[#5243A8]" />
             <span>Mystery Chest</span>
             {mysteryBoxesCount > 0 && (
-              <span className="px-1.5 py-0.2 rounded-full text-[9px] font-black bg-amber-400 text-slate-950">
+              <span className="px-1.5 py-0.2 rounded-full text-[9px] font-black bg-[var(--color-accent-butter)] text-[var(--color-text-main)] border border-[#EBD89B]">
                 {mysteryBoxesCount}
               </span>
             )}
@@ -343,15 +343,15 @@ export default function FinnyGamifiedChallengesSection({
 
           <button
             onClick={() => setShowBadgeModal(true)}
-            className="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#171306] hover:bg-[#251f08] border border-amber-400/40 text-amber-300 flex items-center gap-1.5 cursor-pointer transition-all shadow-[0_0_15px_rgba(251,191,36,0.15)]"
+            className="px-3.5 py-2 rounded-xl text-xs font-bold bg-[var(--color-card-butter)] hover:bg-[var(--color-card-butter)] border border-[#EBD89B] text-[var(--color-warning-text)] flex items-center gap-1.5 cursor-pointer transition-all shadow-xs"
           >
-            <Award className="w-3.5 h-3.5 text-amber-400" />
+            <Award className="w-3.5 h-3.5 text-[var(--color-warning-text)]" />
             <span>Badges ({overview?.badges_unlocked_count || 0})</span>
           </button>
 
           <button
             onClick={() => setShowCreationModal(true)}
-            className="ml-auto px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-cyan-400 to-sky-400 text-slate-950 flex items-center gap-1.5 cursor-pointer transition-all shadow-[0_0_20px_rgba(6,182,212,0.3)] hover:opacity-95"
+            className="ml-auto px-4 py-2 rounded-xl text-xs font-bold bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] border border-[var(--color-border-strong)] text-[var(--color-text-main)] flex items-center gap-1.5 cursor-pointer transition-all shadow-xs hover:opacity-95"
           >
             <Plus className="w-3.5 h-3.5 stroke-[3]" />
             <span>+ Create Custom Quest</span>
@@ -397,13 +397,13 @@ export default function FinnyGamifiedChallengesSection({
           {/* User-Created Custom Quests (only rendered when custom quests exist) */}
           {filteredChallenges.length > 0 && (
             <div className="space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-cyan-500/15 font-mono text-xs">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-[var(--color-border)] tabular-nums text-xs">
                 <div className="flex items-center gap-2.5">
-                  <Sparkles className="w-4 h-4 text-cyan-400" />
-                  <h4 className="font-extrabold text-white text-sm font-sans tracking-tight">
+                  <Sparkles className="w-4 h-4 text-[#4338CA]" />
+                  <h4 className="font-extrabold text-[var(--color-text-main)] text-sm font-sans tracking-tight">
                     Custom Financial Quests ({filteredChallenges.length} Active)
                   </h4>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
+                  <span className="text-[10px] tabular-nums px-2 py-0.5 rounded-full bg-[var(--color-accent-sky)] text-[#4338CA] border border-[var(--color-border)]">
                     User Configured
                   </span>
                 </div>
@@ -418,12 +418,12 @@ export default function FinnyGamifiedChallengesSection({
 
                   const getDiffBorder = (diff) => {
                     switch (diff?.toLowerCase()) {
-                      case 'easy': return 'border-sky-500/30';
-                      case 'medium': return 'border-cyan-500/30';
-                      case 'hard': return 'border-amber-500/30';
-                      case 'expert': return 'border-purple-500/30';
-                      case 'legendary': return 'border-rose-500/40 shadow-[0_0_20px_rgba(244,63,94,0.15)]';
-                      default: return 'border-slate-800';
+                      case 'easy': return 'border-[var(--color-border)]';
+                      case 'medium': return 'border-[var(--color-border)]';
+                      case 'hard': return 'border-[#EBD89B]';
+                      case 'expert': return 'border-[var(--color-border)]';
+                      case 'legendary': return 'border-[#F2BEB0] shadow-xs';
+                      default: return 'border-[var(--color-border)]';
                     }
                   };
 
@@ -432,29 +432,29 @@ export default function FinnyGamifiedChallengesSection({
                       key={challenge.id}
                       whileHover={{ y: -3, scale: 1.01 }}
                       onClick={() => setInspectChallenge(challenge)}
-                      className={`p-5 rounded-3xl border transition-all cursor-pointer flex flex-col justify-between relative overflow-hidden font-mono text-xs ${getDiffBorder(challenge.difficulty)} ${
+                      className={`p-5 rounded-3xl border transition-all cursor-pointer flex flex-col justify-between relative overflow-hidden tabular-nums text-xs ${getDiffBorder(challenge.difficulty)} ${
                         isClaimed
-                          ? 'bg-[#060c18]/90 opacity-70 hover:opacity-100'
+                          ? 'bg-[var(--color-bg)] opacity-70 hover:opacity-100'
                           : isCompleted
-                          ? 'bg-gradient-to-br from-emerald-950/30 via-[#09152b] to-[#040814] border-emerald-400/50 shadow-[0_0_25px_rgba(16,185,129,0.2)]'
+                          ? 'bg-gradient-to-br from-[var(--color-card-mint)] via-[var(--color-bg)] to-[var(--color-bg)] border-[#B2E3CA] shadow-xs'
                           : isActive
-                          ? 'bg-gradient-to-br from-cyan-950/40 via-[#071329] to-[#040814] border-cyan-400/50 shadow-md ring-1 ring-cyan-400/20'
-                          : 'bg-[#050c18]/80 hover:border-cyan-400/50'
+                          ? 'bg-gradient-to-br from-[var(--color-card-sky)] via-[var(--color-bg)] to-[var(--color-bg)] border-[var(--color-border)] shadow-md ring-1 ring-cyan-400/20'
+                          : 'bg-[var(--color-bg)] hover:border-[var(--color-border-strong)]'
                       }`}
                     >
                       <div>
                         {/* Card Top: Icon, Difficulty, Status */}
                         <div className="flex items-start justify-between gap-2 mb-2.5">
                           <div className="flex items-center gap-2">
-                            <span className="text-2xl p-1.5 rounded-xl bg-black/40 border border-white/10">
+                            <span className="text-2xl p-1.5 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)]">
                               {challenge.icon || '🎯'}
                             </span>
                             <div>
-                              <span className="text-[9px] uppercase font-bold text-slate-400 block">
+                              <span className="text-[9px] uppercase font-bold text-[var(--color-text-secondary)] block">
                                 {challenge.category || 'Custom'} Quest
                               </span>
                               <span className={`text-[10px] uppercase font-bold px-1.5 py-0.2 rounded ${
-                                challenge.difficulty === 'legendary' ? 'text-rose-400' : 'text-cyan-300'
+                                challenge.difficulty === 'legendary' ? 'text-[var(--color-outflow)]' : 'text-[#4338CA]'
                               }`}>
                                 {challenge.difficulty || 'Custom'}
                               </span>
@@ -463,35 +463,35 @@ export default function FinnyGamifiedChallengesSection({
 
                           <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase ${
                             isClaimed
-                              ? 'bg-amber-500/20 text-amber-300 border border-amber-400/40'
+                              ? 'bg-[var(--color-accent-butter)] text-[var(--color-warning-text)] border border-[#EBD89B]'
                               : isCompleted 
-                              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 animate-pulse'
+                              ? 'bg-[var(--color-accent-mint)] text-[var(--color-inflow)] border border-[#B2E3CA] animate-pulse'
                               : isActive 
-                              ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/40' 
-                              : 'bg-slate-800 text-slate-400'
+                              ? 'bg-[var(--color-accent-sky)] text-[#4338CA] border border-[var(--color-border)]' 
+                              : 'bg-[var(--color-bg)] text-[var(--color-text-secondary)]'
                           }`}>
                             {isClaimed ? 'CLAIMED ✓' : isCompleted ? 'REWARD READY' : isActive ? 'IN PROGRESS' : 'AVAILABLE'}
                           </span>
                         </div>
 
-                        <h4 className="font-extrabold text-white text-sm mb-1.5 font-sans leading-snug">
+                        <h4 className="font-extrabold text-[var(--color-text-main)] text-sm mb-1.5 font-sans leading-snug">
                           {challenge.title}
                         </h4>
-                        <p className="text-[11px] text-slate-300 font-sans line-clamp-2 leading-relaxed mb-3">
+                        <p className="text-[11px] text-[var(--color-text-secondary)] font-sans line-clamp-2 leading-relaxed mb-3">
                           {challenge.description}
                         </p>
 
                         {/* Target & Reward Row */}
-                        <div className="p-2.5 rounded-xl bg-[#030612] border border-cyan-500/15 mb-3 grid grid-cols-2 gap-2 text-[10px]">
+                        <div className="p-2.5 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)] mb-3 grid grid-cols-2 gap-2 text-[10px]">
                           <div>
-                            <span className="text-slate-400 block uppercase">Target:</span>
-                            <strong className="text-slate-200">
+                            <span className="text-[var(--color-text-secondary)] block uppercase">Target:</span>
+                            <strong className="text-[var(--color-text-main)]">
                               {Number(challenge.target_value || 0) > 0 ? `₹${Number(challenge.target_value || 0).toLocaleString('en-IN')}` : 'Full Habit'}
                             </strong>
                           </div>
                           <div>
-                            <span className="text-slate-400 block uppercase">Reward:</span>
-                            <strong className="text-purple-300 font-bold">
+                            <span className="text-[var(--color-text-secondary)] block uppercase">Reward:</span>
+                            <strong className="text-[#5243A8] font-bold">
                               +{challenge.reward_xp || 50} XP
                             </strong>
                           </div>
@@ -499,18 +499,18 @@ export default function FinnyGamifiedChallengesSection({
                       </div>
 
                       {/* Card Bottom Progress Bar */}
-                      <div className="space-y-2.5 pt-2 border-t border-cyan-500/10">
+                      <div className="space-y-2.5 pt-2 border-t border-[var(--color-border)]">
                         <div className="space-y-1">
                           <div className="flex justify-between text-[11px]">
-                            <span className="text-slate-400">Ledger Progress</span>
-                            <span className={`font-bold ${isCompleted ? 'text-emerald-400' : 'text-cyan-400'}`}>
+                            <span className="text-[var(--color-text-secondary)]">Ledger Progress</span>
+                            <span className={`font-bold ${isCompleted ? 'text-[var(--color-inflow)]' : 'text-[#4338CA]'}`}>
                               {challenge.progress_pct || 0}%
                             </span>
                           </div>
-                          <div className="w-full h-2 bg-slate-900 rounded-full overflow-hidden p-0.5">
+                          <div className="w-full h-2 bg-[var(--color-bg)] rounded-full overflow-hidden p-0.5">
                             <div 
                               className={`h-full rounded-full transition-all ${
-                                isCompleted ? 'bg-emerald-400' : 'bg-cyan-400'
+                                isCompleted ? 'bg-[#269B6C]' : 'bg-[#7B6FE0]'
                               }`}
                               style={{ width: `${Math.min(100, challenge.progress_pct || 0)}%` }}
                             />

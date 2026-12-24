@@ -93,41 +93,41 @@ export default function ChallengeDetailsModal({
 
   const getDifficultyColor = (diff) => {
     switch (diff?.toLowerCase()) {
-      case 'easy': return 'bg-sky-500/15 text-sky-300 border-sky-400/40';
-      case 'medium': return 'bg-cyan-500/15 text-cyan-300 border-cyan-400/40';
-      case 'hard': return 'bg-amber-500/15 text-amber-300 border-amber-400/40';
-      case 'expert': return 'bg-purple-500/15 text-purple-300 border-purple-400/40';
-      case 'legendary': return 'bg-rose-500/15 text-rose-300 border-rose-400/40 shadow-[0_0_15px_rgba(244,63,94,0.3)]';
-      default: return 'bg-slate-800 text-slate-400 border-slate-700';
+      case 'easy': return 'bg-[var(--color-accent-sky)] text-[#4338CA] border-[var(--color-border)]';
+      case 'medium': return 'bg-[var(--color-accent-sky)] text-[#4338CA] border-[var(--color-border)]';
+      case 'hard': return 'bg-[var(--color-accent-butter)] text-[var(--color-warning-text)] border-[#EBD89B]';
+      case 'expert': return 'bg-[var(--color-accent-lavender)] text-[#5243A8] border-[var(--color-border)]';
+      case 'legendary': return 'bg-[var(--color-accent-peach)] text-[var(--color-outflow)] border-[#F2BEB0] shadow-xs';
+      default: return 'bg-[var(--color-bg)] text-[var(--color-text-secondary)] border-[var(--color-border)]';
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#02050e]/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-[#28254A]/35 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
       <motion.div 
         initial={{ opacity: 0, scale: 0.95, y: 15 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95 }}
-        className="bg-[#071329]/95 rounded-3xl max-w-2xl w-full border border-cyan-500/35 shadow-[0_0_60px_rgba(6,182,212,0.25)] overflow-hidden relative hud-corner font-mono flex flex-col max-h-[90vh]"
+        className="bg-[var(--color-surface)] rounded-3xl max-w-2xl w-full border border-[var(--color-border)] shadow-xs overflow-hidden relative hud-corner tabular-nums flex flex-col max-h-[90vh]"
       >
         {/* Glow Accent Top Bar */}
-        <div className={`h-1.5 shadow-[0_0_15px_currentColor] ${
+        <div className={`h-1.5 shadow-xs ${
           isCompleted 
-            ? 'bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 text-emerald-400' 
+            ? 'bg-[var(--color-accent-mint)] text-[var(--color-inflow)]' 
             : isActive 
-            ? 'bg-gradient-to-r from-cyan-400 via-sky-400 to-indigo-500 text-cyan-400' 
-            : 'bg-gradient-to-r from-slate-700 via-slate-600 to-slate-800 text-slate-600'
+            ? 'bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] border border-[var(--color-border-strong)] text-[#4338CA]' 
+            : 'bg-[var(--color-border)] text-[var(--color-text-secondary)]'
         }`}></div>
 
         {/* Modal Header */}
-        <div className="p-6 pb-4 border-b border-cyan-500/15 flex items-start justify-between bg-[#050c1b]/80 shrink-0">
+        <div className="p-6 pb-4 border-b border-[var(--color-border)] flex items-start justify-between bg-[var(--color-bg)] shrink-0">
           <div className="flex items-start gap-3">
-            <div className="text-3xl p-2.5 rounded-2xl bg-cyan-500/10 border border-cyan-400/30 flex items-center justify-center shadow-md">
+            <div className="text-3xl p-2.5 rounded-2xl bg-[var(--color-accent-sky)] border border-[var(--color-border)] flex items-center justify-center shadow-md">
               {icon}
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-1">
-                <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-[var(--color-accent-sky)] text-[#4338CA] border border-[var(--color-border)]">
                   {category} QUEST
                 </span>
                 <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-full border ${getDifficultyColor(difficulty)}`}>
@@ -135,26 +135,26 @@ export default function ChallengeDetailsModal({
                 </span>
                 <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-full ${
                   isClaimed 
-                    ? 'bg-amber-500/20 text-amber-300 border border-amber-400/40' 
+                    ? 'bg-[var(--color-accent-butter)] text-[var(--color-warning-text)] border border-[#EBD89B]' 
                     : isCompleted 
-                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' 
+                    ? 'bg-[var(--color-accent-mint)] text-[var(--color-inflow)] border border-[#B2E3CA]' 
                     : isActive 
-                    ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/40' 
+                    ? 'bg-[var(--color-accent-sky)] text-[#4338CA] border border-[var(--color-border)]' 
                     : isPaused 
-                    ? 'bg-amber-500/20 text-amber-300 border border-amber-400/40' 
-                    : 'bg-slate-800 text-slate-400 border border-slate-700'
+                    ? 'bg-[var(--color-accent-butter)] text-[var(--color-warning-text)] border border-[#EBD89B]' 
+                    : 'bg-[var(--color-bg)] text-[var(--color-text-secondary)] border border-[var(--color-border)]'
                 }`}>
                   {isClaimed ? 'CLAIMED ✓' : isCompleted ? 'READY TO CLAIM' : isActive ? 'IN PROGRESS' : isPaused ? 'PAUSED' : 'AVAILABLE'}
                 </span>
               </div>
-              <h3 className="font-extrabold text-white text-lg tracking-tight font-sans">
+              <h3 className="font-extrabold text-[var(--color-text-main)] text-lg tracking-tight font-sans">
                 {title}
               </h3>
             </div>
           </div>
           <button 
             onClick={onClose}
-            className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-xl text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-sidebar)] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -163,91 +163,91 @@ export default function ChallengeDetailsModal({
         {/* Modal Body */}
         <div className="p-6 space-y-5 overflow-y-auto flex-1 pr-3">
           {/* Challenge Description */}
-          <p className="text-sm text-slate-300 font-sans leading-relaxed">
+          <p className="text-sm text-[var(--color-text-secondary)] font-sans leading-relaxed">
             {description}
           </p>
 
           {/* Finny Mascot Reaction Strip */}
-          <div className="p-3.5 rounded-2xl bg-[#040814]/90 border border-purple-500/30 flex items-center gap-3.5 relative shadow-inner">
+          <div className="p-3.5 rounded-2xl bg-[var(--color-bg)] border border-[var(--color-border)] flex items-center gap-3.5 relative shadow-inner">
             <div className="shrink-0">
               <FinnyMascot state={finny_state} size="sm" interactive={false} />
             </div>
             <div className="space-y-0.5 flex-1 min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="text-xs font-bold text-white flex items-center gap-1 font-sans">
+                <span className="text-xs font-bold text-[var(--color-text-main)] flex items-center gap-1 font-sans">
                   Finny's Advice
-                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#7B6FE0] animate-pulse"></span>
                 </span>
-                <span className="text-[10px] text-purple-300">Live Reaction</span>
+                <span className="text-[10px] text-[#5243A8]">Live Reaction</span>
               </div>
-              <p className="text-xs text-slate-200 font-sans leading-snug">
+              <p className="text-xs text-[var(--color-text-main)] font-sans leading-snug">
                 {finny_message || finny_advice}
               </p>
             </div>
           </div>
 
           {/* Target & Dynamic Progress Metrics */}
-          <div className="p-4 rounded-2xl bg-[#040916] border border-cyan-500/20 space-y-3">
+          <div className="p-4 rounded-2xl bg-[var(--color-bg)] border border-[var(--color-border)] space-y-3">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-400 font-bold uppercase tracking-wider">
+              <span className="text-[var(--color-text-secondary)] font-bold uppercase tracking-wider">
                 Ledger Progress
               </span>
-              <span className={`font-black text-sm ${isCompleted ? 'text-emerald-400' : 'text-cyan-400'}`}>
+              <span className={`font-black text-sm ${isCompleted ? 'text-[var(--color-inflow)]' : 'text-[#4338CA]'}`}>
                 {progress_pct}% Completed
               </span>
             </div>
 
             {/* Glowing Progress Bar */}
-            <div className="w-full h-3 bg-[#02050f] rounded-full overflow-hidden p-0.5 border border-cyan-500/20">
+            <div className="w-full h-3 bg-[#28254A]/35 rounded-full overflow-hidden p-0.5 border border-[var(--color-border)]">
               <motion.div 
                 initial={{ width: 0 }}
                 animate={{ width: `${Math.min(100, progress_pct)}%` }}
                 transition={{ duration: 0.8, ease: "easeOut" }}
                 className={`h-full rounded-full transition-all ${
                   isCompleted 
-                    ? 'bg-gradient-to-r from-emerald-500 to-teal-300 shadow-[0_0_15px_rgba(16,185,129,0.8)]' 
-                    : 'bg-gradient-to-r from-cyan-500 via-sky-400 to-blue-500 shadow-[0_0_15px_rgba(6,182,212,0.8)]'
+                    ? 'bg-[#269B6C] shadow-xs' 
+                    : 'bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] border border-[var(--color-border-strong)] shadow-xs'
                 }`}
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3 pt-2 text-xs border-t border-cyan-500/10">
+            <div className="grid grid-cols-2 gap-3 pt-2 text-xs border-t border-[var(--color-border)]">
               <div>
-                <span className="text-[10px] text-slate-400 block uppercase">Target Horizon</span>
-                <span className="text-white font-bold">{Number(target_value || 0) > 0 ? `₹${Number(target_value || 0).toLocaleString('en-IN')}` : 'Full Discipline'}</span>
+                <span className="text-[10px] text-[var(--color-text-secondary)] block uppercase">Target Horizon</span>
+                <span className="text-[var(--color-text-main)] font-bold">{Number(target_value || 0) > 0 ? `₹${Number(target_value || 0).toLocaleString('en-IN')}` : 'Full Discipline'}</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block uppercase">Remaining Requirement</span>
-                <span className="text-cyan-300 font-bold">{Number(remaining_val || 0) > 0 ? `₹${Number(remaining_val || 0).toLocaleString('en-IN')}` : '0 (Goal Met!)'}</span>
+                <span className="text-[10px] text-[var(--color-text-secondary)] block uppercase">Remaining Requirement</span>
+                <span className="text-[#4338CA] font-bold">{Number(remaining_val || 0) > 0 ? `₹${Number(remaining_val || 0).toLocaleString('en-IN')}` : '0 (Goal Met!)'}</span>
               </div>
             </div>
           </div>
 
           {/* Challenge Specifications Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-            <div className="p-3 rounded-xl bg-[#050c18] border border-cyan-500/15">
-              <span className="text-[10px] text-slate-400 block uppercase">Duration</span>
-              <strong className="text-white flex items-center gap-1 mt-0.5">
-                <Clock className="w-3.5 h-3.5 text-cyan-400" />
+            <div className="p-3 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)]">
+              <span className="text-[10px] text-[var(--color-text-secondary)] block uppercase">Duration</span>
+              <strong className="text-[var(--color-text-main)] flex items-center gap-1 mt-0.5">
+                <Clock className="w-3.5 h-3.5 text-[#4338CA]" />
                 {duration_days} Day{duration_days > 1 ? 's' : ''}
               </strong>
             </div>
-            <div className="p-3 rounded-xl bg-[#050c18] border border-cyan-500/15">
-              <span className="text-[10px] text-slate-400 block uppercase">Reward XP</span>
-              <strong className="text-purple-300 flex items-center gap-1 mt-0.5">
-                <Zap className="w-3.5 h-3.5 text-purple-400" />
+            <div className="p-3 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)]">
+              <span className="text-[10px] text-[var(--color-text-secondary)] block uppercase">Reward XP</span>
+              <strong className="text-[#5243A8] flex items-center gap-1 mt-0.5">
+                <Zap className="w-3.5 h-3.5 text-[#5243A8]" />
                 +{reward_xp} XP
               </strong>
             </div>
-            <div className="p-3 rounded-xl bg-[#050c18] border border-cyan-500/15">
-              <span className="text-[10px] text-slate-400 block uppercase">Start Date</span>
-              <strong className="text-slate-200 mt-0.5 block truncate">
+            <div className="p-3 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)]">
+              <span className="text-[10px] text-[var(--color-text-secondary)] block uppercase">Start Date</span>
+              <strong className="text-[var(--color-text-main)] mt-0.5 block truncate">
                 {start_date || 'Today'}
               </strong>
             </div>
-            <div className="p-3 rounded-xl bg-[#050c18] border border-cyan-500/15">
-              <span className="text-[10px] text-slate-400 block uppercase">End Date</span>
-              <strong className="text-slate-200 mt-0.5 block truncate">
+            <div className="p-3 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)]">
+              <span className="text-[10px] text-[var(--color-text-secondary)] block uppercase">End Date</span>
+              <strong className="text-[var(--color-text-main)] mt-0.5 block truncate">
                 {end_date || 'Ongoing'}
               </strong>
             </div>
@@ -256,26 +256,26 @@ export default function ChallengeDetailsModal({
           {/* Related Ledger Transactions Breakdown */}
           {related_transactions.length > 0 && (
             <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs text-slate-400">
+              <div className="flex items-center justify-between text-xs text-[var(--color-text-secondary)]">
                 <span className="font-bold uppercase flex items-center gap-1.5">
-                  <Receipt className="w-3.5 h-3.5 text-cyan-400" />
+                  <Receipt className="w-3.5 h-3.5 text-[#4338CA]" />
                   Related Ledger Records ({related_transactions.length})
                 </span>
-                <span className="text-[10px] text-cyan-400">Verified Python Math</span>
+                <span className="text-[10px] text-[#4338CA]">Verified Python Math</span>
               </div>
               <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
                 {related_transactions.map((t, idx) => (
                   <div 
                     key={idx}
-                    className="p-2.5 rounded-xl bg-[#040814] border border-cyan-500/15 flex items-center justify-between text-xs"
+                    className="p-2.5 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)] flex items-center justify-between text-xs"
                   >
                     <div>
-                      <p className="font-bold text-white text-xs truncate max-w-[240px] font-sans">
+                      <p className="font-bold text-[var(--color-text-main)] text-xs truncate max-w-[240px] font-sans">
                         {t.description}
                       </p>
-                      <span className="text-[10px] text-slate-400">{t.date} · {t.category}</span>
+                      <span className="text-[10px] text-[var(--color-text-secondary)]">{t.date} · {t.category}</span>
                     </div>
-                    <span className={`font-bold ${t.type === 'expense' ? 'text-rose-400' : 'text-emerald-400'}`}>
+                    <span className={`font-bold ${t.type === 'expense' ? 'text-[var(--color-outflow)]' : 'text-[var(--color-inflow)]'}`}>
                       {t.type === 'expense' ? '-' : '+'}₹{(t.amount || 0).toLocaleString('en-IN')}
                     </span>
                   </div>
@@ -291,25 +291,25 @@ export default function ChallengeDetailsModal({
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 10 }}
-                className="p-4 rounded-2xl bg-rose-950/40 border border-rose-500/40 text-xs space-y-2.5"
+                className="p-4 rounded-2xl bg-[var(--color-accent-peach)] border border-[#F2BEB0] text-xs space-y-2.5"
               >
-                <div className="flex items-center gap-2 text-rose-300 font-bold">
-                  <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
+                <div className="flex items-center gap-2 text-[var(--color-outflow)] font-bold">
+                  <AlertTriangle className="w-4 h-4 text-[var(--color-outflow)] shrink-0" />
                   <span>Abandon this active challenge?</span>
                 </div>
-                <p className="text-slate-300 leading-relaxed font-sans text-xs">
+                <p className="text-[var(--color-text-secondary)] leading-relaxed font-sans text-xs">
                   Your current progress will be archived and this quest will return to the available catalog. You can restart anytime.
                 </p>
                 <div className="flex items-center gap-2 pt-1">
                   <button
                     onClick={() => handleActionClick('abandon')}
-                    className="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-lg transition-colors cursor-pointer"
+                    className="px-3.5 py-1.5 bg-[var(--color-accent-peach)] hover:bg-[#FFD3C8] text-[var(--color-outflow)] border border-[#F2BEB0] font-bold rounded-lg transition-colors cursor-pointer"
                   >
                     Yes, Abandon Quest
                   </button>
                   <button
                     onClick={() => setShowAbandonConfirm(false)}
-                    className="px-3.5 py-1.5 bg-slate-800 text-slate-300 hover:text-white rounded-lg transition-colors cursor-pointer"
+                    className="px-3.5 py-1.5 bg-[var(--color-bg)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] rounded-lg transition-colors cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -320,20 +320,20 @@ export default function ChallengeDetailsModal({
         </div>
 
         {/* Modal Action Footer */}
-        <div className="p-4 bg-[#050c1b] border-t border-cyan-500/15 flex flex-wrap items-center justify-between gap-3 px-6 shrink-0">
+        <div className="p-4 bg-[var(--color-bg)] border-t border-[var(--color-border)] flex flex-wrap items-center justify-between gap-3 px-6 shrink-0">
           <div className="flex items-center gap-2">
             {isActive && !isCompleted && (
               <>
                 <button
                   onClick={() => handleActionClick('pause')}
-                  className="px-3 py-2 bg-slate-900 border border-cyan-500/25 hover:border-cyan-400/50 text-cyan-300 text-xs rounded-xl flex items-center gap-1.5 cursor-pointer transition-colors"
+                  className="px-3 py-2 bg-[var(--color-bg)] border border-[var(--color-border)] hover:border-[var(--color-border-strong)] text-[#4338CA] text-xs rounded-xl flex items-center gap-1.5 cursor-pointer transition-colors"
                 >
                   <Pause className="w-3.5 h-3.5" />
                   <span>Pause</span>
                 </button>
                 <button
                   onClick={() => setShowAbandonConfirm(true)}
-                  className="px-3 py-2 bg-rose-950/30 border border-rose-500/30 hover:border-rose-400/50 text-rose-300 text-xs rounded-xl flex items-center gap-1.5 cursor-pointer transition-colors"
+                  className="px-3 py-2 bg-[var(--color-accent-peach)] border border-[#F2BEB0] hover:border-[#F2BEB0] text-[var(--color-outflow)] text-xs rounded-xl flex items-center gap-1.5 cursor-pointer transition-colors"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Abandon</span>
@@ -344,7 +344,7 @@ export default function ChallengeDetailsModal({
             {isPaused && (
               <button
                 onClick={() => handleActionClick('resume')}
-                className="px-3.5 py-2 bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs rounded-xl flex items-center gap-1.5 cursor-pointer transition-colors"
+                className="px-3.5 py-2 bg-[var(--color-accent-sky)] border border-[var(--color-border)] text-[#4338CA] text-xs rounded-xl flex items-center gap-1.5 cursor-pointer transition-colors"
               >
                 <Play className="w-3.5 h-3.5" />
                 <span>Resume Quest</span>
@@ -355,7 +355,7 @@ export default function ChallengeDetailsModal({
           <div className="flex items-center gap-2">
             <button
               onClick={onClose}
-              className="px-4 py-2 border border-white/10 text-slate-300 hover:text-white text-xs rounded-xl transition-colors cursor-pointer"
+              className="px-4 py-2 border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] text-xs rounded-xl transition-colors cursor-pointer"
             >
               Close
             </button>
@@ -364,18 +364,18 @@ export default function ChallengeDetailsModal({
               <button
                 disabled={loading}
                 onClick={handleClaimClick}
-                className="px-6 py-2.5 bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:opacity-95 text-slate-950 font-black text-xs rounded-xl shadow-[0_0_20px_rgba(251,191,36,0.5)] transition-all flex items-center gap-2 cursor-pointer"
+                className="px-6 py-2.5 bg-[var(--color-accent-butter)] hover:bg-[#FFE6A3] border border-[#EBD89B] text-[var(--color-text-main)] font-black text-xs rounded-xl shadow-xs transition-all flex items-center gap-2 cursor-pointer"
               >
-                <Sparkles className="w-4 h-4 fill-slate-950" />
+                <Sparkles className="w-4 h-4 fill-[var(--color-text-main)]" />
                 <span>Claim Reward (+{reward_xp} XP)</span>
               </button>
             ) : status === 'available' ? (
               <button
                 disabled={loading}
                 onClick={handleEnrollClick}
-                className="px-6 py-2.5 bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 hover:opacity-95 text-slate-950 font-black text-xs rounded-xl shadow-[0_0_20px_rgba(6,182,212,0.4)] transition-all flex items-center gap-2 cursor-pointer"
+                className="px-6 py-2.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] border border-[var(--color-border-strong)] hover:opacity-95 text-[var(--color-text-main)] font-black text-xs rounded-xl shadow-xs transition-all flex items-center gap-2 cursor-pointer"
               >
-                <Play className="w-4 h-4 fill-slate-950" />
+                <Play className="w-4 h-4 fill-[var(--color-text-main)]" />
                 <span>Accept Challenge</span>
               </button>
             ) : null}

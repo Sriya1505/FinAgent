@@ -24,16 +24,16 @@ export default function FinnySpeechBubble({
   const getMoodIcon = () => {
     switch (state) {
       case 'celebrating':
-        return <Trophy className="w-3.5 h-3.5 text-amber-400 shrink-0 animate-bounce" />;
+        return <Trophy className="w-3.5 h-3.5 text-[var(--color-warning-text)] shrink-0 animate-bounce" />;
       case 'concerned':
-        return <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />;
+        return <AlertTriangle className="w-3.5 h-3.5 text-[var(--color-warning-text)] shrink-0" />;
       case 'thinking':
-        return <Sparkles className="w-3.5 h-3.5 text-purple-400 shrink-0 animate-pulse" />;
+        return <Sparkles className="w-3.5 h-3.5 text-[#5243A8] shrink-0 animate-pulse" />;
       case 'excited':
       case 'happy':
-        return <Sparkles className="w-3.5 h-3.5 text-cyan-400 shrink-0" />;
+        return <Sparkles className="w-3.5 h-3.5 text-[#4338CA] shrink-0" />;
       default:
-        return <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse shrink-0"></span>;
+        return <span className="w-2 h-2 rounded-full bg-[#7B6FE0] animate-pulse shrink-0"></span>;
     }
   };
 
@@ -56,13 +56,13 @@ export default function FinnySpeechBubble({
   const getGlowBorder = () => {
     switch (state) {
       case 'celebrating':
-        return 'border-amber-400/50 shadow-[0_0_25px_rgba(251,191,36,0.25)]';
+        return 'border-[#EBD89B] shadow-xs';
       case 'concerned':
-        return 'border-rose-400/50 shadow-[0_0_25px_rgba(244,63,94,0.25)]';
+        return 'border-[#F2BEB0] shadow-xs';
       case 'thinking':
-        return 'border-purple-400/50 shadow-[0_0_25px_rgba(168,85,247,0.25)]';
+        return 'border-[var(--color-border)] shadow-xs';
       default:
-        return 'border-cyan-400/40 shadow-[0_0_25px_rgba(34,211,238,0.2)]';
+        return 'border-[var(--color-border)] shadow-xs';
     }
   };
 
@@ -74,13 +74,13 @@ export default function FinnySpeechBubble({
           initial="hidden"
           animate="visible"
           exit="exit"
-          className={`relative z-40 bg-[#091326]/95 backdrop-blur-xl border rounded-2xl p-3 sm:p-3.5 max-w-[280px] sm:max-w-[320px] text-left text-xs ${getGlowBorder()} ${className}`}
+          className={`relative z-40 bg-[var(--color-surface)] backdrop-blur-xl border rounded-2xl p-3 sm:p-3.5 max-w-[280px] sm:max-w-[320px] text-left text-xs ${getGlowBorder()} ${className}`}
         >
           {/* Arrow Tail */}
           <div className={`absolute w-0 h-0 pointer-events-none ${getTailClasses()}`} />
 
           <div className="flex items-start justify-between gap-2">
-            <div className="flex items-center gap-1.5 font-bold font-mono text-[11px] text-cyan-300">
+            <div className="flex items-center gap-1.5 font-bold tabular-nums text-[11px] text-[#4338CA]">
               {getMoodIcon()}
               <span>Finny</span>
             </div>
@@ -89,7 +89,7 @@ export default function FinnySpeechBubble({
               <button
                 type="button"
                 onClick={onClose}
-                className="text-slate-400 hover:text-white p-0.5 rounded transition-colors cursor-pointer"
+                className="text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] p-0.5 rounded transition-colors cursor-pointer"
                 aria-label="Close message"
               >
                 <X className="w-3.5 h-3.5" />
@@ -97,7 +97,7 @@ export default function FinnySpeechBubble({
             )}
           </div>
 
-          <p className="mt-1 text-slate-100 text-xs sm:text-[13px] leading-relaxed font-sans font-medium">
+          <p className="mt-1 text-[var(--color-text-main)] text-xs sm:text-[13px] leading-relaxed font-sans font-medium">
             {message}
           </p>
 
@@ -105,7 +105,7 @@ export default function FinnySpeechBubble({
             <button
               type="button"
               onClick={onActionClick}
-              className="mt-2.5 w-full py-1.5 px-3 rounded-lg bg-gradient-to-r from-purple-500/20 to-cyan-500/20 hover:from-purple-500/30 hover:to-cyan-500/30 border border-cyan-400/30 text-cyan-200 font-bold text-[11px] transition-all flex items-center justify-center gap-1 cursor-pointer"
+              className="mt-2.5 w-full py-1.5 px-3 rounded-lg bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] border border-[var(--color-border)] text-[#4338CA] font-bold text-[11px] transition-all flex items-center justify-center gap-1 cursor-pointer"
             >
               <span>{actionLabel}</span>
               <span>→</span>

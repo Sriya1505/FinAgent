@@ -47,37 +47,37 @@ export default function FinnyTreasureBoxModal({
   const challengesUntilNext = 3 - (completedChallengesCount % 3);
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#02050e]/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-[#28254A]/35 backdrop-blur-md flex items-center justify-center p-4">
       <motion.div 
         initial={{ opacity: 0, scale: 0.9, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.9 }}
-        className="glass-panel-glow hud-corner rounded-3xl max-w-md w-full border border-purple-500/40 p-6 sm:p-8 space-y-6 bg-gradient-to-b from-[#110f2e] via-[#091124] to-[#040814] text-center font-mono relative overflow-hidden shadow-2xl"
+        className="glass-panel-glow hud-corner rounded-3xl max-w-md w-full border border-[var(--color-border)] p-6 sm:p-8 space-y-6 bg-[var(--color-card-lavender)] text-center tabular-nums relative overflow-hidden shadow-2xl"
       >
         {/* Glow Effects */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-72 h-72 bg-purple-500/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-72 h-72 bg-[var(--color-accent-lavender)] rounded-full blur-3xl pointer-events-none"></div>
 
         {/* Close Button */}
         <button 
           onClick={onClose}
-          className="absolute top-4 right-4 p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+          className="absolute top-4 right-4 p-1.5 rounded-xl text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-sidebar)] transition-colors cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
 
         <div>
           <div className="flex items-center justify-center gap-2 mb-1">
-            <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-400/40">
+            <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[var(--color-accent-lavender)] text-[#5243A8] border border-[var(--color-border)]">
               MYSTERY VAULT
             </span>
-            <span className="text-[10px] text-amber-400 font-bold">
+            <span className="text-[10px] text-[var(--color-warning-text)] font-bold">
               ★ {availableBoxes} Chest{availableBoxes === 1 ? '' : 's'} Ready
             </span>
           </div>
-          <h3 className="text-xl font-black text-white font-sans tracking-tight">
+          <h3 className="text-xl font-black text-[var(--color-text-main)] font-sans tracking-tight">
             Finny's Mystery Treasure Chest
           </h3>
-          <p className="text-xs text-slate-400 font-sans mt-1">
+          <p className="text-xs text-[var(--color-text-secondary)] font-sans mt-1">
             Complete 3 financial challenges to unlock a mystery chest packed with XP, badges & secret blessings!
           </p>
         </div>
@@ -98,14 +98,14 @@ export default function FinnyTreasureBoxModal({
             >
               <div className={`w-32 h-32 rounded-3xl mx-auto flex items-center justify-center text-6xl shadow-2xl relative transition-all ${
                 availableBoxes > 0
-                  ? 'bg-gradient-to-tr from-purple-600 via-indigo-600 to-amber-400 border-2 border-amber-300 shadow-[0_0_40px_rgba(168,85,247,0.6)]'
-                  : 'bg-slate-900/80 border border-slate-800 text-slate-600'
+                  ? 'bg-[var(--color-accent-lavender)] border-2 border-[#EBD89B] shadow-xs'
+                  : 'bg-[var(--color-bg)] border border-[var(--color-border)] text-slate-600'
               }`}>
                 {opening ? '✨' : availableBoxes > 0 ? '🎁' : '🔒'}
               </div>
 
               {availableBoxes > 0 && !opening && (
-                <span className="absolute -bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-[10px] font-black bg-amber-400 text-slate-950 uppercase shadow-lg animate-pulse whitespace-nowrap">
+                <span className="absolute -bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-[10px] font-black bg-[var(--color-accent-butter)] text-[var(--color-text-main)] border border-[#EBD89B] uppercase shadow-lg animate-pulse whitespace-nowrap">
                   Click to Open!
                 </span>
               )}
@@ -114,17 +114,17 @@ export default function FinnyTreasureBoxModal({
             <motion.div 
               initial={{ scale: 0.5, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              className="p-5 rounded-2xl bg-purple-950/40 border border-purple-500/40 space-y-3"
+              className="p-5 rounded-2xl bg-[var(--color-card-lavender)] border border-[var(--color-border)] space-y-3"
             >
               <div className="text-5xl animate-bounce">🏆</div>
-              <h4 className="text-lg font-black text-white font-sans">
+              <h4 className="text-lg font-black text-[var(--color-text-main)] font-sans">
                 Chest Opened!
               </h4>
-              <div className="p-3 rounded-xl bg-[#040814] border border-cyan-500/20 text-cyan-300 text-xs">
-                <span className="text-amber-400 font-bold block text-base mb-1">
+              <div className="p-3 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)] text-[#4338CA] text-xs">
+                <span className="text-[var(--color-warning-text)] font-bold block text-base mb-1">
                   +{openedResult.mystery_xp} Bonus XP Awarded!
                 </span>
-                <p className="text-slate-300 font-sans italic text-[11px]">
+                <p className="text-[var(--color-text-secondary)] font-sans italic text-[11px]">
                   "{openedResult.finny_phrase}"
                 </p>
               </div>
@@ -133,18 +133,18 @@ export default function FinnyTreasureBoxModal({
         </div>
 
         {/* Progress Tracker to Next Chest */}
-        <div className="p-3.5 rounded-2xl bg-[#050c18] border border-purple-500/20 text-xs space-y-2">
-          <div className="flex justify-between text-slate-400 text-[11px]">
+        <div className="p-3.5 rounded-2xl bg-[var(--color-bg)] border border-[var(--color-border)] text-xs space-y-2">
+          <div className="flex justify-between text-[var(--color-text-secondary)] text-[11px]">
             <span>Challenges Completed:</span>
-            <strong className="text-white">{completedChallengesCount}</strong>
+            <strong className="text-[var(--color-text-main)]">{completedChallengesCount}</strong>
           </div>
-          <div className="w-full h-2 bg-slate-900 rounded-full overflow-hidden p-0.5">
+          <div className="w-full h-2 bg-[var(--color-bg)] rounded-full overflow-hidden p-0.5">
             <div 
-              className="h-full bg-gradient-to-r from-purple-500 to-amber-400 rounded-full transition-all"
+              className="h-full bg-[#7B6FE0] rounded-full transition-all"
               style={{ width: `${((completedChallengesCount % 3) / 3) * 100}%` }}
             />
           </div>
-          <p className="text-[10px] text-purple-300 text-center">
+          <p className="text-[10px] text-[#5243A8] text-center">
             {challengesUntilNext === 3 
               ? '✨ Chest ready or unlocked at next milestone!' 
               : `Complete ${challengesUntilNext} more challenge${challengesUntilNext > 1 ? 's' : ''} for the next mystery chest.`}
@@ -156,7 +156,7 @@ export default function FinnyTreasureBoxModal({
           {openedResult ? (
             <button
               onClick={handleReset}
-              className="w-full py-3 bg-gradient-to-r from-purple-500 to-indigo-600 hover:opacity-95 text-white font-extrabold text-xs rounded-xl shadow-[0_0_20px_rgba(168,85,247,0.4)] transition-all cursor-pointer"
+              className="w-full py-3 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] border border-[var(--color-border-strong)] hover:opacity-95 text-[var(--color-text-main)] font-extrabold text-xs rounded-xl shadow-xs transition-all cursor-pointer"
             >
               Awesome! Return to Adventure
             </button>
@@ -164,9 +164,9 @@ export default function FinnyTreasureBoxModal({
             <button
               disabled={availableBoxes <= 0 || opening}
               onClick={handleOpenClick}
-              className="w-full py-3 bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:opacity-95 disabled:opacity-50 text-slate-950 font-black text-xs rounded-xl shadow-[0_0_25px_rgba(251,191,36,0.5)] transition-all cursor-pointer flex items-center justify-center gap-2"
+              className="w-full py-3 bg-[var(--color-accent-butter)] hover:bg-[#FFE6A3] border border-[#EBD89B] disabled:opacity-50 text-[var(--color-text-main)] font-black text-xs rounded-xl shadow-xs transition-all cursor-pointer flex items-center justify-center gap-2"
             >
-              <Sparkles className="w-4 h-4 fill-slate-950" />
+              <Sparkles className="w-4 h-4 fill-[var(--color-text-main)]" />
               <span>{opening ? 'Unlocking Mystery...' : availableBoxes > 0 ? 'Unlock Mystery Chest' : 'Chest Locked'}</span>
             </button>
           )}

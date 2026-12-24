@@ -49,9 +49,9 @@ export const FINNY_MODELS = [
     provider: 'Multi-Agent Consensus',
     badge: 'Smart Routing',
     icon: Zap,
-    color: 'from-cyan-400 to-purple-500',
-    dotColor: 'bg-cyan-400',
-    tagColor: 'text-cyan-300 bg-cyan-950/60 border-cyan-500/30',
+    color: 'from-[#C9C2FF] to-[#D6ECFF]',
+    dotColor: 'bg-[#7B6FE0]',
+    tagColor: 'text-[#4338CA] bg-[var(--color-accent-sky)] border-[var(--color-border)]',
     description: 'Intelligently routes between o3-mini, GPT-4o, Claude 3.7, Gemini 2.5, and DeepSeek-R1 based on prompt intent.'
   },
   {
@@ -61,9 +61,9 @@ export const FINNY_MODELS = [
     provider: 'OpenAI',
     badge: 'Deep Reasoning',
     icon: Brain,
-    color: 'from-indigo-400 to-cyan-500',
-    dotColor: 'bg-indigo-400',
-    tagColor: 'text-indigo-300 bg-indigo-950/60 border-indigo-500/30',
+    color: 'from-[#C9C2FF] to-[#D6ECFF]',
+    dotColor: 'bg-[#7B6FE0]',
+    tagColor: 'text-[#5243A8] bg-[var(--color-card-lavender)] border-[var(--color-border)]',
     description: 'Complex multi-step financial derivations, tax calculations, compound interest calculus, and ledger anomaly deduction.'
   },
   {
@@ -73,9 +73,9 @@ export const FINNY_MODELS = [
     provider: 'OpenAI',
     badge: 'Precision & Math',
     icon: Terminal,
-    color: 'from-emerald-400 to-teal-500',
-    dotColor: 'bg-emerald-400',
-    tagColor: 'text-emerald-300 bg-emerald-950/60 border-emerald-500/30',
+    color: 'from-[#D9F5E8] to-[#D6ECFF]',
+    dotColor: 'bg-[#269B6C]',
+    tagColor: 'text-[var(--color-inflow)] bg-[var(--color-accent-mint)] border-[#B2E3CA]',
     description: 'Precision deterministic ledger calculations, Python code proofs, and strict mathematical balance formulas.'
   },
   {
@@ -85,9 +85,9 @@ export const FINNY_MODELS = [
     provider: 'Anthropic',
     badge: 'Hybrid Reasoning',
     icon: Sparkles,
-    color: 'from-purple-400 to-pink-500',
-    dotColor: 'bg-purple-400',
-    tagColor: 'text-purple-300 bg-purple-950/60 border-purple-500/30',
+    color: 'from-[#EFEBFF] to-[#FFE3DC]',
+    dotColor: 'bg-[#8A7EEB]',
+    tagColor: 'text-[#5243A8] bg-[var(--color-card-lavender)] border-[var(--color-border)]',
     description: 'Anthropic flagship hybrid reasoning model. Combines deep behavioral finance coaching with strategic wealth architecture.'
   },
   {
@@ -97,9 +97,9 @@ export const FINNY_MODELS = [
     provider: 'Anthropic',
     badge: 'Strategic Advisory',
     icon: Compass,
-    color: 'from-amber-400 to-orange-500',
-    dotColor: 'bg-amber-400',
-    tagColor: 'text-amber-300 bg-amber-950/60 border-amber-500/30',
+    color: 'from-[#FFF1C9] to-[#FFE3DC]',
+    dotColor: 'bg-[#D99B26]',
+    tagColor: 'text-[var(--color-warning-text)] bg-[var(--color-accent-butter)] border-[#EBD89B]',
     description: 'In-depth financial advisory, empathetic habit coaching, and holistic 50/30/20 lifestyle budgeting.'
   },
   {
@@ -109,9 +109,9 @@ export const FINNY_MODELS = [
     provider: 'Google DeepMind',
     badge: 'Deep Multimodal',
     icon: Layers,
-    color: 'from-blue-400 to-indigo-500',
-    dotColor: 'bg-blue-400',
-    tagColor: 'text-blue-300 bg-blue-950/60 border-blue-500/30',
+    color: 'from-[#D6ECFF] to-[#C9C2FF]',
+    dotColor: 'bg-[#5BA4E5]',
+    tagColor: 'text-[#4338CA] bg-[var(--color-accent-sky)] border-[var(--color-border)]',
     description: 'Google premier frontier model for multi-horizon cashflow modeling, bank document synthesis, and macro forecasting.'
   },
   {
@@ -121,9 +121,9 @@ export const FINNY_MODELS = [
     provider: 'Google DeepMind',
     badge: 'Ultra-Fast (0.05s)',
     icon: Zap,
-    color: 'from-sky-400 to-cyan-400',
-    dotColor: 'bg-sky-400',
-    tagColor: 'text-sky-300 bg-sky-950/60 border-sky-500/30',
+    color: 'from-[#D6ECFF] to-[#EBF5FF]',
+    dotColor: 'bg-[#5BA4E5]',
+    tagColor: 'text-[#4338CA] bg-[var(--color-accent-sky)] border-[var(--color-border)]',
     description: 'Sub-100ms real-time financial stream, instant transaction categorization, and rapid spending velocity updates.'
   },
   {
@@ -133,9 +133,9 @@ export const FINNY_MODELS = [
     provider: 'DeepSeek',
     badge: 'Open Reasoning',
     icon: Code2,
-    color: 'from-blue-500 to-violet-600',
-    dotColor: 'bg-blue-500',
-    tagColor: 'text-violet-300 bg-violet-950/60 border-violet-500/30',
+    color: 'from-[#D6ECFF] to-[#C9C2FF]',
+    dotColor: 'bg-[#5BA4E5]',
+    tagColor: 'text-[#5243A8] bg-[var(--color-card-lavender)] border-[var(--color-border)]',
     description: 'Transparent chain-of-thought mathematical reasoning, eliminating financial leakage, and rigorous budget bounds.'
   }
 ];
@@ -144,25 +144,25 @@ const STARTER_PROMPTS = [
   {
     icon: TrendingUp,
     domain: 'Saving Money',
-    color: 'from-emerald-500/20 to-teal-500/20 text-emerald-300 border-emerald-500/30',
+    color: 'from-[#EAF9F2] to-[#D9F5E8] text-[var(--color-inflow)] border-[#B2E3CA]',
     prompt: 'Help me save money from my monthly salary'
   },
   {
     icon: Lightbulb,
     domain: 'Expense Review',
-    color: 'from-cyan-500/20 to-blue-500/20 text-cyan-300 border-cyan-500/30',
+    color: 'from-[#EBF5FF] to-[#D6ECFF] text-[#4338CA] border-[var(--color-border)]',
     prompt: 'How much did I spend this month and what is my biggest category?'
   },
   {
     icon: Briefcase,
     domain: 'Remaining Funds',
-    color: 'from-purple-500/20 to-indigo-500/20 text-purple-300 border-purple-500/30',
+    color: 'from-[#F1EEFF] to-[#EFEBFF] text-[#5243A8] border-[var(--color-border)]',
     prompt: 'How much money do I have left across my balance and budgets?'
   },
   {
     icon: MessageSquare,
     domain: 'Friendly Chat',
-    color: 'from-amber-500/20 to-orange-500/20 text-amber-300 border-amber-500/30',
+    color: 'from-[#FFF8E1] to-[#FFF1C9] text-[var(--color-warning-text)] border-[#EBD89B]',
     prompt: 'Hi Finny! How is your day going?'
   }
 ];
@@ -636,21 +636,21 @@ export default function Assistant() {
   const currentModelMeta = FINNY_MODELS.find(m => m.id === selectedModel) || FINNY_MODELS[0];
 
   return (
-    <div className="flex h-[calc(100dvh-75px)] sm:h-[calc(100vh-80px)] overflow-hidden bg-[#040814] text-slate-100 font-sans relative">
+    <div className="flex h-[calc(100dvh-75px)] sm:h-[calc(100vh-80px)] overflow-hidden bg-[var(--color-bg)] text-[var(--color-text-main)] font-sans relative">
       
       {/* ================= 1. LEFT COLLAPSIBLE SIDEBAR ================= */}
       <aside 
         className={`${
           sidebarOpen ? 'w-72 sm:w-80 fixed inset-y-0 left-0 z-30 sm:relative sm:z-20' : 'w-0'
-        } transition-all duration-300 bg-[#060c18] border-r border-cyan-500/20 flex flex-col shrink-0 overflow-hidden relative`}
+        } transition-all duration-300 bg-[var(--color-bg)] border-r border-[var(--color-border)] flex flex-col shrink-0 overflow-hidden relative`}
       >
         {/* Sidebar Header: New Chat & View Toggle */}
-        <div className="p-3.5 border-b border-cyan-500/15 space-y-2.5">
+        <div className="p-3.5 border-b border-[var(--color-border)] space-y-2.5">
           <div className="flex items-center gap-2">
             <button
               onClick={handleNewChat}
               disabled={isStreaming}
-              className="flex-1 flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl font-bold text-xs bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 transition-all shadow-[0_0_15px_rgba(6,182,212,0.3)] cursor-pointer disabled:opacity-50"
+              className="flex-1 flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl font-bold text-xs bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] border border-[var(--color-border-strong)] text-[var(--color-text-main)] transition-all shadow-xs cursor-pointer disabled:opacity-50"
             >
               <Plus className="w-4 h-4" />
               <span>New Chat</span>
@@ -660,8 +660,8 @@ export default function Assistant() {
               onClick={() => setShowArchived(!showArchived)}
               className={`p-2.5 rounded-xl border transition-all cursor-pointer ${
                 showArchived 
-                  ? 'bg-purple-500/20 border-purple-400 text-purple-300 shadow-[0_0_12px_rgba(168,85,247,0.3)]' 
-                  : 'bg-slate-900 border-slate-700/80 text-slate-400 hover:text-white hover:border-slate-600'
+                  ? 'bg-[var(--color-accent-lavender)] border-[var(--color-border)] text-[#5243A8] shadow-xs' 
+                  : 'bg-[var(--color-bg)] border-[var(--color-border)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] hover:border-[var(--color-border-strong)]'
               }`}
               title={showArchived ? 'View Active Chats' : 'View Archived Chats'}
             >
@@ -671,19 +671,19 @@ export default function Assistant() {
 
           {/* Search Box */}
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-[var(--color-text-secondary)] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search conversations, amounts..."
-              className="w-full bg-[#030712] border border-cyan-500/25 focus:border-cyan-400 rounded-xl pl-8 pr-7 py-2 text-xs text-slate-200 placeholder-slate-500 outline-none transition-colors"
+              className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] focus:border-[var(--color-focus-ring)] rounded-xl pl-8 pr-7 py-2 text-xs text-[var(--color-text-main)] placeholder-[var(--color-text-secondary)]/70 outline-none transition-colors"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white p-0.5"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] p-0.5"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -691,11 +691,11 @@ export default function Assistant() {
           </div>
 
           {/* Tab Filter Indicator */}
-          <div className="flex items-center justify-between text-[11px] font-mono px-1">
-            <span className="text-slate-400">
+          <div className="flex items-center justify-between text-[11px] tabular-nums px-1">
+            <span className="text-[var(--color-text-secondary)]">
               {showArchived ? '📁 Archived Threads' : '💬 Active Threads'}
             </span>
-            <span className="text-cyan-400 font-bold">
+            <span className="text-[#4338CA] font-bold">
               {conversations.length}
             </span>
           </div>
@@ -706,19 +706,19 @@ export default function Assistant() {
           {isLoadingConvs && conversations.length === 0 ? (
             <div className="space-y-2.5 p-1">
               {[1, 2, 3, 4, 5].map((n) => (
-                <div key={n} className="p-3 rounded-xl bg-slate-900/40 border border-slate-800/60 animate-pulse space-y-2">
+                <div key={n} className="p-3 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)] animate-pulse space-y-2">
                   <div className="flex justify-between items-center">
-                    <div className="h-3.5 bg-slate-800 rounded w-2/3"></div>
-                    <div className="h-2.5 bg-slate-800/60 rounded w-10"></div>
+                    <div className="h-3.5 bg-[var(--color-bg)] rounded w-2/3"></div>
+                    <div className="h-2.5 bg-[var(--color-bg)] rounded w-10"></div>
                   </div>
-                  <div className="h-2.5 bg-slate-800/40 rounded w-4/5"></div>
+                  <div className="h-2.5 bg-[var(--color-bg)] rounded w-4/5"></div>
                 </div>
               ))}
             </div>
           ) : conversations.length === 0 ? (
             <div className="py-8 text-center px-4 space-y-2">
               <MessageSquare className="w-8 h-8 text-slate-600 mx-auto opacity-40" />
-              <p className="text-xs text-slate-400 font-medium">
+              <p className="text-xs text-[var(--color-text-secondary)] font-medium">
                 {searchQuery 
                   ? `No conversations match "${searchQuery}"`
                   : showArchived 
@@ -729,7 +729,7 @@ export default function Assistant() {
                 <button
                   type="button"
                   onClick={handleNewChat}
-                  className="inline-block mt-2 text-xs text-cyan-400 hover:text-cyan-300 underline underline-offset-4"
+                  className="inline-block mt-2 text-xs text-[#4338CA] hover:text-[var(--color-text-main)] underline underline-offset-4"
                 >
                   Start a new conversation
                 </button>
@@ -738,7 +738,7 @@ export default function Assistant() {
           ) : (
             groupedSections.map(section => (
               <div key={section.key} className="space-y-1">
-                <div className="px-2 py-1 text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
+                <div className="px-2 py-1 text-[10px] tabular-nums font-bold text-[var(--color-text-secondary)] uppercase tracking-wider flex items-center justify-between">
                   <span>{section.label}</span>
                   <span className="text-slate-600 text-[9px]">{section.items.length}</span>
                 </div>
@@ -754,24 +754,24 @@ export default function Assistant() {
                       onClick={() => selectConversation(conv.conversation_id)}
                       className={`group relative flex flex-col gap-1 p-2.5 rounded-xl text-xs cursor-pointer transition-all border ${
                         isActive
-                          ? 'bg-gradient-to-r from-cyan-500/15 via-blue-600/20 to-purple-500/10 text-cyan-200 border-cyan-400/40 shadow-[0_0_12px_rgba(6,182,212,0.15)]'
-                          : 'bg-[#050b16]/70 border-slate-800/80 text-slate-300 hover:text-white hover:bg-slate-900/80 hover:border-slate-700'
+                          ? 'bg-[var(--color-primary)] text-[#4338CA] border-[var(--color-border)] shadow-xs'
+                          : 'bg-[var(--color-bg)] border-[var(--color-border)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-sidebar)] hover:border-[var(--color-border-strong)]'
                       }`}
                     >
                       {/* Top Row: Pin Icon, Title, Timestamp, Menu Button */}
                       <div className="flex items-center justify-between gap-1.5 min-w-0">
                         <div className="flex items-center gap-1.5 min-w-0 flex-1">
                           {conv.is_pinned === 1 && (
-                            <Pin className="w-3 h-3 text-cyan-400 rotate-45 shrink-0" title="Pinned" />
+                            <Pin className="w-3 h-3 text-[#4338CA] rotate-45 shrink-0" title="Pinned" />
                           )}
-                          <span className={`font-semibold truncate ${isActive ? 'text-white' : 'text-slate-200'}`}>
+                          <span className={`font-semibold truncate ${isActive ? 'text-[var(--color-text-main)]' : 'text-[var(--color-text-main)]'}`}>
                             {conv.title || 'New Chat'}
                           </span>
                         </div>
 
                         <div className="flex items-center gap-1 shrink-0">
                           {timeFormatted && (
-                            <span className="text-[10px] text-slate-500 font-mono">
+                            <span className="text-[10px] text-[var(--color-text-secondary)] tabular-nums">
                               {timeFormatted}
                             </span>
                           )}
@@ -784,7 +784,7 @@ export default function Assistant() {
                                 e.stopPropagation();
                                 setOpenMenuConvId(isMenuOpen ? null : conv.conversation_id);
                               }}
-                              className="p-1 text-slate-500 hover:text-slate-200 rounded hover:bg-slate-800 transition-colors cursor-pointer"
+                              className="p-1 text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] rounded hover:bg-[var(--color-sidebar)] transition-colors cursor-pointer"
                               title="Conversation actions"
                             >
                               <MoreVertical className="w-3.5 h-3.5" />
@@ -794,50 +794,50 @@ export default function Assistant() {
                             {isMenuOpen && (
                               <div 
                                 onClick={(e) => e.stopPropagation()}
-                                className="absolute right-0 top-6 w-36 py-1 bg-[#09152b] border border-cyan-500/30 rounded-xl shadow-2xl z-30 font-sans text-xs animate-fadeIn"
+                                className="absolute right-0 top-6 w-36 py-1 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl shadow-2xl z-30 font-sans text-xs animate-fadeIn"
                               >
                                 <button
                                   type="button"
                                   onClick={(e) => handleOpenRename(e, conv)}
-                                  className="w-full px-3 py-1.5 flex items-center gap-2 text-left text-slate-300 hover:text-white hover:bg-cyan-500/10 cursor-pointer"
+                                  className="w-full px-3 py-1.5 flex items-center gap-2 text-left text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-accent-sky)] cursor-pointer"
                                 >
-                                  <Edit3 className="w-3.5 h-3.5 text-cyan-400" />
+                                  <Edit3 className="w-3.5 h-3.5 text-[#4338CA]" />
                                   <span>Rename</span>
                                 </button>
                                 
                                 <button
                                   type="button"
                                   onClick={(e) => handleTogglePin(e, conv)}
-                                  className="w-full px-3 py-1.5 flex items-center gap-2 text-left text-slate-300 hover:text-white hover:bg-cyan-500/10 cursor-pointer"
+                                  className="w-full px-3 py-1.5 flex items-center gap-2 text-left text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-accent-sky)] cursor-pointer"
                                 >
-                                  <Pin className="w-3.5 h-3.5 text-amber-400" />
+                                  <Pin className="w-3.5 h-3.5 text-[var(--color-warning-text)]" />
                                   <span>{conv.is_pinned === 1 ? 'Unpin' : 'Pin chat'}</span>
                                 </button>
 
                                 <button
                                   type="button"
                                   onClick={(e) => handleToggleArchive(e, conv)}
-                                  className="w-full px-3 py-1.5 flex items-center gap-2 text-left text-slate-300 hover:text-white hover:bg-cyan-500/10 cursor-pointer"
+                                  className="w-full px-3 py-1.5 flex items-center gap-2 text-left text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-accent-sky)] cursor-pointer"
                                 >
                                   {conv.is_archived === 1 ? (
                                     <>
-                                      <ArchiveRestore className="w-3.5 h-3.5 text-purple-400" />
+                                      <ArchiveRestore className="w-3.5 h-3.5 text-[#5243A8]" />
                                       <span>Restore</span>
                                     </>
                                   ) : (
                                     <>
-                                      <Archive className="w-3.5 h-3.5 text-purple-400" />
+                                      <Archive className="w-3.5 h-3.5 text-[#5243A8]" />
                                       <span>Archive</span>
                                     </>
                                   )}
                                 </button>
 
-                                <div className="my-1 border-t border-slate-800"></div>
+                                <div className="my-1 border-t border-[var(--color-border)]"></div>
 
                                 <button
                                   type="button"
                                   onClick={(e) => handleOpenDelete(e, conv)}
-                                  className="w-full px-3 py-1.5 flex items-center gap-2 text-left text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 cursor-pointer"
+                                  className="w-full px-3 py-1.5 flex items-center gap-2 text-left text-[var(--color-outflow)] hover:text-[var(--color-outflow)] hover:bg-[var(--color-accent-peach)] cursor-pointer"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                   <span>Delete</span>
@@ -850,12 +850,12 @@ export default function Assistant() {
 
                       {/* Bottom Snippet Preview / Search Match */}
                       {conv.search_preview ? (
-                        <div className="flex items-center gap-1.5 text-[11px] text-cyan-300 font-mono bg-cyan-950/40 px-2 py-0.5 rounded border border-cyan-500/20 truncate">
-                          <Search className="w-2.5 h-2.5 shrink-0 text-cyan-400" />
+                        <div className="flex items-center gap-1.5 text-[11px] text-[#4338CA] tabular-nums bg-[var(--color-accent-sky)] px-2 py-0.5 rounded border border-[var(--color-border)] truncate">
+                          <Search className="w-2.5 h-2.5 shrink-0 text-[#4338CA]" />
                           <span className="truncate">"{conv.search_preview}"</span>
                         </div>
                       ) : (
-                        <p className="text-[11px] text-slate-400 truncate pl-0.5 leading-snug">
+                        <p className="text-[11px] text-[var(--color-text-secondary)] truncate pl-0.5 leading-snug">
                           {conv.last_message || 'No messages yet'}
                         </p>
                       )}
@@ -868,13 +868,13 @@ export default function Assistant() {
         </div>
 
         {/* Sidebar Footer User Info */}
-        <div className="p-3.5 border-t border-cyan-500/15 bg-[#030712]/90 flex items-center gap-2.5 text-xs">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-cyan-500 to-purple-600 flex items-center justify-center font-bold text-white text-[11px] shrink-0">
+        <div className="p-3.5 border-t border-[var(--color-border)] bg-[var(--color-bg)] flex items-center gap-2.5 text-xs">
+          <div className="w-8 h-8 rounded-lg bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] border border-[var(--color-border-strong)] flex items-center justify-center font-bold text-[var(--color-text-main)] text-[11px] shrink-0">
             {userName[0]?.toUpperCase() || 'U'}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="font-bold text-white truncate leading-tight">{userName}</p>
-            <p className="text-[10px] text-cyan-400/80 font-mono truncate">Finny AI Private Ledger</p>
+            <p className="font-bold text-[var(--color-text-main)] truncate leading-tight">{userName}</p>
+            <p className="text-[10px] text-[#4338CA] tabular-nums truncate">Finny AI Private Ledger</p>
           </div>
         </div>
       </aside>
@@ -883,7 +883,7 @@ export default function Assistant() {
       {sidebarOpen && (
         <div 
           onClick={() => setSidebarOpen(false)}
-          className="md:hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-15"
+          className="md:hidden fixed inset-0 bg-[var(--color-bg)] backdrop-blur-xs z-15"
         />
       )}
 
@@ -891,11 +891,11 @@ export default function Assistant() {
       <main className="flex-1 flex flex-col min-w-0 relative bg-cyber-radial">
         
         {/* Top Control Header Bar */}
-        <div className="h-14 px-4 sm:px-6 bg-[#060c18]/80 backdrop-blur-xl border-b border-cyan-500/20 flex items-center justify-between shrink-0 z-10">
+        <div className="h-14 px-4 sm:px-6 bg-[var(--color-bg)] backdrop-blur-xl border-b border-[var(--color-border)] flex items-center justify-between shrink-0 z-10">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
+              className="p-1.5 text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] rounded-lg hover:bg-[var(--color-sidebar)] transition-colors cursor-pointer"
               title={sidebarOpen ? 'Collapse sidebar' : 'Open sidebar'}
             >
               <Menu className="w-4 h-4" />
@@ -904,14 +904,14 @@ export default function Assistant() {
             <div className="flex items-center gap-2.5">
               <FinnyAvatar state={isStreaming ? 'talking' : finnyMood} size="xs" className="w-7 h-7" />
               <div>
-                <h3 className="font-bold text-white text-xs sm:text-sm truncate max-w-[200px] sm:max-w-md">
+                <h3 className="font-bold text-[var(--color-text-main)] text-xs sm:text-sm truncate max-w-[200px] sm:max-w-md">
                   {activeConv?.title || 'Finny AI Assistant'}
                 </h3>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 font-mono text-[11px]">
+          <div className="flex items-center gap-2 tabular-nums text-[11px]">
             {/* Frontier Agent Model Selector Dropdown */}
             <div className="relative">
               <button
@@ -920,25 +920,25 @@ export default function Assistant() {
                   e.stopPropagation();
                   setModelDropdownOpen(!modelDropdownOpen);
                 }}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#09152b] border border-cyan-500/30 hover:border-cyan-400 text-xs font-mono transition-all cursor-pointer shadow-sm hover:shadow-cyan-500/20"
+                className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-border-strong)] text-xs tabular-nums transition-all cursor-pointer shadow-sm hover:"
                 title="Select AI Frontier Agent"
               >
                 <span className={`w-2 h-2 rounded-full ${currentModelMeta.dotColor} animate-pulse`}></span>
-                <span className="font-bold text-white hidden sm:inline">{currentModelMeta.name}</span>
+                <span className="font-bold text-[var(--color-text-main)] hidden sm:inline">{currentModelMeta.name}</span>
                 <span className={`text-[10px] px-1.5 py-0.2 rounded border ${currentModelMeta.tagColor}`}>
                   {currentModelMeta.badge}
                 </span>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                <ChevronDown className="w-3.5 h-3.5 text-[var(--color-text-secondary)]" />
               </button>
 
               {modelDropdownOpen && (
                 <div 
                   onClick={(e) => e.stopPropagation()}
-                  className="absolute right-0 top-11 w-80 p-2 bg-[#081224] border border-cyan-500/40 rounded-2xl shadow-2xl z-50 space-y-1.5 font-sans animate-fadeIn"
+                  className="absolute right-0 top-11 w-80 p-2 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl shadow-2xl z-50 space-y-1.5 font-sans animate-fadeIn"
                 >
-                  <div className="px-2.5 py-1 text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
+                  <div className="px-2.5 py-1 text-[10px] tabular-nums font-bold text-[var(--color-text-secondary)] uppercase tracking-wider flex items-center justify-between">
                     <span>Active Intelligence Agent</span>
-                    <span className="text-cyan-400 font-bold">{FINNY_MODELS.length} Models</span>
+                    <span className="text-[#4338CA] font-bold">{FINNY_MODELS.length} Models</span>
                   </div>
 
                   {FINNY_MODELS.map((m) => {
@@ -956,19 +956,19 @@ export default function Assistant() {
                         }}
                         className={`w-full p-2.5 rounded-xl flex items-start gap-3 text-left transition-all cursor-pointer border ${
                           isSelected 
-                            ? 'bg-gradient-to-r from-cyan-500/20 via-blue-600/20 to-purple-500/15 border-cyan-400 text-white shadow-md' 
-                            : 'bg-[#050b16]/70 border-slate-800 text-slate-300 hover:text-white hover:bg-slate-800/80 hover:border-slate-700'
+                            ? 'bg-[var(--color-primary)] border-[var(--color-border)] text-[var(--color-text-main)] shadow-md' 
+                            : 'bg-[var(--color-bg)] border-[var(--color-border)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-sidebar)] hover:border-[var(--color-border-strong)]'
                         }`}
                       >
-                        <div className={`p-1.5 rounded-lg bg-gradient-to-tr ${m.color} text-slate-950 font-bold shrink-0 mt-0.5`}>
+                        <div className={`p-1.5 rounded-lg bg-gradient-to-tr ${m.color} text-[var(--color-text-main)] font-bold shrink-0 mt-0.5`}>
                           <IconComponent className="w-4 h-4 fill-current" />
                         </div>
                         <div className="flex-1 min-w-0 space-y-0.5">
                           <div className="flex items-center justify-between">
-                            <span className="font-bold text-xs text-white truncate">{m.fullName}</span>
-                            {isSelected && <Check className="w-3.5 h-3.5 text-cyan-400 shrink-0" />}
+                            <span className="font-bold text-xs text-[var(--color-text-main)] truncate">{m.fullName}</span>
+                            {isSelected && <Check className="w-3.5 h-3.5 text-[#4338CA] shrink-0" />}
                           </div>
-                          <p className="text-[10px] text-slate-400 leading-snug line-clamp-2">
+                          <p className="text-[10px] text-[var(--color-text-secondary)] leading-snug line-clamp-2">
                             {m.description}
                           </p>
                         </div>
@@ -981,7 +981,7 @@ export default function Assistant() {
 
             <button
               onClick={handleNewChat}
-              className="px-2.5 py-1 text-slate-400 hover:text-white hover:bg-slate-800/80 rounded-lg border border-slate-700/60 transition-colors cursor-pointer flex items-center gap-1"
+              className="px-2.5 py-1 text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-sidebar)] rounded-lg border border-[var(--color-border)] transition-colors cursor-pointer flex items-center gap-1"
               title="Start a new chat"
             >
               <Plus className="w-3 h-3" />
@@ -997,20 +997,20 @@ export default function Assistant() {
           {isLoadingMessages && (
             <div className="max-w-3xl mx-auto space-y-6 py-4 animate-pulse">
               <div className="flex gap-3 justify-start items-start">
-                <div className="w-9 h-9 rounded-full bg-slate-800 shrink-0"></div>
+                <div className="w-9 h-9 rounded-full bg-[var(--color-bg)] shrink-0"></div>
                 <div className="space-y-2 w-3/5">
-                  <div className="h-3 bg-slate-800 rounded w-1/3"></div>
-                  <div className="h-16 bg-slate-800/60 rounded-2xl"></div>
+                  <div className="h-3 bg-[var(--color-bg)] rounded w-1/3"></div>
+                  <div className="h-16 bg-[var(--color-bg)] rounded-2xl"></div>
                 </div>
               </div>
               <div className="flex justify-end">
-                <div className="h-10 bg-cyan-950/40 border border-cyan-500/20 rounded-2xl w-2/5"></div>
+                <div className="h-10 bg-[var(--color-accent-sky)] border border-[var(--color-border)] rounded-2xl w-2/5"></div>
               </div>
               <div className="flex gap-3 justify-start items-start">
-                <div className="w-9 h-9 rounded-full bg-slate-800 shrink-0"></div>
+                <div className="w-9 h-9 rounded-full bg-[var(--color-bg)] shrink-0"></div>
                 <div className="space-y-2 w-4/5">
-                  <div className="h-3 bg-slate-800 rounded w-1/4"></div>
-                  <div className="h-24 bg-slate-800/60 rounded-2xl"></div>
+                  <div className="h-3 bg-[var(--color-bg)] rounded w-1/4"></div>
+                  <div className="h-24 bg-[var(--color-bg)] rounded-2xl"></div>
                 </div>
               </div>
             </div>
@@ -1023,14 +1023,14 @@ export default function Assistant() {
               {/* Animated Mascot Showcase */}
               <div className="flex flex-col items-center gap-3">
                 <div className="relative">
-                  <div className="absolute inset-0 rounded-full bg-purple-500/20 blur-2xl"></div>
+                  <div className="absolute inset-0 rounded-full bg-[var(--color-accent-lavender)] blur-2xl"></div>
                   <FinnyAvatar state="happy" size="xl" className="w-28 h-28 sm:w-36 sm:h-36 relative z-10" />
                 </div>
                 <div>
-                  <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                  <h2 className="text-2xl sm:text-3xl font-black text-[var(--color-text-main)] tracking-tight">
                     Hey {userName}! Ready to check your finances?
                   </h2>
-                  <p className="text-slate-400 text-xs sm:text-sm mt-1 max-w-md mx-auto">
+                  <p className="text-[var(--color-text-secondary)] text-xs sm:text-sm mt-1 max-w-md mx-auto">
                     Ask me anything about your spending, let's plan your monthly budget, or just chat!
                   </p>
                 </div>
@@ -1045,15 +1045,15 @@ export default function Assistant() {
                       key={idx}
                       type="button"
                       onClick={() => handleSend(item.prompt)}
-                      className="p-4 rounded-2xl bg-[#071325]/80 hover:bg-[#0b1b36] border border-cyan-500/20 hover:border-cyan-400/50 transition-all cursor-pointer group text-left shadow-lg hover:shadow-cyan-500/10"
+                      className="p-4 rounded-2xl bg-[var(--color-surface)] hover:bg-[var(--color-sidebar)] border border-[var(--color-border)] hover:border-[var(--color-border-strong)] transition-all cursor-pointer group text-left shadow-lg hover:"
                     >
                       <div className="flex items-center justify-between mb-2">
-                        <span className={`text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full border bg-gradient-to-r ${item.color}`}>
+                        <span className={`text-[11px] tabular-nums font-bold px-2.5 py-0.5 rounded-full border bg-gradient-to-r ${item.color}`}>
                           {item.domain}
                         </span>
-                        <ArrowRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-cyan-400 transition-colors" />
+                        <ArrowRight className="w-3.5 h-3.5 text-[var(--color-text-secondary)] group-hover:text-[var(--color-text-main)] transition-colors" />
                       </div>
-                      <p className="text-xs text-slate-200 font-medium leading-snug">
+                      <p className="text-xs text-[var(--color-text-main)] font-medium leading-snug">
                         {item.prompt}
                       </p>
                     </button>
@@ -1089,25 +1089,25 @@ export default function Assistant() {
                   {isUser ? (
                     isEditing ? (
                       /* Inline Message Editor */
-                      <div className="p-3 bg-[#081224] border border-cyan-400/40 rounded-2xl text-left space-y-2">
+                      <div className="p-3 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl text-left space-y-2">
                         <textarea
                           value={editInput}
                           onChange={(e) => setEditInput(e.target.value)}
-                          className="w-full bg-[#030712] border border-slate-700 rounded-xl p-2.5 text-xs text-white outline-none font-mono"
+                          className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl p-2.5 text-xs text-[var(--color-text-main)] outline-none tabular-nums"
                           rows={3}
                         />
                         <div className="flex justify-end gap-2">
                           <button
                             type="button"
                             onClick={() => setEditingMsgId(null)}
-                            className="px-3 py-1 rounded-lg text-xs text-slate-400 hover:text-white"
+                            className="px-3 py-1 rounded-lg text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)]"
                           >
                             Cancel
                           </button>
                           <button
                             type="button"
                             onClick={() => handleSaveEditAndResend(index)}
-                            className="px-3 py-1 rounded-lg text-xs font-bold bg-cyan-400 text-slate-950"
+                            className="px-3 py-1 rounded-lg text-xs font-bold bg-[var(--color-primary)] text-[var(--color-primary-text)]"
                           >
                             Save & Resend
                           </button>
@@ -1116,7 +1116,7 @@ export default function Assistant() {
                     ) : (
                       /* User Message Bubble */
                       <div className="group relative inline-block">
-                        <div className="px-4 py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-medium text-xs sm:text-sm rounded-tr-xs shadow-[0_4px_20px_rgba(6,182,212,0.25)] text-left whitespace-pre-wrap">
+                        <div className="px-4 py-3 rounded-2xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] border border-[var(--color-border-strong)] text-[var(--color-text-main)] font-medium text-xs sm:text-sm rounded-tr-xs shadow-[0_4px_14px_rgba(40,37,74,0.08)] text-left whitespace-pre-wrap">
                           {msg.content}
                         </div>
                         
@@ -1127,7 +1127,7 @@ export default function Assistant() {
                             setEditingMsgId(msg.message_id);
                             setEditInput(msg.content);
                           }}
-                          className="opacity-0 group-hover:opacity-100 absolute -left-7 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-white transition-opacity"
+                          className="opacity-0 group-hover:opacity-100 absolute -left-7 top-1/2 -translate-y-1/2 p-1 text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] transition-opacity"
                           title="Edit message"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
@@ -1136,36 +1136,36 @@ export default function Assistant() {
                     )
                   ) : (
                     /* Assistant Message Card with Markdown */
-                    <div className="p-4 sm:p-5 rounded-2xl bg-[#081224]/90 border border-cyan-500/20 text-slate-100 rounded-tl-xs shadow-xl space-y-3">
+                    <div className="p-4 sm:p-5 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text-main)] rounded-tl-xs shadow-xl space-y-3">
                       
                       {/* Markdown Text Body */}
                       <MarkdownRenderer content={msg.content} />
 
                       {/* Blinking Streaming Cursor Indicator */}
                       {isStreaming && index === messages.length - 1 && (
-                        <span className="inline-block w-2 h-4 bg-cyan-400 ml-1 animate-pulse"></span>
+                        <span className="inline-block w-2 h-4 bg-[#7B6FE0] ml-1 animate-pulse"></span>
                       )}
 
                       {/* Verified Math Proof Badge */}
                       {msg.proof && (
-                        <div className="pt-2 border-t border-cyan-500/15 flex items-center gap-1.5 text-[11px] text-cyan-400 font-mono">
-                          <ShieldCheck className="w-3.5 h-3.5 text-cyan-400" />
+                        <div className="pt-2 border-t border-[var(--color-border)] flex items-center gap-1.5 text-[11px] text-[#4338CA] tabular-nums">
+                          <ShieldCheck className="w-3.5 h-3.5 text-[#4338CA]" />
                           <span>{msg.proof}</span>
                         </div>
                       )}
 
                       {/* Message Action Bar (Copy & Regenerate) */}
                       {!isStreaming && msg.content && (
-                        <div className="pt-2 border-t border-slate-800/80 flex items-center gap-2 text-xs text-slate-400 font-mono">
+                        <div className="pt-2 border-t border-[var(--color-border)] flex items-center gap-2 text-xs text-[var(--color-text-secondary)] tabular-nums">
                           <button
                             type="button"
                             onClick={() => handleCopyMessage(msg.content, msg.message_id || index)}
-                            className="flex items-center gap-1 px-2.5 py-1 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition-colors cursor-pointer"
+                            className="flex items-center gap-1 px-2.5 py-1 rounded-lg hover:bg-[var(--color-sidebar)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] transition-colors cursor-pointer"
                           >
                             {copiedMsgId === (msg.message_id || index) ? (
                               <>
-                                <Check className="w-3 h-3 text-emerald-400" />
-                                <span className="text-emerald-400 font-bold">Copied</span>
+                                <Check className="w-3 h-3 text-[var(--color-inflow)]" />
+                                <span className="text-[var(--color-inflow)] font-bold">Copied</span>
                               </>
                             ) : (
                               <>
@@ -1179,7 +1179,7 @@ export default function Assistant() {
                             <button
                               type="button"
                               onClick={handleRegenerate}
-                              className="flex items-center gap-1 px-2.5 py-1 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition-colors cursor-pointer"
+                              className="flex items-center gap-1 px-2.5 py-1 rounded-lg hover:bg-[var(--color-sidebar)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] transition-colors cursor-pointer"
                             >
                               <RotateCcw className="w-3 h-3" />
                               <span>Regenerate</span>
@@ -1199,14 +1199,14 @@ export default function Assistant() {
         </div>
 
         {/* ================= 3. BOTTOM CHAT INPUT CONTAINER ================= */}
-        <div className="p-4 sm:p-6 bg-gradient-to-t from-[#040814] via-[#050c18] to-transparent shrink-0">
+        <div className="p-4 sm:p-6 bg-gradient-to-t from-[var(--color-surface)] via-[var(--color-bg)] to-transparent shrink-0">
           <div className="max-w-3xl mx-auto space-y-2.5">
             
             {/* Multi-Agent Selector Quick Bar */}
             <div className="flex items-center justify-between gap-2 px-1 text-xs">
               <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-                <span className="text-[11px] font-mono text-slate-400 mr-1 flex items-center gap-1 shrink-0">
-                  <Bot className="w-3.5 h-3.5 text-cyan-400" />
+                <span className="text-[11px] tabular-nums text-[var(--color-text-secondary)] mr-1 flex items-center gap-1 shrink-0">
+                  <Bot className="w-3.5 h-3.5 text-[#4338CA]" />
                   Agent:
                 </span>
                 {FINNY_MODELS.map((m) => {
@@ -1220,10 +1220,10 @@ export default function Assistant() {
                         setFinnyMood('happy');
                         setTimeout(() => setFinnyMood('idle'), 2000);
                       }}
-                      className={`px-2.5 py-1 rounded-xl text-[11px] font-mono font-medium transition-all cursor-pointer flex items-center gap-1.5 shrink-0 border ${
+                      className={`px-2.5 py-1 rounded-xl text-[11px] tabular-nums font-medium transition-all cursor-pointer flex items-center gap-1.5 shrink-0 border ${
                         isSelected
-                          ? 'bg-gradient-to-r from-cyan-500/25 to-blue-600/30 text-white border-cyan-400/60 shadow-[0_0_12px_rgba(6,182,212,0.2)]'
-                          : 'bg-slate-900/60 text-slate-400 hover:text-white border-slate-800 hover:border-slate-700'
+                          ? 'bg-[var(--color-primary)] text-[var(--color-text-main)] border-[var(--color-border)] shadow-xs'
+                          : 'bg-[var(--color-bg)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] border-[var(--color-border)] hover:border-[var(--color-border-strong)]'
                       }`}
                     >
                       <span className={`w-1.5 h-1.5 rounded-full ${m.dotColor}`}></span>
@@ -1235,7 +1235,7 @@ export default function Assistant() {
             </div>
 
             {/* Quick Suggestions Strip */}
-            <div className="overflow-x-auto flex items-center gap-2 pb-1 text-xs font-mono">
+            <div className="overflow-x-auto flex items-center gap-2 pb-1 text-xs tabular-nums">
               {[
                 { label: '📊 Analyze my spending', query: 'Analyze my spending breakdown this month' },
                 { label: '💰 How much can I save?', query: 'How much can I realistically save by the end of this month?' },
@@ -1247,7 +1247,7 @@ export default function Assistant() {
                   type="button"
                   onClick={() => handleSend(pill.query)}
                   disabled={isStreaming}
-                  className="px-3 py-1 rounded-xl bg-slate-900/80 hover:bg-cyan-950/70 border border-slate-700/60 hover:border-cyan-400/50 text-slate-300 hover:text-cyan-200 transition-all whitespace-nowrap cursor-pointer shrink-0 disabled:opacity-50"
+                  className="px-3 py-1 rounded-xl bg-[var(--color-bg)] hover:bg-[#C4E4FF] border border-[var(--color-border)] hover:border-[var(--color-border-strong)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] transition-all whitespace-nowrap cursor-pointer shrink-0 disabled:opacity-50"
                 >
                   {pill.label}
                 </button>
@@ -1255,7 +1255,7 @@ export default function Assistant() {
             </div>
 
             {/* Input Box Frame */}
-            <div className="relative rounded-2xl bg-[#071325]/90 border border-cyan-500/30 focus-within:border-cyan-400 focus-within:ring-1 focus-within:ring-cyan-400 shadow-2xl transition-all p-2 flex items-end gap-2">
+            <div className="relative rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] focus-within:border-[var(--color-border)] focus-within:ring-1 focus-within:ring-cyan-400 shadow-2xl transition-all p-2 flex items-end gap-2">
               <textarea
                 ref={textareaRef}
                 value={inputMessage}
@@ -1279,7 +1279,7 @@ export default function Assistant() {
                                 : "Ask Finny (Auto-Router Ensemble) anything across personal finance, coding, or math..."
                 }
                 rows={1}
-                className="flex-1 bg-transparent text-slate-100 placeholder-slate-500 text-xs sm:text-sm p-2 outline-none resize-none max-h-36 leading-relaxed font-sans"
+                className="flex-1 bg-transparent text-[var(--color-text-main)] placeholder-[var(--color-text-secondary)]/70 text-xs sm:text-sm p-2 outline-none resize-none max-h-36 leading-relaxed font-sans"
               />
 
               {/* Stop Generation or Send Action */}
@@ -1287,7 +1287,7 @@ export default function Assistant() {
                 <button
                   type="button"
                   onClick={() => setIsStreaming(false)}
-                  className="p-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold transition-all flex items-center gap-1.5 text-xs font-mono cursor-pointer shrink-0"
+                  className="p-2.5 rounded-xl bg-[var(--color-accent-peach)] hover:bg-[#FFD3C8] text-[var(--color-outflow)] border border-[#F2BEB0] font-bold transition-all flex items-center gap-1.5 text-xs tabular-nums cursor-pointer shrink-0"
                 >
                   <Square className="w-3.5 h-3.5 fill-white" />
                   <span className="hidden sm:inline">Stop</span>
@@ -1297,15 +1297,15 @@ export default function Assistant() {
                   type="button"
                   onClick={() => handleSend()}
                   disabled={!inputMessage.trim()}
-                  className="p-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-bold transition-all shadow-[0_0_15px_rgba(6,182,212,0.3)] disabled:opacity-40 disabled:pointer-events-none cursor-pointer shrink-0"
+                  className="p-2.5 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] border border-[var(--color-border-strong)] text-[var(--color-text-main)] font-bold transition-all shadow-xs disabled:opacity-40 disabled:pointer-events-none cursor-pointer shrink-0"
                   title="Send (Enter)"
                 >
-                  <Send className="w-4 h-4 fill-slate-950" />
+                  <Send className="w-4 h-4 fill-[var(--color-text-main)]" />
                 </button>
               )}
             </div>
 
-            <p className="text-[10px] text-center text-slate-500 font-mono">
+            <p className="text-[10px] text-center text-[var(--color-text-secondary)] tabular-nums">
               Finny integrates multi-domain LLM reasoning with deterministic Python financial calculations.
             </p>
           </div>
@@ -1315,17 +1315,17 @@ export default function Assistant() {
 
       {/* ================= 4. RENAME MODAL ================= */}
       {renameModalConv && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="w-full max-w-md bg-[#09152b] border border-cyan-500/40 rounded-2xl p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#28254A]/35 backdrop-blur-sm animate-fadeIn">
+          <div className="w-full max-w-md bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <Edit3 className="w-4 h-4 text-cyan-400" />
+              <h3 className="text-base font-bold text-[var(--color-text-main)] flex items-center gap-2">
+                <Edit3 className="w-4 h-4 text-[#4338CA]" />
                 Rename Conversation
               </h3>
               <button
                 type="button"
                 onClick={() => setRenameModalConv(null)}
-                className="text-slate-400 hover:text-white p-1 rounded-lg"
+                className="text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] p-1 rounded-lg"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1333,7 +1333,7 @@ export default function Assistant() {
 
             <form onSubmit={handleSaveRename} className="space-y-4">
               <div>
-                <label className="block text-xs font-mono text-slate-400 mb-1.5">
+                <label className="block text-xs tabular-nums text-[var(--color-text-secondary)] mb-1.5">
                   Conversation Title
                 </label>
                 <input
@@ -1342,7 +1342,7 @@ export default function Assistant() {
                   value={renameInput}
                   onChange={(e) => setRenameInput(e.target.value)}
                   placeholder="e.g. Monthly Salary Planning"
-                  className="w-full bg-[#040814] border border-cyan-500/30 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"
+                  className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] focus:border-[var(--color-focus-ring)] rounded-xl px-3.5 py-2.5 text-sm text-[var(--color-text-main)] outline-none"
                 />
               </div>
 
@@ -1350,14 +1350,14 @@ export default function Assistant() {
                 <button
                   type="button"
                   onClick={() => setRenameModalConv(null)}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
+                  className="px-4 py-2 rounded-xl text-xs font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-sidebar)] transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={!renameInput.trim()}
-                  className="px-4 py-2 rounded-xl text-xs font-bold bg-cyan-400 hover:bg-cyan-300 text-slate-950 transition-colors disabled:opacity-50"
+                  className="px-4 py-2 rounded-xl text-xs font-bold bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-[var(--color-primary-text)] transition-colors disabled:opacity-50"
                 >
                   Save Title
                 </button>
@@ -1369,16 +1369,16 @@ export default function Assistant() {
 
       {/* ================= 5. DELETE CONFIRMATION MODAL ================= */}
       {deleteModalConv && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="w-full max-w-md bg-[#09152b] border border-rose-500/40 rounded-2xl p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#28254A]/35 backdrop-blur-sm animate-fadeIn">
+          <div className="w-full max-w-md bg-[var(--color-surface)] border border-[#F2BEB0] rounded-2xl p-6 shadow-2xl space-y-4">
             <div className="flex items-start gap-3">
-              <div className="p-2.5 rounded-xl bg-rose-500/20 text-rose-400 border border-rose-500/30 shrink-0">
+              <div className="p-2.5 rounded-xl bg-[var(--color-accent-peach)] text-[var(--color-outflow)] border border-[#F2BEB0] shrink-0">
                 <AlertTriangle className="w-5 h-5" />
               </div>
               <div className="space-y-1">
-                <h3 className="text-base font-bold text-white">Delete Conversation?</h3>
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  Are you sure you want to delete <strong className="text-white">"{deleteModalConv.title || 'New Chat'}"</strong>? All messages in this conversation thread will be permanently deleted.
+                <h3 className="text-base font-bold text-[var(--color-text-main)]">Delete Conversation?</h3>
+                <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">
+                  Are you sure you want to delete <strong className="text-[var(--color-text-main)]">"{deleteModalConv.title || 'New Chat'}"</strong>? All messages in this conversation thread will be permanently deleted.
                 </p>
               </div>
             </div>
@@ -1387,14 +1387,14 @@ export default function Assistant() {
               <button
                 type="button"
                 onClick={() => setDeleteModalConv(null)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-sidebar)] transition-colors"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleConfirmDelete}
-                className="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-400 hover:to-red-500 text-white transition-all shadow-[0_0_15px_rgba(244,63,94,0.3)]"
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-[var(--color-accent-peach)] hover:bg-[#FFD3C8] text-[var(--color-outflow)] border border-[#F2BEB0] transition-all shadow-xs"
               >
                 Delete Thread
               </button>

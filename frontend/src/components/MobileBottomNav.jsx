@@ -26,7 +26,7 @@ export default function MobileBottomNav({
   return (
     <nav 
       aria-label="Mobile Navigation" 
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#050c1b]/95 backdrop-blur-2xl border-t border-cyan-500/25 shadow-[0_-10px_30px_rgba(0,0,0,0.7)] pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1 px-2 transition-all"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--color-surface)]/95 backdrop-blur-md border-t border-[var(--color-border)] shadow-sm pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1 px-2 transition-all"
     >
       <div className="flex items-center justify-around max-w-md mx-auto">
         {primaryTabs.map((tab) => {
@@ -39,19 +39,19 @@ export default function MobileBottomNav({
               onClick={() => setActiveTab(tab.id)}
               className={`flex flex-col items-center justify-center flex-1 min-h-[48px] py-1 px-1 rounded-xl transition-all cursor-pointer relative ${
                 isActive 
-                  ? 'text-cyan-300 font-bold' 
-                  : 'text-slate-400 hover:text-cyan-200'
+                  ? 'text-[var(--color-text-main)] bg-[var(--color-sidebar)] font-medium' 
+                  : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)]'
               }`}
             >
-              {/* Active Ambient Glow Indicator */}
+              {/* Active Indicator */}
               {isActive && (
-                <span className="absolute -top-1 w-8 h-1 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
+                <span className="absolute -top-1 w-8 h-1 rounded-full bg-[var(--color-primary)]" />
               )}
               <Icon 
                 className={`w-5 h-5 transition-transform ${
                   isActive 
-                    ? 'text-cyan-400 drop-shadow-[0_0_8px_rgba(34,211,238,0.7)] scale-110' 
-                    : 'text-slate-400'
+                    ? 'text-[var(--color-text-main)] scale-110' 
+                    : 'text-[var(--color-text-secondary)]'
                 }`} 
               />
               <span className="text-[10px] tracking-tight mt-0.5 font-medium leading-none">
@@ -66,23 +66,23 @@ export default function MobileBottomNav({
           onClick={onOpenMore}
           className={`flex flex-col items-center justify-center flex-1 min-h-[48px] py-1 px-1 rounded-xl transition-all cursor-pointer relative ${
             isMoreActive 
-              ? 'text-cyan-300 font-bold' 
-              : 'text-slate-400 hover:text-cyan-200'
+              ? 'text-[var(--color-text-main)] bg-[var(--color-sidebar)] font-medium' 
+              : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)]'
           }`}
         >
           {isMoreActive && (
-            <span className="absolute -top-1 w-8 h-1 rounded-full bg-purple-400 shadow-[0_0_8px_rgba(168,85,247,0.8)]" />
+            <span className="absolute -top-1 w-8 h-1 rounded-full bg-[var(--color-primary)]" />
           )}
           <div className="relative">
             <Menu 
               className={`w-5 h-5 transition-transform ${
                 isMoreActive 
-                  ? 'text-purple-400 drop-shadow-[0_0_8px_rgba(168,85,247,0.7)] scale-110' 
-                  : 'text-slate-400'
+                  ? 'text-[var(--color-text-main)] scale-110' 
+                  : 'text-[var(--color-text-secondary)]'
               }`} 
             />
             {isMoreActive && (
-              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-cyan-400 ring-2 ring-[#050c1b]" />
+              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[var(--color-primary)] ring-2 ring-[var(--color-surface)]" />
             )}
           </div>
           <span className="text-[10px] tracking-tight mt-0.5 font-medium leading-none">

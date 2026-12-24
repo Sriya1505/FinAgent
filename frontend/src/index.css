@@ -1,134 +1,197 @@
 @import "tailwindcss";
 
+/* =========================================================================
+   FINAGENT SOFT PASTEL THEME VARIABLES (Inspired by Finny's Lavender-Blue)
+   ========================================================================= */
+:root {
+  /* Core Surfaces */
+  --color-bg: #F7F6FF;
+  --color-surface: #FFFFFF;
+  --color-surface-subtle: #F2F0FE;
+  --color-sidebar: #EFEDFF;
+  --color-border: #E4E1F7;
+  --color-border-strong: #CEC8F2;
+
+  /* Typography */
+  --color-text-main: #28254A;
+  --color-text-secondary: #625E85;
+
+  /* Primary Action */
+  --color-primary: #C9C2FF;
+  --color-primary-hover: #B8AEFF;
+  --color-primary-active: #DDD8FF;
+  --color-primary-text: #28254A;
+  --color-focus-ring: #7B6FE0;
+
+  /* Pastel Accents & Summary Card Tints */
+  --color-accent-lavender: #EFEBFF;
+  --color-accent-sky: #D6ECFF;
+  --color-accent-mint: #D9F5E8;
+  --color-accent-peach: #FFE3DC;
+  --color-accent-butter: #FFF1C9;
+
+  /* Pale Card Tints (High-Contrast WCAG AA Surface Variants) */
+  --color-card-lavender: #F1EEFF;
+  --color-card-mint: #EAF9F2;
+  --color-card-peach: #FFF0EC;
+  --color-card-sky: #EBF5FF;
+  --color-card-butter: #FFF8E1;
+
+  /* Semantic Financial Colors (WCAG AA compliant) */
+  --color-inflow: #137A52;
+  --color-outflow: #B83A4B;
+  --color-warning-text: #7A4F01;
+
+  /* Shared Fonts (with Noto Sans fallback for crisp ₹ Rupee glyph rendering) */
+  --font-heading: 'Bricolage Grotesque', 'Noto Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Lexend', 'Noto Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@theme {
+  --font-sans: 'Lexend', 'Noto Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'Lexend', 'Noto Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Noto Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
 @layer base {
   html, body {
-    background-color: #040814;
-    color: #e2e8f0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--color-bg);
+    color: var(--color-text-main);
+    font-family: var(--font-body);
+    font-weight: 400;
     overflow-x: hidden;
     width: 100%;
     max-width: 100vw;
   }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    color: var(--color-text-main);
+  }
+
+  h3, h4, h5, h6 {
+    font-weight: 600;
+  }
+
+  /* Replace all monospace text with Lexend + tabular figures */
   code, pre, .font-mono {
-    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-family: var(--font-body) !important;
+    font-variant-numeric: tabular-nums;
+  }
+
+  button, input, select, textarea, label, nav, a {
+    font-family: var(--font-body);
+  }
+
+  option {
+    background-color: var(--color-surface);
+    color: var(--color-text-main);
+  }
+
+  /* Ensure clean tabular alignment on table numbers & financial figures */
+  table td, table th {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
   }
 }
 
-/* Cosmic Cyber Mesh & Ambient Radial Glows */
+/* Typography helper classes */
+.font-heading,
+.amount-display {
+  font-family: var(--font-heading) !important;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Soft Pastel Page Background (replaces dark cyber gradients/grids) */
 .bg-cyber-radial {
-  background: 
-    radial-gradient(circle at 50% 0%, rgba(14, 116, 255, 0.18) 0%, transparent 60%),
-    radial-gradient(circle at 100% 50%, rgba(6, 182, 212, 0.12) 0%, transparent 50%),
-    radial-gradient(circle at 0% 100%, rgba(59, 130, 246, 0.14) 0%, transparent 50%),
-    #040814;
+  background: var(--color-bg);
 }
 
 .cyber-grid-pattern {
-  background-size: 40px 40px;
-  background-image: 
-    linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+  background-image: none;
 }
 
-/* Glassmorphism Cyber Surfaces */
+/* Soft Light Cards (replaces dark glassmorphism & neon glows) */
 .glass-panel {
-  background: rgba(10, 20, 38, 0.72);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(56, 189, 248, 0.18);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 2px 10px rgba(40, 37, 74, 0.04);
 }
 
 .glass-panel-glow {
-  background: rgba(11, 23, 44, 0.78);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  box-shadow: 0 10px 40px -10px rgba(6, 182, 212, 0.15), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 4px 16px rgba(40, 37, 74, 0.05);
 }
 
 .glass-input {
-  background: rgba(8, 16, 32, 0.75);
-  border: 1px solid rgba(56, 189, 248, 0.22);
-  color: #f8fafc;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-main);
 }
 
 .glass-input:focus {
-  border-color: #38bdf8;
-  box-shadow: 0 0 15px rgba(56, 189, 248, 0.35);
+  border-color: var(--color-focus-ring);
+  box-shadow: 0 0 0 3px rgba(201, 194, 255, 0.45);
   outline: none;
 }
 
-/* High-Tech Glow Utilities */
-.glow-cyan {
-  box-shadow: 0 0 25px rgba(6, 182, 212, 0.4);
-}
-
+/* Neutralize legacy neon glows */
+.glow-cyan,
 .glow-blue {
-  box-shadow: 0 0 25px rgba(37, 99, 235, 0.4);
+  box-shadow: 0 2px 8px rgba(40, 37, 74, 0.06);
 }
 
-.glow-text-cyan {
-  text-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
-}
-
+.glow-text-cyan,
 .glow-text-blue {
-  text-shadow: 0 0 15px rgba(59, 130, 246, 0.7);
+  text-shadow: none;
 }
 
-/* Cyber Custom scrollbars */
+/* Remove dark sci-fi HUD corner accents cleanly */
+.hud-corner {
+  position: relative;
+}
+.hud-corner::before, .hud-corner::after {
+  display: none;
+}
+
+/* Soft Pastel Scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #060c18;
+  background: var(--color-bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e3a5f;
+  background: var(--color-border-strong);
   border-radius: 9999px;
-  border: 1px solid rgba(56, 189, 248, 0.2);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #0284c7;
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+  background: var(--color-primary);
 }
 
-/* HUD Corner Crosshair Details */
-.hud-corner {
-  position: relative;
-}
-.hud-corner::before, .hud-corner::after {
-  content: '';
-  position: absolute;
-  width: 8px;
-  height: 8px;
-  border-color: rgba(56, 189, 248, 0.5);
-  pointer-events: none;
-}
-.hud-corner::before {
-  top: -1px;
-  left: -1px;
-  border-top-width: 2px;
-  border-left-width: 2px;
-}
-.hud-corner::after {
-  bottom: -1px;
-  right: -1px;
-  border-bottom-width: 2px;
-  border-right-width: 2px;
-}
-
-/* Subtle pulsating animation */
+/* Gentle pastel pulse (no neon drop-shadow) */
 @keyframes cyberPulse {
-  0%, 100% { opacity: 0.8; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.15); filter: drop-shadow(0 0 8px #38bdf8); }
+  0%, 100% { opacity: 0.85; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.08); }
 }
 
 .animate-cyber-pulse {
   animation: cyberPulse 2.5s infinite ease-in-out;
 }
 
-/* ================= FINNY 3D MASCOT ANIMATIONS ================= */
+/* ================= FINNY 3D MASCOT ANIMATIONS (UNCHANGED) ================= */
 @keyframes finnyIdleFloat {
   0%, 100% {
     transform: translateY(0px) rotate(0deg);
@@ -276,7 +339,7 @@
     background: #ffffff !important;
     background-color: #ffffff !important;
     background-image: none !important;
-    color: #0f172a !important;
+    color: #28254A !important;
     margin: 0 !important;
     padding: 0 !important;
     width: 100% !important;
@@ -287,7 +350,6 @@
     print-color-adjust: exact !important;
   }
 
-  /* Completely eliminate all screen navigation, sidebars, headers, floating mascots, and action buttons */
   aside,
   header,
   nav,
@@ -301,7 +363,6 @@
     visibility: hidden !important;
   }
 
-  /* Flatten layout wrappers so sheet occupies 100% width with standard paper margins */
   .flex.min-h-screen,
   .flex-1.flex.flex-col,
   main {
@@ -316,10 +377,9 @@
     background: transparent !important;
   }
 
-  /* Neat formal financial audit sheet */
   .print-sheet {
     background: #ffffff !important;
-    color: #0f172a !important;
+    color: #28254A !important;
     border: none !important;
     box-shadow: none !important;
     padding: 0 !important;
@@ -329,7 +389,6 @@
     overflow: visible !important;
   }
 
-  /* Prevent awkward page break cuts across card sections and tables */
   section,
   table,
   tr,
@@ -338,15 +397,12 @@
     page-break-inside: avoid !important;
   }
 
-  /* Ensure printed tables have crisp clean borders */
   table {
     border-collapse: collapse !important;
     width: 100% !important;
   }
 
   th, td {
-    border-color: #cbd5e1 !important;
+    border-color: #E4E1F7 !important;
   }
 }
-
-

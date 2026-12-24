@@ -29,43 +29,43 @@ export const getBudgetFinnyReaction = (utilizationPct, category) => {
   let state = 'happy';
   let message = "Great start! You're managing your money wisely! 💚";
   let moodTag = "Healthy Runway";
-  let moodColor = "text-emerald-400 bg-emerald-500/15 border-emerald-500/30";
+  let moodColor = "text-[var(--color-inflow)] bg-[var(--color-accent-mint)] border-[#B2E3CA]";
 
   if (utilizationPct > 100) {
     state = 'concerned';
     message = "We've exceeded this budget. Let's make a better plan next month!";
     moodTag = "Budget Exceeded";
-    moodColor = "text-rose-400 bg-rose-500/15 border-rose-500/30";
+    moodColor = "text-[var(--color-outflow)] bg-[var(--color-accent-peach)] border-[#F2BEB0]";
   } else if (utilizationPct === 100) {
     state = 'concerned';
     message = "Oops! You've reached your budget limit.";
     moodTag = "Limit Reached";
-    moodColor = "text-rose-400 bg-rose-500/15 border-rose-500/30";
+    moodColor = "text-[var(--color-outflow)] bg-[var(--color-accent-peach)] border-[#F2BEB0]";
   } else if (utilizationPct >= 91) {
     state = 'concerned';
     message = "Almost there! Think twice before spending.";
     moodTag = "Critical Zone";
-    moodColor = "text-rose-400 bg-rose-500/15 border-rose-500/30";
+    moodColor = "text-[var(--color-outflow)] bg-[var(--color-accent-peach)] border-[#F2BEB0]";
   } else if (utilizationPct >= 76) {
     state = 'concerned';
     message = "Careful! You're getting close to your budget limit.";
     moodTag = "Caution Zone";
-    moodColor = "text-amber-400 bg-amber-500/15 border-amber-500/30";
+    moodColor = "text-[var(--color-warning-text)] bg-[var(--color-accent-butter)] border-[#EBD89B]";
   } else if (utilizationPct >= 51) {
     state = 'thinking';
     message = "Halfway through your budget! Let's stay on track.";
     moodTag = "Pacing Well";
-    moodColor = "text-cyan-400 bg-cyan-500/15 border-cyan-500/30";
+    moodColor = "text-[#4338CA] bg-[var(--color-accent-sky)] border-[var(--color-border)]";
   } else if (utilizationPct >= 26) {
     state = 'happy';
     message = "You're doing amazing! Keep it up!";
     moodTag = "Optimal Spend";
-    moodColor = "text-emerald-400 bg-emerald-500/15 border-emerald-500/30";
+    moodColor = "text-[var(--color-inflow)] bg-[var(--color-accent-mint)] border-[#B2E3CA]";
   } else {
     state = 'happy';
     message = "Great start! You're managing your money wisely! 💚";
     moodTag = "Great Start";
-    moodColor = "text-emerald-400 bg-emerald-500/15 border-emerald-500/30";
+    moodColor = "text-[var(--color-inflow)] bg-[var(--color-accent-mint)] border-[#B2E3CA]";
   }
 
   // Section B: Category Personalities
@@ -283,33 +283,33 @@ export const calculateHealthScore = (budgetData, dashboardData, txCount) => {
 
   let grade = 'B';
   let title = 'Healthy Financial Trajectory';
-  let color = 'text-cyan-400';
+  let color = 'text-[#4338CA]';
   let mood = 'happy';
 
   if (totalScore >= 90) {
     grade = 'A+';
     title = 'Exceptional Financial Discipline';
-    color = 'text-emerald-400';
+    color = 'text-[var(--color-inflow)]';
     mood = 'celebrating';
   } else if (totalScore >= 80) {
     grade = 'A';
     title = 'Strong Budget Execution';
-    color = 'text-emerald-400';
+    color = 'text-[var(--color-inflow)]';
     mood = 'happy';
   } else if (totalScore >= 70) {
     grade = 'B';
     title = 'Stable Cashflow Control';
-    color = 'text-cyan-400';
+    color = 'text-[#4338CA]';
     mood = 'happy';
   } else if (totalScore >= 55) {
     grade = 'C';
     title = 'Moderate Budget Pressure';
-    color = 'text-amber-400';
+    color = 'text-[var(--color-warning-text)]';
     mood = 'thinking';
   } else {
     grade = 'D';
     title = 'Attention Recommended';
-    color = 'text-rose-400';
+    color = 'text-[var(--color-outflow)]';
     mood = 'concerned';
   }
 
@@ -406,9 +406,9 @@ export function DailyCheckInBanner({ budgetData, transactions, onAddTx }) {
     <motion.div 
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="glass-panel-glow hud-corner p-5 sm:p-6 rounded-3xl border border-purple-500/35 relative overflow-hidden bg-gradient-to-r from-[#0c1630]/90 via-[#0a1024]/95 to-[#060b18] shadow-2xl"
+      className="glass-panel-glow hud-corner p-5 sm:p-6 rounded-3xl border border-[var(--color-border)] relative overflow-hidden bg-[var(--color-surface)] shadow-2xl"
     >
-      <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-purple-500 via-cyan-400 to-blue-500"></div>
+      <div className="absolute top-0 left-0 right-0 h-[2px] bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] border border-[var(--color-border-strong)]"></div>
       
       <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6 relative z-10">
         <div className="relative group shrink-0">
@@ -421,26 +421,26 @@ export function DailyCheckInBanner({ budgetData, transactions, onAddTx }) {
 
         <div className="flex-1 space-y-2 text-center sm:text-left">
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-            <span className="font-extrabold text-white text-base tracking-tight flex items-center gap-1.5">
+            <span className="font-extrabold text-[var(--color-text-main)] text-base tracking-tight flex items-center gap-1.5">
               Finny Daily Check-In
-              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#7B6FE0] animate-pulse"></span>
             </span>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-purple-500/20 text-purple-300 border border-purple-400/30">
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] tabular-nums font-bold bg-[var(--color-accent-lavender)] text-[#5243A8] border border-[var(--color-border)]">
               {checkIn.greeting}
             </span>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
+            <span className="px-2 py-0.5 rounded-full text-[10px] tabular-nums font-bold bg-[var(--color-accent-sky)] text-[#4338CA] border border-[var(--color-border)]">
               {checkIn.chip}
             </span>
           </div>
 
-          <p className="text-xs sm:text-[13px] text-slate-200 leading-relaxed font-sans max-w-3xl">
+          <p className="text-xs sm:text-[13px] text-[var(--color-text-main)] leading-relaxed font-sans max-w-3xl">
             {currentMessage}
           </p>
 
           <div className="pt-1 flex flex-wrap items-center justify-center sm:justify-start gap-3">
             <button
               onClick={() => setCheckInIndex(prev => prev + 1)}
-              className="text-[11px] font-mono font-semibold text-purple-300 hover:text-white flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple-900/30 border border-purple-500/30 hover:bg-purple-900/50 transition-all cursor-pointer"
+              className="text-[11px] tabular-nums font-semibold text-[#5243A8] hover:text-[var(--color-text-main)] flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--color-card-lavender)] border border-[var(--color-border)] hover:bg-[var(--color-primary)] transition-all cursor-pointer"
             >
               <RefreshCw className="w-3 h-3" />
               <span>Next Finny Tip</span>
@@ -448,7 +448,7 @@ export function DailyCheckInBanner({ budgetData, transactions, onAddTx }) {
             {onAddTx && (
               <button
                 onClick={onAddTx}
-                className="text-[11px] font-mono font-semibold text-cyan-300 hover:text-white flex items-center gap-1 px-2.5 py-1 rounded-lg bg-cyan-900/30 border border-cyan-500/30 hover:bg-cyan-900/50 transition-all cursor-pointer"
+                className="text-[11px] tabular-nums font-semibold text-[#4338CA] hover:text-[var(--color-text-main)] flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--color-accent-sky)] border border-[var(--color-border)] hover:bg-[#C4E4FF] transition-all cursor-pointer"
               >
                 <span>+ Log Today's Expense</span>
               </button>
@@ -467,7 +467,7 @@ export function FinnyHealthScoreCard({ healthScore, totalRemaining, daysLeft, sa
   const { score, grade, title, color, mood, breakdown } = healthScore;
 
   return (
-    <div className="glass-panel hud-corner p-6 rounded-3xl border border-cyan-500/25 relative overflow-hidden bg-[#060e1d]/90">
+    <div className="glass-panel hud-corner p-6 rounded-3xl border border-[var(--color-border)] relative overflow-hidden bg-[var(--color-surface)]">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         
         {/* Left: Score Gauge */}
@@ -480,7 +480,7 @@ export function FinnyHealthScoreCard({ healthScore, totalRemaining, daysLeft, sa
                 cy="50"
                 r="40"
                 fill="none"
-                stroke="#1e293b"
+                stroke="#E4E1F7"
                 strokeWidth="10"
               />
               <circle
@@ -497,17 +497,17 @@ export function FinnyHealthScoreCard({ healthScore, totalRemaining, daysLeft, sa
               />
               <defs>
                 <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#38bdf8" />
-                  <stop offset="50%" stopColor="#22d3ee" />
-                  <stop offset="100%" stopColor="#c084fc" />
+                  <stop offset="0%" stopColor="#7B6FE0" />
+                  <stop offset="50%" stopColor="#7B6FE0" />
+                  <stop offset="100%" stopColor="#3AA87B" />
                 </linearGradient>
               </defs>
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className={`text-2xl font-black font-mono tracking-tighter ${color} drop-shadow-[0_0_10px_currentColor]`}>
+              <span className={`text-2xl font-black amount-display tracking-tighter ${color}`}>
                 {score}
               </span>
-              <span className="text-[10px] font-mono text-slate-400 font-bold uppercase">
+              <span className="text-[10px] tabular-nums text-[var(--color-text-secondary)] font-bold uppercase">
                 / 100
               </span>
             </div>
@@ -515,35 +515,35 @@ export function FinnyHealthScoreCard({ healthScore, totalRemaining, daysLeft, sa
 
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-mono uppercase font-bold text-slate-400 tracking-wider">
+              <span className="text-[10px] tabular-nums uppercase font-bold text-[var(--color-text-secondary)] tracking-wider">
                 FINNY HEALTH SCORE
               </span>
-              <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-black bg-cyan-950/80 border border-cyan-400/40 ${color}`}>
+              <span className={`px-2 py-0.5 rounded text-[10px] tabular-nums font-black bg-[var(--color-accent-sky)] border border-[var(--color-border)] ${color}`}>
                 Grade {grade}
               </span>
             </div>
-            <h4 className="text-lg font-black text-white tracking-tight">
+            <h4 className="text-lg font-black text-[var(--color-text-main)] tracking-tight">
               {title}
             </h4>
           </div>
         </div>
 
         {/* Middle: 3 Pillars Breakdown */}
-        <div className="grid grid-cols-3 gap-3 min-w-[280px] font-mono">
-          <div className="bg-[#040915] p-3 rounded-2xl border border-cyan-500/20">
-            <span className="text-[9px] text-slate-400 block uppercase font-bold">Discipline</span>
-            <span className="text-base font-extrabold text-cyan-300">{breakdown.budget}/40</span>
-            <span className="text-[8px] text-slate-500 block">Limits Pacing</span>
+        <div className="grid grid-cols-3 gap-3 min-w-[280px] tabular-nums">
+          <div className="bg-[var(--color-bg)] p-3 rounded-2xl border border-[var(--color-border)]">
+            <span className="text-[9px] text-[var(--color-text-secondary)] block uppercase font-bold">Discipline</span>
+            <span className="text-base font-extrabold text-[#4338CA]">{breakdown.budget}/40</span>
+            <span className="text-[8px] text-[var(--color-text-secondary)] block">Limits Pacing</span>
           </div>
-          <div className="bg-[#040915] p-3 rounded-2xl border border-purple-500/20">
-            <span className="text-[9px] text-slate-400 block uppercase font-bold">Savings</span>
-            <span className="text-base font-extrabold text-purple-300">{breakdown.savings}/30</span>
-            <span className="text-[8px] text-slate-500 block">Target Horizon</span>
+          <div className="bg-[var(--color-bg)] p-3 rounded-2xl border border-[var(--color-border)]">
+            <span className="text-[9px] text-[var(--color-text-secondary)] block uppercase font-bold">Savings</span>
+            <span className="text-base font-extrabold text-[#5243A8]">{breakdown.savings}/30</span>
+            <span className="text-[8px] text-[var(--color-text-secondary)] block">Target Horizon</span>
           </div>
-          <div className="bg-[#040915] p-3 rounded-2xl border border-emerald-500/20">
-            <span className="text-[9px] text-slate-400 block uppercase font-bold">Tracking</span>
-            <span className="text-base font-extrabold text-emerald-300">{breakdown.tracking}/30</span>
-            <span className="text-[8px] text-slate-500 block">Ledger Recency</span>
+          <div className="bg-[var(--color-bg)] p-3 rounded-2xl border border-[#B2E3CA]">
+            <span className="text-[9px] text-[var(--color-text-secondary)] block uppercase font-bold">Tracking</span>
+            <span className="text-base font-extrabold text-[var(--color-inflow)]">{breakdown.tracking}/30</span>
+            <span className="text-[8px] text-[var(--color-text-secondary)] block">Ledger Recency</span>
           </div>
         </div>
       </div>
@@ -571,31 +571,31 @@ export function FinnyBudgetCard({
       whileHover={{ y: -3 }}
       className={`glass-panel hud-corner p-5 sm:p-6 rounded-3xl border transition-all flex flex-col justify-between relative overflow-hidden ${
         isExceeded 
-          ? 'border-rose-500/40 bg-gradient-to-b from-rose-950/20 to-[#070b16]' 
+          ? 'border-[#F2BEB0] bg-gradient-to-b from-[var(--color-card-peach)] to-[var(--color-bg)]' 
           : isWarning 
-          ? 'border-amber-500/40 bg-gradient-to-b from-amber-950/20 to-[#070b16]' 
-          : 'border-cyan-500/25 hover:border-cyan-400/60 bg-gradient-to-b from-[#091428]/90 to-[#050b16]'
+          ? 'border-[#EBD89B] bg-gradient-to-b from-[var(--color-card-butter)] to-[var(--color-bg)]' 
+          : 'border-[var(--color-border)] hover:border-[var(--color-border-strong)] bg-[var(--color-surface)]'
       }`}
     >
       <div>
         {/* Top Header */}
         <div className="flex items-start justify-between gap-3 mb-3">
           <div>
-            <h4 className="font-extrabold text-white text-base tracking-tight flex items-center gap-2">
+            <h4 className="font-extrabold text-[var(--color-text-main)] text-base tracking-tight flex items-center gap-2">
               {category}
             </h4>
-            <span className="text-xs text-slate-400 font-mono">
-              Assigned Cap: <strong className="text-slate-200">₹{Number(spending_limit || 0).toLocaleString('en-IN')}</strong>
+            <span className="text-xs text-[var(--color-text-secondary)] tabular-nums">
+              Assigned Cap: <strong className="text-[var(--color-text-main)]">₹{Number(spending_limit || 0).toLocaleString('en-IN')}</strong>
             </span>
           </div>
 
           <div className="flex items-center gap-1.5">
-            <span className={`px-2.5 py-0.5 text-[10px] font-bold rounded-full font-mono uppercase ${reaction.moodColor}`}>
+            <span className={`px-2.5 py-0.5 text-[10px] font-bold rounded-full tabular-nums uppercase ${reaction.moodColor}`}>
               {reaction.moodTag}
             </span>
             <button
               onClick={() => onDelete(budget.budget_id)}
-              className="p-1.5 text-slate-400 hover:text-rose-400 transition-colors rounded-lg hover:bg-rose-500/10 cursor-pointer"
+              className="p-1.5 text-[var(--color-text-secondary)] hover:text-[var(--color-outflow)] transition-colors rounded-lg hover:bg-[var(--color-accent-peach)] cursor-pointer"
               title="Delete this budget limit"
             >
               <X className="w-3.5 h-3.5" />
@@ -604,7 +604,7 @@ export function FinnyBudgetCard({
         </div>
 
         {/* Finny Mascot Embedded Reaction Strip */}
-        <div className="my-3.5 p-3 rounded-2xl bg-[#040814]/90 border border-purple-500/25 flex items-center gap-3 relative shadow-inner">
+        <div className="my-3.5 p-3 rounded-2xl bg-[var(--color-bg)] border border-[var(--color-border)] flex items-center gap-3 relative shadow-inner">
           <div className="shrink-0">
             <FinnyMascot
               state={reaction.state}
@@ -614,44 +614,44 @@ export function FinnyBudgetCard({
           </div>
           <div className="flex-1 min-w-0 space-y-0.5">
             <div className="flex items-center gap-1.5">
-              <span className="text-[11px] font-bold text-white flex items-center gap-1">
+              <span className="text-[11px] font-bold text-[var(--color-text-main)] flex items-center gap-1">
                 Finny
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+                <span className="w-1.5 h-1.5 rounded-full bg-[#7B6FE0] animate-pulse"></span>
               </span>
-              <span className="text-[9px] font-mono text-purple-300">Reaction</span>
+              <span className="text-[9px] tabular-nums text-[#5243A8]">Reaction</span>
             </div>
-            <p className="text-[11px] text-slate-200 font-medium leading-snug">
+            <p className="text-[11px] text-[var(--color-text-main)] font-medium leading-snug">
               {reaction.message}
             </p>
           </div>
         </div>
 
         {/* Category Personality Advice Pill */}
-        <div className="mb-4 px-3 py-1.5 rounded-xl bg-slate-900/70 border border-slate-800 text-[11px] text-slate-400 flex items-center gap-2">
-          <Sparkles className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+        <div className="mb-4 px-3 py-1.5 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)] text-[11px] text-[var(--color-text-secondary)] flex items-center gap-2">
+          <Sparkles className="w-3.5 h-3.5 text-[#4338CA] shrink-0" />
           <span className="italic truncate">{reaction.categoryAdvice}</span>
         </div>
 
         {/* Progress Bar & Telemetry */}
         <div className="space-y-1.5 mb-4">
-          <div className="flex justify-between text-xs font-mono">
-            <span className="text-slate-400">Spent: ₹{Number(spent || 0).toLocaleString('en-IN')}</span>
-            <span className={`font-extrabold ${isExceeded ? 'text-rose-400' : isWarning ? 'text-amber-400' : 'text-cyan-400'}`}>
+          <div className="flex justify-between text-xs tabular-nums">
+            <span className="text-[var(--color-text-secondary)]">Spent: ₹{Number(spent || 0).toLocaleString('en-IN')}</span>
+            <span className={`font-extrabold ${isExceeded ? 'text-[var(--color-outflow)]' : isWarning ? 'text-[var(--color-warning-text)]' : 'text-[#4338CA]'}`}>
               {utilization_pct}%
             </span>
           </div>
 
-          <div className="w-full h-3 bg-[#030611] rounded-full overflow-hidden p-0.5 border border-cyan-500/20">
+          <div className="w-full h-3 bg-[var(--color-bg)] rounded-full overflow-hidden p-0.5 border border-[var(--color-border)]">
             <motion.div
               initial={{ width: 0 }}
               animate={{ width: `${Math.min(100, utilization_pct)}%` }}
               transition={{ duration: 0.8, ease: "easeOut" }}
               className={`h-full rounded-full transition-all ${
                 isExceeded 
-                  ? 'bg-gradient-to-r from-rose-600 to-rose-400 shadow-[0_0_12px_rgba(244,63,94,0.6)]' 
+                  ? 'bg-[#D95C6E] shadow-xs' 
                   : isWarning 
-                  ? 'bg-gradient-to-r from-amber-500 to-amber-300 shadow-[0_0_12px_rgba(251,191,36,0.6)]' 
-                  : 'bg-gradient-to-r from-cyan-500 to-blue-500 shadow-[0_0_12px_rgba(6,182,212,0.6)]'
+                  ? 'bg-[#E5A93B] shadow-xs' 
+                  : 'bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] border border-[var(--color-border-strong)] shadow-xs'
               }`}
             />
           </div>
@@ -659,19 +659,19 @@ export function FinnyBudgetCard({
       </div>
 
       {/* Bottom Footer & Transaction Deep Dive Button */}
-      <div className="pt-3 border-t border-cyan-500/15 flex items-center justify-between text-xs font-mono">
+      <div className="pt-3 border-t border-[var(--color-border)] flex items-center justify-between text-xs tabular-nums">
         <div>
-          <span className="text-slate-400 block text-[10px] uppercase">
+          <span className="text-[var(--color-text-secondary)] block text-[10px] uppercase">
             {remaining >= 0 ? 'Remaining Cushion' : 'Over Limit By'}
           </span>
-          <span className={`text-sm font-black ${remaining >= 0 ? 'text-emerald-400 glow-text-cyan' : 'text-rose-400'}`}>
+          <span className={`text-sm font-black ${remaining >= 0 ? 'text-[var(--color-inflow)] ' : 'text-[var(--color-outflow)]'}`}>
             ₹{Math.abs(Number(remaining || 0)).toLocaleString('en-IN')}
           </span>
         </div>
 
         <button
           onClick={() => onInspectCategory(category)}
-          className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-cyan-950/70 border border-cyan-500/30 hover:border-cyan-400/60 text-cyan-300 hover:text-white transition-all text-[11px] font-mono cursor-pointer"
+          className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[var(--color-bg)] hover:bg-[#C4E4FF] border border-[var(--color-border)] hover:border-[var(--color-border-strong)] text-[#4338CA] hover:text-[var(--color-text-main)] transition-all text-[11px] tabular-nums cursor-pointer"
         >
           <Receipt className="w-3.5 h-3.5" />
           <span>Transactions</span>
@@ -689,13 +689,13 @@ export function FinnyRewardsSection({ budgetData, dashboardData, txCount, onSele
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Trophy className="w-5 h-5 text-amber-400" />
-          <h3 className="text-base font-bold text-white tracking-tight">Finny Rewards & Badges</h3>
-          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+          <Trophy className="w-5 h-5 text-[var(--color-warning-text)]" />
+          <h3 className="text-base font-bold text-[var(--color-text-main)] tracking-tight">Finny Rewards & Badges</h3>
+          <span className="text-[10px] tabular-nums px-2 py-0.5 rounded-full bg-[var(--color-accent-butter)] text-[var(--color-warning-text)] border border-[#EBD89B]">
             Gamified System
           </span>
         </div>
-        <span className="text-xs font-mono text-slate-400">
+        <span className="text-xs tabular-nums text-[var(--color-text-secondary)]">
           Earn stars & unlock celebration badges as you manage your money
         </span>
       </div>
@@ -712,35 +712,35 @@ export function FinnyRewardsSection({ budgetData, dashboardData, txCount, onSele
               onClick={() => onSelectBadge({ ...badge, isUnlocked, progress })}
               className={`p-4 rounded-2xl border transition-all cursor-pointer relative overflow-hidden flex flex-col justify-between ${
                 isUnlocked
-                  ? 'bg-gradient-to-b from-[#16203a] to-[#091122] border-amber-400/50 shadow-[0_0_20px_rgba(251,191,36,0.15)]'
-                  : 'bg-[#060c18]/80 border-slate-800 opacity-75 hover:opacity-100'
+                  ? 'bg-[var(--color-card-lavender)] border-[#EBD89B] shadow-xs'
+                  : 'bg-[var(--color-bg)] border-[var(--color-border)] opacity-75 hover:opacity-100'
               }`}
             >
               {isUnlocked && (
-                <div className="absolute top-2 right-2 flex items-center gap-0.5 text-amber-400">
+                <div className="absolute top-2 right-2 flex items-center gap-0.5 text-[var(--color-warning-text)]">
                   <Star className="w-3.5 h-3.5 fill-amber-400" />
                 </div>
               )}
 
               <div>
                 <div className="text-3xl mb-2">{badge.icon}</div>
-                <h5 className="font-bold text-white text-xs mb-1">{badge.title}</h5>
-                <p className="text-[11px] text-slate-400 leading-tight mb-3">
+                <h5 className="font-bold text-[var(--color-text-main)] text-xs mb-1">{badge.title}</h5>
+                <p className="text-[11px] text-[var(--color-text-secondary)] leading-tight mb-3">
                   {badge.description}
                 </p>
               </div>
 
-              <div className="space-y-1.5 pt-2 border-t border-slate-800">
-                <div className="flex justify-between text-[10px] font-mono">
-                  <span className={isUnlocked ? 'text-amber-400 font-bold' : 'text-slate-500'}>
+              <div className="space-y-1.5 pt-2 border-t border-[var(--color-border)]">
+                <div className="flex justify-between text-[10px] tabular-nums">
+                  <span className={isUnlocked ? 'text-[var(--color-warning-text)] font-bold' : 'text-[var(--color-text-secondary)]'}>
                     {isUnlocked ? 'UNLOCKED' : `${progress}%`}
                   </span>
-                  <span className="text-slate-400">+{badge.points} pts</span>
+                  <span className="text-[var(--color-text-secondary)]">+{badge.points} pts</span>
                 </div>
-                <div className="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
+                <div className="w-full h-1.5 bg-[var(--color-bg)] rounded-full overflow-hidden">
                   <div
                     className={`h-full rounded-full ${
-                      isUnlocked ? 'bg-amber-400' : 'bg-cyan-500'
+                      isUnlocked ? 'bg-[#D99B26]' : 'bg-[#7B6FE0]'
                     }`}
                     style={{ width: `${progress}%` }}
                   />
@@ -781,13 +781,13 @@ export function FinnyChallengesSection({ budgetData, transactions, onClaimChalle
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Target className="w-5 h-5 text-cyan-400" />
-          <h3 className="text-base font-bold text-white tracking-tight">Interactive Budget Challenges</h3>
-          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+          <Target className="w-5 h-5 text-[#4338CA]" />
+          <h3 className="text-base font-bold text-[var(--color-text-main)] tracking-tight">Interactive Budget Challenges</h3>
+          <span className="text-[10px] tabular-nums px-2 py-0.5 rounded-full bg-[var(--color-accent-sky)] text-[#4338CA] border border-[var(--color-border)]">
             Monthly Quests
           </span>
         </div>
-        <span className="text-xs font-mono text-slate-400">
+        <span className="text-xs tabular-nums text-[var(--color-text-secondary)]">
           Accept monthly financial challenges to boost your Finny Health Score
         </span>
       </div>
@@ -803,55 +803,55 @@ export function FinnyChallengesSection({ budgetData, transactions, onClaimChalle
               key={challenge.id}
               className={`p-5 rounded-3xl border transition-all flex flex-col justify-between ${
                 isCompleted
-                  ? 'bg-gradient-to-br from-emerald-950/30 via-[#0a1426] to-[#040814] border-emerald-500/40 shadow-[0_0_20px_rgba(52,211,153,0.15)]'
+                  ? 'bg-gradient-to-br from-[var(--color-card-mint)] via-[var(--color-bg)] to-[var(--color-bg)] border-[#B2E3CA] shadow-xs'
                   : isJoined
-                  ? 'bg-[#091428]/90 border-cyan-500/35 shadow-md'
-                  : 'bg-[#060c18]/70 border-slate-800 opacity-80 hover:opacity-100'
+                  ? 'bg-[var(--color-bg)] border-[var(--color-border)] shadow-md'
+                  : 'bg-[var(--color-bg)] border-[var(--color-border)] opacity-80 hover:opacity-100'
               }`}
             >
               <div>
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <span className="text-2xl">{challenge.icon}</span>
-                  <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full uppercase font-bold ${
+                  <span className={`text-[10px] tabular-nums px-2 py-0.5 rounded-full uppercase font-bold ${
                     isCompleted 
-                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' 
+                      ? 'bg-[var(--color-accent-mint)] text-[var(--color-inflow)] border border-[#B2E3CA]' 
                       : isJoined 
-                      ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/40' 
-                      : 'bg-slate-800 text-slate-400 border border-slate-700'
+                      ? 'bg-[var(--color-accent-sky)] text-[#4338CA] border border-[var(--color-border)]' 
+                      : 'bg-[var(--color-bg)] text-[var(--color-text-secondary)] border border-[var(--color-border)]'
                   }`}>
                     {isCompleted ? 'COMPLETED' : isJoined ? 'IN PROGRESS' : 'AVAILABLE'}
                   </span>
                 </div>
 
-                <h5 className="font-extrabold text-white text-sm mb-1">{challenge.title}</h5>
-                <p className="text-xs text-slate-300 leading-snug mb-3">
+                <h5 className="font-extrabold text-[var(--color-text-main)] text-sm mb-1">{challenge.title}</h5>
+                <p className="text-xs text-[var(--color-text-secondary)] leading-snug mb-3">
                   {challenge.description}
                 </p>
 
-                <div className="p-2.5 rounded-xl bg-[#040814] border border-cyan-500/20 mb-3 space-y-1 text-[11px] font-mono">
-                  <div className="flex justify-between text-slate-400">
+                <div className="p-2.5 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)] mb-3 space-y-1 text-[11px] tabular-nums">
+                  <div className="flex justify-between text-[var(--color-text-secondary)]">
                     <span>Target:</span>
-                    <span className="text-slate-200">{challenge.target}</span>
+                    <span className="text-[var(--color-text-main)]">{challenge.target}</span>
                   </div>
-                  <div className="flex justify-between text-slate-400">
+                  <div className="flex justify-between text-[var(--color-text-secondary)]">
                     <span>Reward:</span>
-                    <span className="text-purple-300 font-bold">{challenge.reward}</span>
+                    <span className="text-[#5243A8] font-bold">{challenge.reward}</span>
                   </div>
                 </div>
               </div>
 
               <div className="space-y-3 pt-2">
                 <div className="space-y-1">
-                  <div className="flex justify-between text-xs font-mono">
-                    <span className="text-slate-400">Progress</span>
-                    <span className={`font-bold ${isCompleted ? 'text-emerald-400' : 'text-cyan-400'}`}>
+                  <div className="flex justify-between text-xs tabular-nums">
+                    <span className="text-[var(--color-text-secondary)]">Progress</span>
+                    <span className={`font-bold ${isCompleted ? 'text-[var(--color-inflow)]' : 'text-[#4338CA]'}`}>
                       {progress}%
                     </span>
                   </div>
-                  <div className="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+                  <div className="w-full h-2 bg-[var(--color-bg)] rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all ${
-                        isCompleted ? 'bg-emerald-400' : 'bg-cyan-400'
+                        isCompleted ? 'bg-[#269B6C]' : 'bg-[#7B6FE0]'
                       }`}
                       style={{ width: `${progress}%` }}
                     />
@@ -861,12 +861,12 @@ export function FinnyChallengesSection({ budgetData, transactions, onClaimChalle
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => toggleChallenge(challenge.id)}
-                    className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer font-mono ${
+                    className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer tabular-nums ${
                       isCompleted
-                        ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                        ? 'bg-[var(--color-accent-mint)] text-[var(--color-inflow)] border border-[#B2E3CA]'
                         : isJoined
-                        ? 'bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25'
-                        : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/30'
+                        ? 'bg-[var(--color-accent-peach)] text-[var(--color-outflow)] border border-[#F2BEB0] hover:bg-[#FFD3C8]'
+                        : 'bg-[var(--color-accent-sky)] text-[#4338CA] border border-[var(--color-border)] hover:bg-[#C4E4FF]'
                     }`}
                   >
                     {isCompleted ? 'Claimed ✓' : isJoined ? 'Leave Challenge' : 'Join Challenge'}
@@ -874,7 +874,7 @@ export function FinnyChallengesSection({ budgetData, transactions, onClaimChalle
                   {isCompleted && (
                     <button
                       onClick={() => onClaimChallenge(challenge)}
-                      className="px-3 py-2 bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 font-bold text-xs rounded-xl cursor-pointer shadow-[0_0_15px_rgba(251,191,36,0.3)]"
+                      className="px-3 py-2 bg-[var(--color-accent-butter)] hover:bg-[#FFE6A3] border border-[#EBD89B] text-[var(--color-text-main)] font-bold text-xs rounded-xl cursor-pointer shadow-xs"
                       title="Celebrate achievement!"
                     >
                       🎉
@@ -903,25 +903,25 @@ export function CategoryTransactionsModal({
   const total = filtered.reduce((sum, t) => sum + (t.type === 'expense' ? t.amount : 0), 0);
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#02050e]/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-[#28254A]/35 backdrop-blur-md flex items-center justify-center p-4">
       <motion.div 
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="glass-panel-glow hud-corner rounded-3xl max-w-lg w-full p-6 border border-cyan-500/35 space-y-4 shadow-2xl relative bg-[#091325]/95 max-h-[85vh] flex flex-col"
+        className="glass-panel-glow hud-corner rounded-3xl max-w-lg w-full p-6 border border-[var(--color-border)] space-y-4 shadow-2xl relative bg-[var(--color-surface)] max-h-[85vh] flex flex-col"
       >
-        <div className="flex items-center justify-between pb-3 border-b border-cyan-500/20 shrink-0">
+        <div className="flex items-center justify-between pb-3 border-b border-[var(--color-border)] shrink-0">
           <div>
-            <h3 className="text-lg font-bold text-white flex items-center gap-2">
-              <Receipt className="w-5 h-5 text-cyan-400" />
+            <h3 className="text-lg font-bold text-[var(--color-text-main)] flex items-center gap-2">
+              <Receipt className="w-5 h-5 text-[#4338CA]" />
               {category} Transactions
             </h3>
-            <p className="text-xs text-slate-400 font-mono">
-              Total Recorded Spend: <strong className="text-rose-400">₹{Number(total || 0).toLocaleString('en-IN')}</strong> across {filtered.length} entries
+            <p className="text-xs text-[var(--color-text-secondary)] tabular-nums">
+              Total Recorded Spend: <strong className="text-[var(--color-outflow)]">₹{Number(total || 0).toLocaleString('en-IN')}</strong> across {filtered.length} entries
             </p>
           </div>
           <button 
             onClick={onClose}
-            className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            className="p-1.5 rounded-xl text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] hover:bg-[var(--color-sidebar)] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -932,32 +932,32 @@ export function CategoryTransactionsModal({
             filtered.map((tx) => (
               <div 
                 key={tx.transaction_id || tx.id}
-                className="p-3 rounded-2xl bg-[#040814] border border-cyan-500/15 flex items-center justify-between text-xs font-mono hover:border-cyan-400/40 transition-colors"
+                className="p-3 rounded-2xl bg-[var(--color-bg)] border border-[var(--color-border)] flex items-center justify-between text-xs tabular-nums hover:border-[var(--color-border-strong)] transition-colors"
               >
                 <div>
-                  <p className="font-bold text-white text-[13px]">{tx.description}</p>
-                  <span className="text-[10px] text-slate-400 flex items-center gap-2">
+                  <p className="font-bold text-[var(--color-text-main)] text-[13px]">{tx.description}</p>
+                  <span className="text-[10px] text-[var(--color-text-secondary)] flex items-center gap-2">
                     <span>{tx.date}</span>
                     <span className="text-slate-600">·</span>
-                    <span className="uppercase text-cyan-400">{tx.type}</span>
+                    <span className="uppercase text-[#4338CA]">{tx.type}</span>
                   </span>
                 </div>
-                <span className={`text-sm font-black ${tx.type === 'expense' ? 'text-rose-400' : 'text-emerald-400'}`}>
+                <span className={`text-sm font-black ${tx.type === 'expense' ? 'text-[var(--color-outflow)]' : 'text-[var(--color-inflow)]'}`}>
                   {tx.type === 'expense' ? '-' : '+'}₹{(tx.amount || 0).toLocaleString('en-IN')}
                 </span>
               </div>
             ))
           ) : (
-            <div className="p-8 text-center text-xs text-slate-400 font-mono">
+            <div className="p-8 text-center text-xs text-[var(--color-text-secondary)] tabular-nums">
               No transactions recorded in this category yet.
             </div>
           )}
         </div>
 
-        <div className="pt-2 border-t border-cyan-500/20 flex justify-end shrink-0">
+        <div className="pt-2 border-t border-[var(--color-border)] flex justify-end shrink-0">
           <button
             onClick={onClose}
-            className="px-5 py-2 text-xs font-bold bg-white/10 hover:bg-white/20 text-white rounded-xl transition-all cursor-pointer font-mono"
+            className="px-5 py-2 text-xs font-bold bg-[var(--color-sidebar)] hover:bg-[var(--color-sidebar)] text-[var(--color-text-main)] rounded-xl transition-all cursor-pointer tabular-nums"
           >
             Close
           </button>
@@ -974,11 +974,11 @@ export function AchievementCelebrationModal({ badge, onClose }) {
   if (!badge) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#02050e]/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-[#28254A]/35 backdrop-blur-md flex items-center justify-center p-4">
       <motion.div
         initial={{ opacity: 0, scale: 0.85, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        className="glass-panel-glow hud-corner rounded-3xl max-w-sm w-full p-7 border border-amber-400/50 text-center space-y-4 shadow-[0_0_50px_rgba(251,191,36,0.3)] bg-gradient-to-b from-[#18233f] via-[#0d162d] to-[#060b18] relative"
+        className="glass-panel-glow hud-corner rounded-3xl max-w-sm w-full p-7 border border-[#EBD89B] text-center space-y-4 shadow-xs bg-[var(--color-card-lavender)] relative"
       >
         <div className="relative mx-auto w-24 h-24 flex items-center justify-center">
           <FinnyMascot
@@ -989,24 +989,24 @@ export function AchievementCelebrationModal({ badge, onClose }) {
         </div>
 
         <div className="space-y-1.5">
-          <span className="px-3 py-1 rounded-full text-[10px] font-mono font-black bg-amber-500/20 text-amber-300 border border-amber-400/40 uppercase">
+          <span className="px-3 py-1 rounded-full text-[10px] tabular-nums font-black bg-[var(--color-accent-butter)] text-[var(--color-warning-text)] border border-[#EBD89B] uppercase">
             Finny Reward Unlocked! 🎉
           </span>
-          <h3 className="text-2xl font-black text-white tracking-tight">
+          <h3 className="text-2xl font-black text-[var(--color-text-main)] tracking-tight">
             {badge.title}
           </h3>
-          <p className="text-xs text-slate-300 leading-relaxed font-sans">
+          <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed font-sans">
             {badge.description}
           </p>
         </div>
 
-        <div className="p-3 rounded-2xl bg-slate-900/80 border border-amber-400/30 text-xs font-mono text-amber-300 font-bold">
+        <div className="p-3 rounded-2xl bg-[var(--color-bg)] border border-[#EBD89B] text-xs tabular-nums text-[var(--color-warning-text)] font-bold">
           +{badge.points || 50} Finny Gamification XP Points
         </div>
 
         <button
           onClick={onClose}
-          className="w-full py-3 bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-black rounded-xl text-xs uppercase tracking-wider transition-all cursor-pointer shadow-md"
+          className="w-full py-3 bg-[var(--color-accent-butter)] hover:bg-[#FFE6A3] border border-[#EBD89B] text-[var(--color-text-main)] font-black rounded-xl text-xs uppercase tracking-wider transition-all cursor-pointer shadow-md"
         >
           Awesome, Thanks Finny!
         </button>
