@@ -1,0 +1,13 @@
+{
+  "name": "finagent",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "cd frontend && npm install && npm run build"
+  },
+  "dependencies": {
+    "@google/genai": "^3.12.0",
+    "pdf-lib": "^1.17.1"
+  }
+}

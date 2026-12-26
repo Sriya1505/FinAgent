@@ -1,187 +1,258 @@
-import { PDFDocument } from 'pdf-lib';
+import * as pdfjsLib from 'pdfjs-dist';
+import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import {
+  mergeAndAuditExtractedDocument,
+  verifyMergedRunningBalances,
+} from './documentMerger';
 
-// Keep each upload safely below Vercel's 4.5 MB serverless request payload limit
-export const VERCEL_SAFE_PAYLOAD_BYTES = 3.5 * 1024 * 1024;
-const DEFAULT_CLIENT_CHUNK_PAGES = 5;
-const BALANCE_TOLERANCE = 0.02;
+pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+
+// Keep every JSON batch payload comfortably below Vercel's 4.5 MB serverless body limit
+export const VERCEL_SAFE_BATCH_BYTES = 3.1 * 1024 * 1024;
+export const DEFAULT_PAGES_PER_BATCH = 4; // 3-5 pages per batch
+export const MAX_PAGES_PER_BATCH = 5;
+
+const IMAGE_EXTENSIONS = new Set([
+  'jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'tiff', 'tif', 'heic', 'heif',
+]);
+
+export function isPdfFile(file) {
+  if (!file || typeof file.name !== 'string') return false;
+  return file.name.toLowerCase().endsWith('.pdf') || file.type === 'application/pdf';
+}
+
+export function isImageFile(file) {
+  if (!file || typeof file.name !== 'string') return false;
+  const ext = file.name.toLowerCase().split('.').pop();
+  return IMAGE_EXTENSIONS.has(ext) || (typeof file.type === 'string' && file.type.startsWith('image/'));
+}
 
 /**
- * Splits a large PDF (> 3.5 MB) into non-overlapping valid PDF page chunks
- * so every HTTP request stays comfortably under Vercel's 4.5 MB request size limit.
- *
- * Returns null if the file is small enough to upload directly OR is encrypted
- * (so the server handles password prompt / decryption).
+ * Renders a PDF in the browser using pdf.js:
+ *  - Extracts each page's embedded text layer (when one exists)
+ *  - Renders each page to a crisp, compressed JPEG image (resized so batches stay < 4.5 MB)
+ *  - Handles password-protected PDFs cleanly without storing the password
  */
-export async function splitLargePdfForUpload(file, maxChunkBytes = VERCEL_SAFE_PAYLOAD_BYTES) {
-  const isPdf = file && typeof file.name === 'string' && file.name.toLowerCase().endsWith('.pdf');
-  if (!isPdf || file.size <= maxChunkBytes) {
-    return null;
-  }
+export async function renderPdfToMultimodalPages(file, { password = null, onProgress = null } = {}) {
+  const arrayBuffer = await file.arrayBuffer();
+  const data = new Uint8Array(arrayBuffer);
 
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  let srcDoc;
+  const loadingTask = pdfjsLib.getDocument({
+    data,
+    password: password || undefined,
+    useSystemFonts: true,
+    isEvalSupported: false,
+  });
+
+  let pdfDoc;
   try {
-    srcDoc = await PDFDocument.load(bytes, { ignoreEncryption: false });
+    pdfDoc = await loadingTask.promise;
   } catch (err) {
+    const name = String(err?.name || '');
     const msg = String(err?.message || '').toLowerCase();
-    if (msg.includes('encrypt')) {
-      // Encrypted PDFs cannot be split by pdf-lib without decryption; let server return PDF_PASSWORD_REQUIRED
-      return null;
-    }
-    throw new Error(`Unable to read PDF '${file.name}': ${err.message}`);
-  }
-
-  const totalPages = srcDoc.getPageCount();
-  if (totalPages === 0) {
-    throw new Error(`'${file.name}' has 0 pages.`);
-  }
-
-  const queue = [];
-  for (let s = 0; s < totalPages; s += DEFAULT_CLIENT_CHUNK_PAGES) {
-    queue.push([s, Math.min(totalPages - 1, s + DEFAULT_CLIENT_CHUNK_PAGES - 1)]);
-  }
-
-  const chunks = [];
-  while (queue.length > 0) {
-    const [startIdx, endIdx] = queue.shift();
-    const chunkDoc = await PDFDocument.create();
-    const pageIndices = [];
-    for (let i = startIdx; i <= endIdx; i++) pageIndices.push(i);
-    const copied = await chunkDoc.copyPages(srcDoc, pageIndices);
-    copied.forEach((p) => chunkDoc.addPage(p));
-    const chunkBytes = await chunkDoc.save();
-
-    if (chunkBytes.byteLength > maxChunkBytes && startIdx < endIdx) {
-      const mid = Math.floor((startIdx + endIdx) / 2);
-      queue.unshift([mid + 1, endIdx]);
-      queue.unshift([startIdx, mid]);
-    } else if (chunkBytes.byteLength > 4.4 * 1024 * 1024 && startIdx === endIdx) {
-      throw new Error(
-        `Page ${startIdx + 1} of '${file.name}' is ${(chunkBytes.byteLength / (1024 * 1024)).toFixed(1)} MB on its own, which exceeds Vercel's 4.5 MB single-request limit. Please compress the scan or upload via the FastAPI backend.`
+    if (name === 'PasswordException' || msg.includes('password') || err?.code === 1 || err?.code === 2) {
+      const isWrong = err?.code === 2 || msg.includes('incorrect');
+      const pwErr = new Error(
+        isWrong
+          ? `Incorrect password for '${file.name}'. Please try again.`
+          : `'${file.name}' is password-protected. Please enter its password to unlock it.`
       );
-    } else {
-      const chunkFile = new File([chunkBytes], file.name, { type: 'application/pdf' });
-      chunks.push({
-        file: chunkFile,
-        pageOffset: startIdx + 1,
-        startPage: startIdx + 1,
-        endPage: endIdx + 1,
+      pwErr.code = isWrong ? 'PDF_PASSWORD_INVALID' : 'PDF_PASSWORD_REQUIRED';
+      pwErr.filename = file.name;
+      throw pwErr;
+    }
+    throw new Error(`Unable to open '${file.name}'. The file may be corrupted or not a valid PDF.`);
+  }
+
+  const totalPages = pdfDoc.numPages;
+  if (!totalPages) {
+    throw new Error(`'${file.name}' contains 0 pages.`);
+  }
+
+  const renderedPages = [];
+
+  for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+    if (onProgress) {
+      onProgress({
+        phase: 'rendering',
+        filename: file.name,
+        currentPage: pageNum,
         totalPages,
+        message: `Preparing page ${pageNum} of ${totalPages}...`,
       });
     }
-  }
 
-  return chunks;
-}
+    const page = await pdfDoc.getPage(pageNum);
 
-/**
- * Deduplicates only exact carry-over duplicate rows across an adjacent chunk boundary.
- */
-export function dedupeBoundaryRows(accumulated, chunkRows, boundaryPage) {
-  if (!accumulated.length || !chunkRows.length) return chunkRows;
-
-  const sig = (r) =>
-    JSON.stringify([
-      r.date ?? null,
-      (r.description || '').toLowerCase().replace(/[^a-z0-9]/g, ''),
-      r.amount ?? null,
-      r.type ?? null,
-      r.balance ?? null,
-    ]);
-
-  const tailSigs = new Set(
-    accumulated
-      .slice(-3)
-      .filter((r) => r.page === boundaryPage)
-      .map(sig)
-  );
-  if (!tailSigs.size) return chunkRows;
-
-  const out = [...chunkRows];
-  while (out.length && out[0].page === boundaryPage + 1 && tailSigs.has(sig(out[0]))) {
-    out.shift();
-  }
-  return out;
-}
-
-/**
- * Full-statement running balance check after merging client-side chunks:
- * previous_balance + credit - debit == current_balance (tolerance 0.02).
- */
-export function verifyMergedRunningBalances(rows) {
-  for (const r of rows) {
-    r.balance_mismatch = false;
-    r.balance_expected = null;
-    r.balance_diff = null;
-    r.balance_note = null;
-  }
-
-  if (rows.length < 2) {
-    return { checked_rows: 0, mismatch_count: 0, order: 'ascending' };
-  }
-
-  const signedDelta = (r) => {
-    if (r.amount === null || r.amount === undefined) return null;
-    if (r.type === 'credit' || r.type === 'income') return Number(r.amount);
-    if (r.type === 'debit' || r.type === 'expense') return -Number(r.amount);
-    return null;
-  };
-
-  let ascMatches = 0;
-  let descMatches = 0;
-  let descChecked = 0;
-
-  for (let i = 1; i < rows.length; i++) {
-    const prevBal = rows[i - 1].balance;
-    const currBal = rows[i].balance;
-    if (prevBal === null || prevBal === undefined || currBal === null || currBal === undefined) continue;
-
-    const dCurr = signedDelta(rows[i]);
-    if (dCurr !== null && Math.abs(prevBal + dCurr - currBal) <= BALANCE_TOLERANCE) {
-      ascMatches++;
-    }
-    const dPrev = signedDelta(rows[i - 1]);
-    if (dPrev !== null) {
-      descChecked++;
-      if (Math.abs(currBal + dPrev - prevBal) <= BALANCE_TOLERANCE) {
-        descMatches++;
+    // 1. Extract native text layer (if one exists)
+    let textLayer = '';
+    try {
+      const textContent = await page.getTextContent();
+      const lines = [];
+      let currentLine = [];
+      let lastY = null;
+      for (const item of textContent.items || []) {
+        if (!item || typeof item.str !== 'string') continue;
+        const str = item.str.trim();
+        if (!str) continue;
+        const y = Array.isArray(item.transform) ? Math.round(item.transform[5]) : null;
+        if (lastY !== null && y !== null && Math.abs(y - lastY) > 4) {
+          if (currentLine.length) lines.push(currentLine.join(' '));
+          currentLine = [str];
+        } else {
+          currentLine.push(str);
+        }
+        if (y !== null) lastY = y;
       }
+      if (currentLine.length) lines.push(currentLine.join(' '));
+      textLayer = lines.join('\n').trim();
+    } catch {
+      textLayer = '';
+    }
+
+    // 2. Render page to offscreen canvas at readable resolution (crisp numbers, small JPEG)
+    const baseViewport = page.getViewport({ scale: 1 });
+    const maxWidth = 1050;
+    const maxHeight = 1550;
+    const scale = Math.min(2.0, maxWidth / baseViewport.width, maxHeight / baseViewport.height);
+    const viewport = page.getViewport({ scale: Math.max(0.75, scale) });
+
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(viewport.width);
+    canvas.height = Math.round(viewport.height);
+    const ctx = canvas.getContext('2d', { alpha: false });
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    await page.render({ canvasContext: ctx, viewport }).promise;
+
+    let quality = 0.76;
+    let dataUrl = canvas.toDataURL('image/jpeg', quality);
+    let imageBase64 = dataUrl.slice(dataUrl.indexOf(',') + 1);
+
+    // Keep single page image well under 900 KB so 3-5 page batches stay safely under 4.5 MB
+    if (imageBase64.length > 900 * 1024) {
+      quality = 0.62;
+      dataUrl = canvas.toDataURL('image/jpeg', quality);
+      imageBase64 = dataUrl.slice(dataUrl.indexOf(',') + 1);
+    }
+
+    // Free canvas memory promptly on 50+ page PDFs
+    canvas.width = 0;
+    canvas.height = 0;
+    if (typeof page.cleanup === 'function') page.cleanup();
+
+    renderedPages.push({
+      page: pageNum,
+      mimeType: 'image/jpeg',
+      imageBase64,
+      textLayer,
+      approxBytes: imageBase64.length + textLayer.length + 256,
+    });
+  }
+
+  if (typeof pdfDoc.destroy === 'function') {
+    try {
+      await pdfDoc.destroy();
+    } catch {
+      // ignore cleanup error
     }
   }
 
-  const order = descChecked > 0 && descMatches > ascMatches ? 'descending' : 'ascending';
-  let checkedRows = 0;
-  let mismatchCount = 0;
-
-  const checkPair = (prevBal, currRow) => {
-    const currBal = currRow.balance;
-    const delta = signedDelta(currRow);
-    if (prevBal === null || prevBal === undefined || currBal === null || currBal === undefined || delta === null) {
-      return;
-    }
-    checkedRows++;
-    const expected = Math.round((prevBal + delta) * 100) / 100;
-    const diff = Math.round((currBal - expected) * 100) / 100;
-    currRow.balance_expected = expected;
-    currRow.balance_diff = diff;
-    if (Math.abs(diff) > BALANCE_TOLERANCE) {
-      mismatchCount++;
-      currRow.balance_mismatch = true;
-      const sign = delta >= 0 ? '+' : '-';
-      const diffStr = diff >= 0 ? `+${diff.toFixed(2)}` : diff.toFixed(2);
-      currRow.balance_note = `Balance mismatch: expected ${expected.toFixed(2)} (prev ${prevBal.toFixed(2)} ${sign} ${Math.abs(delta).toFixed(2)}), found ${currBal.toFixed(2)} (diff ${diffStr})`;
-    }
-  };
-
-  if (order === 'ascending') {
-    for (let i = 1; i < rows.length; i++) {
-      checkPair(rows[i - 1].balance, rows[i]);
-    }
-  } else {
-    for (let i = rows.length - 2; i >= 0; i--) {
-      checkPair(rows[i + 1].balance, rows[i]);
-    }
-  }
-
-  return { checked_rows: checkedRows, mismatch_count: mismatchCount, order };
+  return { totalPages, pages: renderedPages };
 }
+
+/**
+ * Compresses a standalone uploaded image file (JPG/PNG/WEBP/etc.) in the browser
+ * so large mobile photos stay crisp and comfortably under Vercel's 4.5 MB body cap.
+ */
+export async function compressImageFileForUpload(file, pageNum = 1) {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error(`Unable to decode image '${file.name}'.`));
+      el.src = objectUrl;
+    });
+
+    const maxDim = 1550;
+    const scale = Math.min(1, maxDim / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+    const width = Math.max(1, Math.round((img.naturalWidth || 1000) * scale));
+    const height = Math.max(1, Math.round((img.naturalHeight || 1000) * scale));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d', { alpha: false });
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, width, height);
+    ctx.drawImage(img, 0, 0, width, height);
+
+    let dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+    let imageBase64 = dataUrl.slice(dataUrl.indexOf(',') + 1);
+
+    if (imageBase64.length > 2.2 * 1024 * 1024) {
+      dataUrl = canvas.toDataURL('image/jpeg', 0.62);
+      imageBase64 = dataUrl.slice(dataUrl.indexOf(',') + 1);
+    }
+
+    canvas.width = 0;
+    canvas.height = 0;
+
+    return {
+      page: pageNum,
+      mimeType: 'image/jpeg',
+      imageBase64,
+      textLayer: '',
+      approxBytes: imageBase64.length + 256,
+    };
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+/**
+ * Packs rendered pages into batches of 3-5 pages (default 4) while guaranteeing every
+ * HTTP request JSON body stays strictly below VERCEL_SAFE_BATCH_BYTES (< 4.5 MB limit).
+ */
+export function createPageBatches(pages, { targetBatchSize = DEFAULT_PAGES_PER_BATCH, maxBatchBytes = VERCEL_SAFE_BATCH_BYTES } = {}) {
+  const cappedSize = Math.max(1, Math.min(MAX_PAGES_PER_BATCH, targetBatchSize));
+  const batches = [];
+  let current = [];
+  let currentBytes = 1024; // JSON envelope overhead
+
+  for (const page of pages) {
+    const pageBytes = page.approxBytes || ((page.imageBase64?.length || 0) + (page.textLayer?.length || 0) + 256);
+    if (
+      current.length > 0 &&
+      (current.length >= cappedSize || currentBytes + pageBytes > maxBatchBytes)
+    ) {
+      batches.push({
+        batchIndex: batches.length,
+        startPage: current[0].page,
+        endPage: current[current.length - 1].page,
+        pages: current,
+        approxBytes: currentBytes,
+      });
+      current = [];
+      currentBytes = 1024;
+    }
+    current.push(page);
+    currentBytes += pageBytes;
+  }
+
+  if (current.length > 0) {
+    batches.push({
+      batchIndex: batches.length,
+      startPage: current[0].page,
+      endPage: current[current.length - 1].page,
+      pages: current,
+      approxBytes: currentBytes,
+    });
+  }
+
+  return batches;
+}
+
+export { mergeAndAuditExtractedDocument, verifyMergedRunningBalances };

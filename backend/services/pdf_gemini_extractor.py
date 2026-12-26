@@ -72,7 +72,7 @@ class PDFExtractionError(Exception):
 def get_gemini_config() -> Tuple[str, str, int]:
     """Reads server-side Gemini configuration from environment variables."""
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    model = os.getenv("GEMINI_MODEL", "gemini-helium").strip() or "gemini-helium"
+    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
     try:
         chunk_pages = max(1, int(os.getenv("PDF_CHUNK_PAGES", str(DEFAULT_CHUNK_PAGES))))
     except ValueError:
@@ -590,3 +590,241 @@ class GeminiPDFExtractor:
             "transactions": all_rows,
             "balance_audit": balance_audit,
         }
+
+    @classmethod
+    def extract_multimodal_page_batch(
+        cls,
+        filename: str,
+        pages: List[Dict[str, Any]],
+        client: Optional[genai.Client] = None,
+    ) -> Dict[str, Any]:
+        """Extracts transactions, statement totals, and page summaries from rendered page images + optional text layers."""
+        import base64
+
+        api_key, model, _ = get_gemini_config()
+        if client is None:
+            if not api_key:
+                raise PDFExtractionError(
+                    "Server-side GEMINI_API_KEY is not configured yet. Set GEMINI_API_KEY in server environment variables.",
+                    code="GEMINI_API_KEY_MISSING",
+                    status_code=503,
+                )
+            client = genai.Client(api_key=api_key)
+
+        if not pages:
+            raise PDFExtractionError("No pages were included in this batch.", code="NO_PAGES", status_code=400)
+
+        page_nums = [max(1, int(p.get("page") or idx + 1)) for idx, p in enumerate(pages)]
+        parts: List[Any] = []
+        for idx, p in enumerate(pages):
+            pnum = page_nums[idx]
+            text_layer = (p.get("textLayer") or "").strip()
+            header = (
+                f"=== PAGE {pnum} ===\n[Embedded PDF Text Layer for Page {pnum}]:\n{text_layer[:6000]}"
+                if text_layer
+                else f"=== PAGE {pnum} ===\n[No embedded text layer on Page {pnum} — read directly from the image below]"
+            )
+            parts.append(types.Part.from_text(text=header))
+            b64 = str(p.get("imageBase64") or "").strip()
+            if b64.startswith("data:") and "," in b64:
+                b64 = b64.split(",", 1)[1]
+            mime = str(p.get("mimeType") or "image/jpeg").lower()
+            if mime == "image/jpg":
+                mime = "image/jpeg"
+            parts.append(types.Part.from_bytes(data=base64.b64decode(b64), mime_type=mime))
+
+        prompt = (
+            f'You are a multimodal financial document understanding engine analyzing "{filename}". '
+            f"You are given page number(s) {page_nums}. Extract EVERY individual transaction visible across bank statements, "
+            "payment app screenshots, scanned/tilted photos, receipts, and multi-column tables without hardcoded templates. "
+            "NEVER invent missing values — return null for anything unreadable or any date missing a year (put printed text in date_raw). "
+            "Put printed summary totals (like monthly Spent/Received totals) in statement_totals, NOT transactions. "
+            "Return ONLY valid JSON."
+        )
+        parts.append(types.Part.from_text(text=prompt))
+
+        schema = types.Schema(
+            type=types.Type.OBJECT,
+            properties={
+                "transactions": types.Schema(
+                    type=types.Type.ARRAY,
+                    items=types.Schema(
+                        type=types.Type.OBJECT,
+                        properties={
+                            "date": types.Schema(type=types.Type.STRING, nullable=True),
+                            "date_raw": types.Schema(type=types.Type.STRING, nullable=True),
+                            "payee": types.Schema(type=types.Type.STRING, nullable=True),
+                            "amount": types.Schema(type=types.Type.NUMBER, nullable=True),
+                            "type": types.Schema(type=types.Type.STRING, enum=["debit", "credit"], nullable=True),
+                            "category": types.Schema(type=types.Type.STRING, enum=ALLOWED_CATEGORIES, nullable=True),
+                            "balance": types.Schema(type=types.Type.NUMBER, nullable=True),
+                            "page": types.Schema(type=types.Type.INTEGER),
+                            "confidence": types.Schema(type=types.Type.NUMBER),
+                            "is_partial_top": types.Schema(type=types.Type.BOOLEAN),
+                            "is_partial_bottom": types.Schema(type=types.Type.BOOLEAN),
+                            "notes": types.Schema(type=types.Type.STRING, nullable=True),
+                        },
+                        required=[
+                            "date", "date_raw", "payee", "amount", "type", "category",
+                            "balance", "page", "confidence", "is_partial_top", "is_partial_bottom", "notes",
+                        ],
+                    ),
+                ),
+                "statement_totals": types.Schema(
+                    type=types.Type.ARRAY,
+                    items=types.Schema(
+                        type=types.Type.OBJECT,
+                        properties={
+                            "label": types.Schema(type=types.Type.STRING),
+                            "month": types.Schema(type=types.Type.STRING, nullable=True),
+                            "total_debit": types.Schema(type=types.Type.NUMBER, nullable=True),
+                            "total_credit": types.Schema(type=types.Type.NUMBER, nullable=True),
+                            "net_total": types.Schema(type=types.Type.NUMBER, nullable=True),
+                            "page": types.Schema(type=types.Type.INTEGER),
+                        },
+                        required=["label", "month", "total_debit", "total_credit", "net_total", "page"],
+                    ),
+                ),
+                "page_summaries": types.Schema(
+                    type=types.Type.ARRAY,
+                    items=types.Schema(
+                        type=types.Type.OBJECT,
+                        properties={
+                            "page": types.Schema(type=types.Type.INTEGER),
+                            "summary": types.Schema(type=types.Type.STRING),
+                        },
+                        required=["page", "summary"],
+                    ),
+                ),
+            },
+            required=["transactions", "statement_totals", "page_summaries"],
+        )
+
+        try:
+            response = client.models.generate_content(
+                model=model,
+                contents=[types.Content(role="user", parts=parts)],
+                config=types.GenerateContentConfig(
+                    temperature=0,
+                    response_mime_type="application/json",
+                    response_schema=schema,
+                ),
+            )
+            parsed = json.loads((response.text or "").strip())
+        except Exception as exc:
+            raise PDFExtractionError(f"Vision extraction failed: {str(exc)[:240]}", code="GEMINI_API_ERROR", status_code=502) from exc
+
+        txs = []
+        credit_paise = 0
+        debit_paise = 0
+        for raw in (parsed.get("transactions") or []):
+            if not isinstance(raw, dict):
+                continue
+            raw_date = raw.get("date")
+            date_raw = str(raw.get("date_raw")).strip() if raw.get("date_raw") else None
+            clean_date = raw_date.strip() if isinstance(raw_date, str) and re.match(r"^\d{4}-\d{2}-\d{2}$", raw_date.strip()) else None
+            if clean_date and date_raw and not re.search(r"\b(?:19|20)\d{2}\b", date_raw):
+                clean_date = None
+            payee = re.sub(r"\s+", " ", str(raw.get("payee") or "")).strip() or None
+            amt = _safe_float(raw.get("amount"))
+            amt = abs(amt) if amt not in (None, 0) else None
+            t_raw = str(raw.get("type") or "").strip().lower()
+            clean_type = "credit" if t_raw in ("credit", "cr", "income") else ("debit" if t_raw in ("debit", "dr", "expense") else None)
+            if payee is None and amt is None:
+                continue
+            conf = float(raw.get("confidence") if isinstance(raw.get("confidence"), (int, float)) else 0.7)
+            conf = max(0.0, min(1.0, round(conf, 2)))
+            p_num = int(raw.get("page")) if isinstance(raw.get("page"), (int, float)) else page_nums[0]
+            if p_num not in page_nums:
+                p_num = page_nums[0]
+            if amt is not None:
+                paise = round(amt * 100)
+                if clean_type == "credit":
+                    credit_paise += paise
+                elif clean_type == "debit":
+                    debit_paise += paise
+            year_missing = clean_date is None and bool(date_raw)
+            txs.append({
+                "date": clean_date,
+                "date_raw": date_raw,
+                "year_missing": year_missing,
+                "payee": payee,
+                "description": payee,
+                "amount": amt,
+                "type": clean_type,
+                "balance": _safe_float(raw.get("balance")),
+                "category": raw.get("category") if raw.get("category") in ALLOWED_CATEGORIES else None,
+                "page": p_num,
+                "confidence": conf,
+                "is_partial_top": bool(raw.get("is_partial_top")),
+                "is_partial_bottom": bool(raw.get("is_partial_bottom")),
+                "notes": raw.get("notes") or None,
+                "needs_review": (clean_date is None or payee is None or amt is None or clean_type is None or conf < 0.75),
+                "review_reasons": [],
+            })
+
+        return {
+            "status": "SUCCESS",
+            "model": model,
+            "filename": filename,
+            "pages_processed": page_nums,
+            "total_extracted": len(txs),
+            "total_inflow": credit_paise / 100.0,
+            "total_outflow": debit_paise / 100.0,
+            "net_impact": (credit_paise - debit_paise) / 100.0,
+            "transactions": txs,
+            "statement_totals": parsed.get("statement_totals") or [],
+            "page_summaries": parsed.get("page_summaries") or [],
+        }
+
+    @classmethod
+    def ask_document_question(cls, payload: Dict[str, Any], client: Optional[genai.Client] = None) -> Dict[str, Any]:
+        """Answers a question about an extracted document using code-calculated totals and page citations."""
+        api_key, model, _ = get_gemini_config()
+        if client is None:
+            if not api_key:
+                raise PDFExtractionError(
+                    "Server-side GEMINI_API_KEY is not configured.",
+                    code="GEMINI_API_KEY_MISSING",
+                    status_code=503,
+                )
+            client = genai.Client(api_key=api_key)
+
+        question = str(payload.get("question") or "").strip()
+        if not question:
+            raise PDFExtractionError("Please enter a question.", code="EMPTY_QUESTION", status_code=400)
+
+        txs = payload.get("transactions") or []
+        debit_paise = sum(round(float(t["amount"]) * 100) for t in txs if t.get("amount") is not None and t.get("type") in ("debit", "expense"))
+        credit_paise = sum(round(float(t["amount"]) * 100) for t in txs if t.get("amount") is not None and t.get("type") in ("credit", "income"))
+
+        context = {
+            "filename": payload.get("filename") or "Uploaded Document",
+            "code_totals": {
+                "count": len(txs),
+                "total_debit": debit_paise / 100.0,
+                "total_credit": credit_paise / 100.0,
+                "net_flow": (credit_paise - debit_paise) / 100.0,
+            },
+            "statement_totals": payload.get("statement_totals") or [],
+            "period_checks": payload.get("period_checks") or [],
+            "page_summaries": payload.get("page_summaries") or [],
+            "transactions": [
+                {"p": t.get("page"), "d": t.get("date") or t.get("date_raw"), "payee": t.get("payee") or t.get("description"), "amt": t.get("amount"), "type": t.get("type"), "cat": t.get("category")}
+                for t in txs[:600]
+            ],
+        }
+
+        prompt = (
+            "Answer the user's question strictly using this document context. "
+            "ALWAYS cite exact page numbers like (p. 3) or (p. 13, p. 53). Never invent missing years or amounts.\n\n"
+            f"DOCUMENT CONTEXT:\n{json.dumps(context)}\n\nQUESTION:\n{question}"
+        )
+
+        try:
+            response = client.models.generate_content(model=model, contents=prompt)
+            answer = (response.text or "").strip()
+            citations = sorted({int(m) for m in re.findall(r"\b(?:p\.|pg\.?|page)\s*(\d+)\b", answer, flags=re.IGNORECASE)})
+            return {"status": "SUCCESS", "answer": answer, "citations": citations, "model": model}
+        except Exception as exc:
+            raise PDFExtractionError(f"Document Q&A failed: {str(exc)[:220]}", code="DOCUMENT_QA_ERROR", status_code=502) from exc

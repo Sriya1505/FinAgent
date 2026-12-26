@@ -1,8 +1,11 @@
 import { supabaseAuth, isSupabaseConfigured } from './supabase';
 import {
-  splitLargePdfForUpload,
-  dedupeBoundaryRows,
-  verifyMergedRunningBalances,
+  isPdfFile,
+  isImageFile,
+  renderPdfToMultimodalPages,
+  compressImageFileForUpload,
+  createPageBatches,
+  mergeAndAuditExtractedDocument,
 } from './pdfPipeline';
 
 const BASE_URL = '/api';
@@ -1367,6 +1370,143 @@ export const api = {
     });
   },
 
+  _formatFriendlyUploadError(status, rawText, parsedData) {
+    const trimmed = rawText ? String(rawText).trim() : '';
+    const code = parsedData?.code || null;
+
+    if (code === 'GEMINI_API_KEY_MISSING' || code === 'GEMINI_AUTH_ERROR') {
+      return {
+        code,
+        retryable: false,
+        message:
+          parsedData?.detail ||
+          'AI document reading is not configured on the server yet. Please add GEMINI_API_KEY in Vercel Environment Variables and redeploy.',
+      };
+    }
+
+    if (
+      status === 404 ||
+      trimmed.includes('NOT_FOUND') ||
+      trimmed.includes('The page could not be found') ||
+      trimmed.startsWith('<!doctype html') ||
+      trimmed.startsWith('<!DOCTYPE html') ||
+      trimmed.startsWith('<html')
+    ) {
+      return {
+        code: 'EXTRACTION_ENDPOINT_UNAVAILABLE',
+        retryable: false,
+        message:
+          'The document extraction service (/api/documents/parse) could not be reached on this deployment. Please redeploy the app or start the local backend.',
+      };
+    }
+
+    if (status === 413 || code === 'PAYLOAD_TOO_LARGE') {
+      return {
+        code: 'PAYLOAD_TOO_LARGE',
+        retryable: false,
+        message:
+          'This page batch was larger than the server upload limit (4.5 MB). Try uploading fewer pages or re-running extraction.',
+      };
+    }
+
+    if (status === 429 || code === 'GEMINI_RATE_LIMIT') {
+      return {
+        code: 'GEMINI_RATE_LIMIT',
+        retryable: true,
+        message: 'The AI vision service is temporarily rate-limited. Retrying automatically...',
+      };
+    }
+
+    if (status === 504 || code === 'GEMINI_TIMEOUT') {
+      return {
+        code: 'GEMINI_TIMEOUT',
+        retryable: true,
+        message: 'This page batch timed out while reading. Retrying automatically...',
+      };
+    }
+
+    if (status >= 500) {
+      return {
+        code: code || `HTTP_${status}`,
+        retryable: true,
+        message:
+          (parsedData && (parsedData.detail || parsedData.message)) ||
+          'The document extraction server encountered a temporary error. Please retry.',
+      };
+    }
+
+    return {
+      code: code || `HTTP_${status}`,
+      retryable: false,
+      message:
+        (parsedData && (parsedData.detail || parsedData.message)) ||
+        `Unable to process this document (status ${status}).`,
+    };
+  },
+
+  async _postJsonWithRetry(url, payload, { maxRetries = 2, onRetry = null } = {}) {
+    const token = this.getToken();
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+
+    let lastError = null;
+    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload),
+        });
+
+        const contentType = (res.headers && res.headers.get('content-type')) || '';
+        const text = await res.text();
+        const trimmed = text ? text.trim() : '';
+
+        let data = null;
+        if (trimmed && !contentType.includes('text/html')) {
+          try {
+            data = JSON.parse(trimmed);
+          } catch {
+            data = null;
+          }
+        }
+
+        if (!res.ok || contentType.includes('text/html') || !data) {
+          const friendly = this._formatFriendlyUploadError(res.status, trimmed, data);
+          const err = new Error(friendly.message);
+          err.status = res.status;
+          err.code = friendly.code;
+          err.retryable = friendly.retryable;
+          throw err;
+        }
+
+        return data;
+      } catch (err) {
+        lastError = err;
+        const isNetworkErr =
+          err?.name === 'TypeError' ||
+          String(err?.message || '').toLowerCase().includes('failed to fetch') ||
+          String(err?.message || '').toLowerCase().includes('network');
+        const shouldRetry = attempt < maxRetries && (err?.retryable || isNetworkErr);
+        if (!shouldRetry) {
+          if (isNetworkErr) {
+            const netErr = new Error(
+              'Network interruption while contacting the document reader. Check your connection and retry.'
+            );
+            netErr.code = 'NETWORK_ERROR';
+            netErr.retryable = true;
+            throw netErr;
+          }
+          throw err;
+        }
+        const delayMs = 1500 * Math.pow(2, attempt);
+        if (onRetry) onRetry(attempt + 1, maxRetries, err.message);
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
+      }
+    }
+    throw lastError;
+  },
+
   async _uploadDocumentRequest(formData) {
     const token = this.getToken();
     const headers = {};
@@ -1383,7 +1523,7 @@ export const api = {
       });
     } catch {
       const err = new Error(
-        'Document extraction server is unreachable. Start the FastAPI backend or deploy /api/documents/parse with GEMINI_API_KEY configured server-side.'
+        'Could not reach the document extraction service. Please check your connection or server deployment.'
       );
       err.code = 'EXTRACTION_SERVER_UNREACHABLE';
       throw err;
@@ -1393,48 +1533,137 @@ export const api = {
     const text = await res.text();
     const trimmed = text ? text.trim() : '';
 
-    if (
-      contentType.includes('text/html') ||
-      trimmed.startsWith('<!doctype html>') ||
-      trimmed.startsWith('<!DOCTYPE html>') ||
-      trimmed.startsWith('<html')
-    ) {
-      const err = new Error(
-        'Document extraction endpoint (/api/documents/parse) is not available on this host. Ensure the backend or Vercel serverless function is deployed with GEMINI_API_KEY.'
-      );
-      err.code = 'EXTRACTION_ENDPOINT_UNAVAILABLE';
-      throw err;
-    }
-
     let data = null;
-    if (trimmed) {
+    if (trimmed && !contentType.includes('text/html')) {
       try {
         data = JSON.parse(trimmed);
       } catch {
-        data = { detail: trimmed.slice(0, 300) };
+        data = null;
       }
     }
 
-    if (!res.ok) {
-      const detail =
-        (data && (data.detail || data.message)) ||
-        (res.status === 413
-          ? 'The uploaded file exceeds the server request size limit.'
-          : `Extraction failed with HTTP ${res.status}.`);
-      const err = new Error(detail);
+    if (!res.ok || contentType.includes('text/html')) {
+      const friendly = this._formatFriendlyUploadError(res.status, trimmed, data);
+      const err = new Error(friendly.message);
       err.status = res.status;
-      err.code = (data && data.code) || `HTTP_${res.status}`;
+      err.code = friendly.code;
       err.filename = data && data.filename;
       throw err;
     }
 
     if (!data || !Array.isArray(data.transactions)) {
-      const err = new Error('Extraction server returned an invalid response payload.');
+      const err = new Error('The document reader returned an unexpected response format. Please try again.');
       err.code = 'INVALID_EXTRACTION_RESPONSE';
       throw err;
     }
 
     return data;
+  },
+
+  async _runMultimodalBatches({ filename, totalPages, batches, onProgress = null }) {
+    const rawTransactions = [];
+    const statementTotals = [];
+    const pageSummaries = [];
+    const skippedPages = [];
+    const failedBatches = [];
+    let modelUsed = null;
+    let processedPagesCount = 0;
+
+    for (let idx = 0; idx < batches.length; idx++) {
+      const batch = batches[idx];
+      if (onProgress) {
+        onProgress({
+          phase: 'extracting',
+          filename,
+          currentBatch: idx + 1,
+          totalBatches: batches.length,
+          startPage: batch.startPage,
+          endPage: batch.endPage,
+          currentPage: batch.endPage,
+          totalPages,
+          extractedSoFar: rawTransactions.length,
+          message:
+            totalPages > 1
+              ? `Reading pages ${batch.startPage}–${batch.endPage} of ${totalPages} (Batch ${idx + 1}/${batches.length})...`
+              : `Reading ${filename} with AI Vision...`,
+        });
+      }
+
+      try {
+        const batchRes = await this._postJsonWithRetry(
+          `${BASE_URL}/documents/parse`,
+          {
+            filename,
+            total_pages: totalPages,
+            pages: batch.pages.map((p) => ({
+              page: p.page,
+              mimeType: p.mimeType,
+              imageBase64: p.imageBase64,
+              textLayer: p.textLayer || '',
+            })),
+          },
+          {
+            maxRetries: 2,
+            onRetry: (retryNum, maxRetries, reason) => {
+              if (onProgress) {
+                onProgress({
+                  phase: 'retrying',
+                  filename,
+                  currentBatch: idx + 1,
+                  totalBatches: batches.length,
+                  startPage: batch.startPage,
+                  endPage: batch.endPage,
+                  currentPage: batch.startPage,
+                  totalPages,
+                  extractedSoFar: rawTransactions.length,
+                  message: `Retrying pages ${batch.startPage}–${batch.endPage} (attempt ${retryNum}/${maxRetries}): ${reason}`,
+                });
+              }
+            },
+          }
+        );
+
+        if (!modelUsed && batchRes.model) modelUsed = batchRes.model;
+        if (Array.isArray(batchRes.transactions)) rawTransactions.push(...batchRes.transactions);
+        if (Array.isArray(batchRes.statement_totals)) statementTotals.push(...batchRes.statement_totals);
+        if (Array.isArray(batchRes.page_summaries)) pageSummaries.push(...batchRes.page_summaries);
+        processedPagesCount += batch.pages.length;
+      } catch (batchErr) {
+        // Fatal configuration/endpoint errors stop immediately instead of repeating 15 times
+        if (
+          batchErr?.code === 'GEMINI_API_KEY_MISSING' ||
+          batchErr?.code === 'GEMINI_AUTH_ERROR' ||
+          batchErr?.code === 'EXTRACTION_ENDPOINT_UNAVAILABLE'
+        ) {
+          throw batchErr;
+        }
+        // Keep all successful results and record skipped pages for retry
+        const pageNums = batch.pages.map((p) => p.page);
+        for (const pNum of pageNums) {
+          skippedPages.push({
+            page: pNum,
+            filename,
+            reason: batchErr?.message || 'Batch extraction failed after retries.',
+          });
+        }
+        failedBatches.push({
+          filename,
+          totalPages,
+          batch,
+          reason: batchErr?.message || 'Batch extraction failed after retries.',
+        });
+      }
+    }
+
+    return {
+      rawTransactions,
+      statementTotals,
+      pageSummaries,
+      skippedPages,
+      failedBatches,
+      modelUsed,
+      processedPagesCount,
+    };
   },
 
   async parseFinancialDocuments(files, options = {}) {
@@ -1444,124 +1673,228 @@ export const api = {
       throw new Error('Please select at least one document to extract.');
     }
 
-    const allTransactions = [];
+    const currentUser = this.getCurrentUser();
+    const userId = currentUser ? currentUser.user_id : 0;
+    const existingLedger = getStoredUserRecords(userId, 'transactions', []);
+
+    const allRawTransactions = [];
+    const allStatementTotals = [];
+    const allPageSummaries = [];
+    const allSkippedPages = [];
+    const allFailedBatches = [];
     const fileSummaries = [];
-    let totalCheckedBalances = 0;
-    let totalBalanceMismatches = 0;
 
     for (const file of fileList) {
-      // Automatically chunk PDFs > 3.5 MB so uploads never hit Vercel's 4.5 MB request size cap
-      const largeChunks = await splitLargePdfForUpload(file);
+      if (isPdfFile(file)) {
+        // Render PDF pages to compressed images + embedded text layer in browser via pdf.js
+        const { totalPages, pages } = await renderPdfToMultimodalPages(file, {
+          password,
+          onProgress,
+        });
+        const batches = createPageBatches(pages);
+        const batchRun = await this._runMultimodalBatches({
+          filename: file.name,
+          totalPages,
+          batches,
+          onProgress,
+        });
 
-      if (largeChunks && largeChunks.length > 0) {
-        const mergedFileRows = [];
-        let modelUsed = null;
-        const totalPages = largeChunks[0].totalPages;
-
-        for (let idx = 0; idx < largeChunks.length; idx++) {
-          const chunk = largeChunks[idx];
-          if (onProgress) {
-            onProgress({
-              filename: file.name,
-              currentChunk: idx + 1,
-              totalChunks: largeChunks.length,
-              startPage: chunk.startPage,
-              endPage: chunk.endPage,
-              totalPages,
-            });
-          }
-
-          const fd = new FormData();
-          fd.append('files', chunk.file);
-          fd.append('page_offset', String(chunk.pageOffset));
-          fd.append('skip_balance_check', 'true');
-          if (password) fd.append('password', password);
-
-          const chunkRes = await this._uploadDocumentRequest(fd);
-          if (!modelUsed && chunkRes.file_summaries && chunkRes.file_summaries[0]) {
-            modelUsed = chunkRes.file_summaries[0].model || null;
-          }
-
-          let rows = chunkRes.transactions || [];
-          if (mergedFileRows.length > 0) {
-            rows = dedupeBoundaryRows(mergedFileRows, rows, chunk.startPage - 1);
-          }
-          mergedFileRows.push(...rows);
-        }
-
-        const audit = verifyMergedRunningBalances(mergedFileRows);
-        totalCheckedBalances += audit.checked_rows;
-        totalBalanceMismatches += audit.mismatch_count;
-
-        const inflow = mergedFileRows
-          .filter((t) => (t.type === 'credit' || t.type === 'income') && t.amount !== null)
-          .reduce((acc, t) => acc + Number(t.amount), 0);
-        const outflow = mergedFileRows
-          .filter((t) => (t.type === 'debit' || t.type === 'expense') && t.amount !== null)
-          .reduce((acc, t) => acc + Number(t.amount), 0);
+        allRawTransactions.push(...batchRun.rawTransactions);
+        allStatementTotals.push(...batchRun.statementTotals);
+        allPageSummaries.push(...batchRun.pageSummaries);
+        allSkippedPages.push(...batchRun.skippedPages);
+        allFailedBatches.push(...batchRun.failedBatches);
 
         fileSummaries.push({
           filename: file.name,
           format: 'PDF',
           file_size_kb: Math.round((file.size / 1024) * 10) / 10,
           total_pages: totalPages,
-          chunks_processed: largeChunks.length,
-          model: modelUsed,
-          balance_audit: audit,
-          transactions_count: mergedFileRows.length,
-          inflow: Math.round(inflow * 100) / 100,
-          outflow: Math.round(outflow * 100) / 100,
+          pages_processed: batchRun.processedPagesCount,
+          pages_skipped: batchRun.skippedPages.length,
+          batches_total: batches.length,
+          model: batchRun.modelUsed,
         });
-        allTransactions.push(...mergedFileRows);
-      } else {
+      } else if (isImageFile(file)) {
         if (onProgress) {
           onProgress({
+            phase: 'rendering',
             filename: file.name,
-            currentChunk: 1,
-            totalChunks: 1,
+            currentPage: 1,
+            totalPages: 1,
+            message: `Optimizing image ${file.name}...`,
+          });
+        }
+        const compressed = await compressImageFileForUpload(file, 1);
+        const batches = createPageBatches([compressed]);
+        const batchRun = await this._runMultimodalBatches({
+          filename: file.name,
+          totalPages: 1,
+          batches,
+          onProgress,
+        });
+
+        allRawTransactions.push(...batchRun.rawTransactions);
+        allStatementTotals.push(...batchRun.statementTotals);
+        allPageSummaries.push(...batchRun.pageSummaries);
+        allSkippedPages.push(...batchRun.skippedPages);
+        allFailedBatches.push(...batchRun.failedBatches);
+
+        fileSummaries.push({
+          filename: file.name,
+          format: file.name.split('.').pop().toUpperCase(),
+          file_size_kb: Math.round((file.size / 1024) * 10) / 10,
+          total_pages: 1,
+          pages_processed: batchRun.processedPagesCount,
+          pages_skipped: batchRun.skippedPages.length,
+          batches_total: 1,
+          model: batchRun.modelUsed,
+        });
+      } else {
+        // Non-PDF/non-image structured files (CSV, XLSX, DOCX, JSON, etc.)
+        if (onProgress) {
+          onProgress({
+            phase: 'extracting',
+            filename: file.name,
+            currentPage: 1,
+            totalPages: 1,
+            message: `Parsing ${file.name}...`,
           });
         }
         const fd = new FormData();
         fd.append('files', file);
         if (password) fd.append('password', password);
-
         const res = await this._uploadDocumentRequest(fd);
-        if (Array.isArray(res.file_summaries)) {
-          fileSummaries.push(...res.file_summaries);
-        }
-        if (res.balance_audit) {
-          totalCheckedBalances += Number(res.balance_audit.checked_rows || 0);
-          totalBalanceMismatches += Number(res.balance_audit.mismatch_count || 0);
-        }
-        allTransactions.push(...(res.transactions || []));
+        if (Array.isArray(res.file_summaries)) fileSummaries.push(...res.file_summaries);
+        if (Array.isArray(res.transactions)) allRawTransactions.push(...res.transactions);
+        if (Array.isArray(res.statement_totals)) allStatementTotals.push(...res.statement_totals);
+        if (Array.isArray(res.page_summaries)) allPageSummaries.push(...res.page_summaries);
       }
     }
 
-    const totalInflow = Math.round(
-      allTransactions
-        .filter((t) => (t.type === 'credit' || t.type === 'income') && t.amount !== null)
-        .reduce((acc, t) => acc + Number(t.amount), 0) * 100
-    ) / 100;
-    const totalOutflow = Math.round(
-      allTransactions
-        .filter((t) => (t.type === 'debit' || t.type === 'expense') && t.amount !== null)
-        .reduce((acc, t) => acc + Number(t.amount), 0) * 100
-    ) / 100;
+    // If every single batch failed with zero recovered rows, surface a clear error
+    if (allRawTransactions.length === 0 && allFailedBatches.length > 0) {
+      const err = new Error(
+        `All pages failed to extract: ${allFailedBatches[0].reason || 'Please try again.'}`
+      );
+      err.code = 'ALL_BATCHES_FAILED';
+      throw err;
+    }
+
+    // Deterministic merge, split-row stitching, overlap dedup, doubtful duplicate flagging, & code totals
+    const audited = mergeAndAuditExtractedDocument({
+      rawTransactions: allRawTransactions,
+      statementTotals: allStatementTotals,
+      pageSummaries: allPageSummaries,
+      skippedPages: allSkippedPages,
+      existingLedger,
+    });
 
     return {
-      status: 'SUCCESS',
+      status: allSkippedPages.length > 0 ? 'PARTIAL_SUCCESS' : 'SUCCESS',
       files_processed: fileSummaries.length || fileList.length,
       file_summaries: fileSummaries,
-      total_extracted: allTransactions.length,
-      total_inflow: totalInflow,
-      total_outflow: totalOutflow,
-      net_impact: Math.round((totalInflow - totalOutflow) * 100) / 100,
-      balance_audit: {
-        checked_rows: totalCheckedBalances,
-        mismatch_count: totalBalanceMismatches,
-      },
-      transactions: allTransactions,
+      total_extracted: audited.transactions.length,
+      total_inflow: audited.total_inflow,
+      total_outflow: audited.total_outflow,
+      net_impact: audited.net_impact,
+      needs_review_count: audited.needs_review_count,
+      unreadable_fields_count: audited.unreadable_fields_count,
+      stitched_split_rows: audited.stitched_split_rows,
+      overlap_duplicates_removed: audited.overlap_duplicates_removed,
+      removed_overlaps: audited.removed_overlaps,
+      doubtful_duplicates_flagged: audited.doubtful_duplicates_flagged,
+      period_totals: audited.period_totals,
+      period_checks: audited.period_checks,
+      statement_totals: audited.statement_totals,
+      page_summaries: audited.page_summaries,
+      balance_audit: audited.balance_audit,
+      skipped_pages: allSkippedPages,
+      failed_batches: allFailedBatches,
+      raw_transactions: allRawTransactions,
+      transactions: audited.transactions,
     };
+  },
+
+  async retrySkippedDocumentBatches(previousResult, { onProgress = null } = {}) {
+    const failedBatches = Array.isArray(previousResult?.failed_batches) ? previousResult.failed_batches : [];
+    if (failedBatches.length === 0) return previousResult;
+
+    const currentUser = this.getCurrentUser();
+    const userId = currentUser ? currentUser.user_id : 0;
+    const existingLedger = getStoredUserRecords(userId, 'transactions', []);
+
+    const recoveredTransactions = [...(previousResult.raw_transactions || previousResult.transactions || [])];
+    const recoveredTotals = [...(previousResult.statement_totals || [])];
+    const recoveredSummaries = [...(previousResult.page_summaries || [])];
+    const stillSkipped = [];
+    const stillFailed = [];
+
+    for (let i = 0; i < failedBatches.length; i++) {
+      const fb = failedBatches[i];
+      const run = await this._runMultimodalBatches({
+        filename: fb.filename,
+        totalPages: fb.totalPages,
+        batches: [fb.batch],
+        onProgress,
+      });
+      recoveredTransactions.push(...run.rawTransactions);
+      recoveredTotals.push(...run.statementTotals);
+      recoveredSummaries.push(...run.pageSummaries);
+      stillSkipped.push(...run.skippedPages);
+      stillFailed.push(...run.failedBatches);
+    }
+
+    const audited = mergeAndAuditExtractedDocument({
+      rawTransactions: recoveredTransactions,
+      statementTotals: recoveredTotals,
+      pageSummaries: recoveredSummaries,
+      skippedPages: stillSkipped,
+      existingLedger,
+    });
+
+    return {
+      ...previousResult,
+      status: stillSkipped.length > 0 ? 'PARTIAL_SUCCESS' : 'SUCCESS',
+      total_extracted: audited.transactions.length,
+      total_inflow: audited.total_inflow,
+      total_outflow: audited.total_outflow,
+      net_impact: audited.net_impact,
+      needs_review_count: audited.needs_review_count,
+      unreadable_fields_count: audited.unreadable_fields_count,
+      stitched_split_rows: audited.stitched_split_rows,
+      overlap_duplicates_removed: audited.overlap_duplicates_removed,
+      removed_overlaps: audited.removed_overlaps,
+      doubtful_duplicates_flagged: audited.doubtful_duplicates_flagged,
+      period_totals: audited.period_totals,
+      period_checks: audited.period_checks,
+      statement_totals: audited.statement_totals,
+      page_summaries: audited.page_summaries,
+      balance_audit: audited.balance_audit,
+      skipped_pages: stillSkipped,
+      failed_batches: stillFailed,
+      raw_transactions: recoveredTransactions,
+      transactions: audited.transactions,
+    };
+  },
+
+  async askDocumentQuestion({ question, history = [], extractedData, transactions = [] }) {
+    const filename =
+      extractedData?.file_summaries?.[0]?.filename || 'Uploaded Financial Document';
+    return await this._postJsonWithRetry(
+      `${BASE_URL}/documents/ask`,
+      {
+        question,
+        history,
+        filename,
+        transactions,
+        statement_totals: extractedData?.statement_totals || [],
+        page_summaries: extractedData?.page_summaries || [],
+        period_checks: extractedData?.period_checks || [],
+        skipped_pages: extractedData?.skipped_pages || [],
+      },
+      { maxRetries: 1 }
+    );
   },
 
   async confirmImportTransactions(transactions) {

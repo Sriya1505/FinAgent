@@ -19,7 +19,7 @@ EMAIL_REGEX = re.compile(r"^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$")
 PASSWORD_LETTER_REGEX = re.compile(r"[A-Za-z]")
 PASSWORD_NUM_OR_SPEC_REGEX = re.compile(r"[\d\W_]")
 
-from fastapi import FastAPI, HTTPException, UploadFile, File, Form, Query, Header, Depends
+from fastapi import FastAPI, HTTPException, UploadFile, File, Form, Query, Header, Depends, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse, JSONResponse
 from pydantic import BaseModel, Field
@@ -31,7 +31,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from database import get_db_connection, init_db
 from services.finance_engine import FinancialEngine
 from services.document_parser import DocumentParser
-from services.pdf_gemini_extractor import PDFLockedError, PDFExtractionError
+from services.pdf_gemini_extractor import PDFLockedError, PDFExtractionError, GeminiPDFExtractor
 from services.finny_brain import FinnyBrain
 from services.auth_service import (
     hash_password,
@@ -716,18 +716,42 @@ def upload_transactions_csv(file: UploadFile = File(...), user_id: int = Depends
 # ==========================================
 
 @app.post("/api/documents/parse")
-def parse_financial_documents(
-    files: List[UploadFile] = File(...),
-    password: Optional[str] = Form(None),
-    page_offset: int = Form(1),
-    skip_balance_check: bool = Form(False),
+async def parse_financial_documents(
+    request: Request,
     user_id: int = Depends(get_current_user_id),
 ):
     """
-    Intelligent multi-format financial document processor.
-    PDFs are extracted directly via Google Gemini (official google-genai SDK) with strict JSON schema,
-    page chunking, running-balance verification, and in-memory locked PDF decryption (password never stored).
+    Multimodal financial document processor.
+    Accepts either:
+      1) application/json multimodal page batches ({ filename, pages: [{ page, mimeType, imageBase64, textLayer }] })
+      2) multipart/form-data file uploads (PDFs, images, spreadsheets, structured exports).
     """
+    content_type = (request.headers.get("content-type") or "").lower()
+
+    if "application/json" in content_type:
+        try:
+            body = await request.json()
+            return GeminiPDFExtractor.extract_multimodal_page_batch(
+                filename=str(body.get("filename") or "document.pdf"),
+                pages=body.get("pages") or [],
+            )
+        except PDFExtractionError as pdf_err:
+            return JSONResponse(
+                status_code=pdf_err.status_code,
+                content={"code": pdf_err.code, "detail": str(pdf_err)},
+            )
+        except Exception as exc:
+            return JSONResponse(
+                status_code=422,
+                content={"code": "BATCH_PARSE_ERROR", "detail": str(exc)},
+            )
+
+    form = await request.form()
+    files = [v for k, v in form.multi_items() if k == "files" and hasattr(v, "read")]
+    password = str(form.get("password")) if form.get("password") else None
+    page_offset = int(form.get("page_offset") or 1)
+    skip_balance_check = str(form.get("skip_balance_check") or "false").lower() == "true"
+
     if not files:
         raise HTTPException(status_code=400, detail="No documents were uploaded.")
 
@@ -739,7 +763,7 @@ def parse_financial_documents(
 
     for file in files:
         sanitized_name = DocumentParser.sanitize_filename(file.filename)
-        content = file.file.read()
+        content = await file.read()
         try:
             doc_result = DocumentParser.parse_document(
                 sanitized_name,
@@ -812,6 +836,27 @@ def parse_financial_documents(
         },
         "transactions": all_extracted_txs
     }
+
+
+@app.post("/api/documents/ask")
+async def ask_about_document(
+    request: Request,
+    user_id: int = Depends(get_current_user_id),
+):
+    """Answers natural-language questions about an extracted document with page citations."""
+    try:
+        payload = await request.json()
+        return GeminiPDFExtractor.ask_document_question(payload)
+    except PDFExtractionError as pdf_err:
+        return JSONResponse(
+            status_code=pdf_err.status_code,
+            content={"code": pdf_err.code, "detail": str(pdf_err)},
+        )
+    except Exception as exc:
+        return JSONResponse(
+            status_code=502,
+            content={"code": "DOCUMENT_QA_ERROR", "detail": str(exc)},
+        )
 
 @app.post("/api/documents/confirm-import")
 def confirm_import_transactions(payload: ConfirmImportRequest, user_id: int = Depends(get_current_user_id)):
