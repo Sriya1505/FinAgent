@@ -72,7 +72,7 @@ class PDFExtractionError(Exception):
 def get_gemini_config() -> Tuple[str, str, int]:
     """Reads server-side Gemini configuration from environment variables."""
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+    model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
     try:
         chunk_pages = max(1, int(os.getenv("PDF_CHUNK_PAGES", str(DEFAULT_CHUNK_PAGES))))
     except ValueError:

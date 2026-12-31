@@ -103,7 +103,7 @@ export async function OPTIONS() {
 
 export async function POST(request) {
   const apiKey = (process.env.GEMINI_API_KEY || '').trim();
-  const model = (process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim() || 'gemini-2.5-flash';
+  const model = (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim() || 'gemini-3.5-flash-lite';
 
   if (!apiKey) {
     console.error('[api/documents/ask] GEMINI_API_KEY is not configured');
