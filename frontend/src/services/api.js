@@ -1260,7 +1260,20 @@ export const api = {
       return {
         code: 'GEMINI_RATE_LIMIT',
         retryable: true,
-        message: 'The AI vision service is temporarily rate-limited. Retrying automatically...',
+        message: 'AI vision is momentarily rate-limited. Retrying automatically...',
+      };
+    }
+
+    if (
+      status === 503 ||
+      code === 'GEMINI_OVERLOADED' ||
+      trimmed.toLowerCase().includes('high demand') ||
+      trimmed.toLowerCase().includes('unavailable')
+    ) {
+      return {
+        code: 'GEMINI_OVERLOADED',
+        retryable: true,
+        message: 'AI vision is momentarily busy. Switching models and retrying automatically...',
       };
     }
 
@@ -1273,12 +1286,14 @@ export const api = {
     }
 
     if (status >= 500) {
+      const rawDetail = parsedData && (parsedData.detail || parsedData.message);
+      const looksLikeRawJson = typeof rawDetail === 'string' && rawDetail.includes('{"error"');
       return {
         code: code || `HTTP_${status}`,
         retryable: true,
         message:
-          (parsedData && (parsedData.detail || parsedData.message)) ||
-          'The document extraction server encountered a temporary error. Please retry.',
+          (!looksLikeRawJson && rawDetail) ||
+          'AI vision encountered a temporary hiccup on this batch. Retrying automatically...',
       };
     }
 
@@ -1346,7 +1361,7 @@ export const api = {
           }
           throw err;
         }
-        const delayMs = 1500 * Math.pow(2, attempt);
+        const delayMs = 2000 * Math.pow(2, attempt);
         if (onRetry) onRetry(attempt + 1, maxRetries, err.message);
         await new Promise((resolve) => setTimeout(resolve, delayMs));
       }
@@ -1450,7 +1465,7 @@ export const api = {
             })),
           },
           {
-            maxRetries: 2,
+            maxRetries: 3,
             onRetry: (retryNum, maxRetries, reason) => {
               if (onProgress) {
                 onProgress({
@@ -1463,7 +1478,7 @@ export const api = {
                   currentPage: batch.startPage,
                   totalPages,
                   extractedSoFar: rawTransactions.length,
-                  message: `Retrying pages ${batch.startPage}–${batch.endPage} (attempt ${retryNum}/${maxRetries}): ${reason}`,
+                  message: `Pages ${batch.startPage}–${batch.endPage}: ${reason} (retry ${retryNum}/${maxRetries})`,
                 });
               }
             },
@@ -1475,6 +1490,11 @@ export const api = {
         if (Array.isArray(batchRes.statement_totals)) statementTotals.push(...batchRes.statement_totals);
         if (Array.isArray(batchRes.page_summaries)) pageSummaries.push(...batchRes.page_summaries);
         processedPagesCount += batch.pages.length;
+
+        // Gentle pacing on multi-batch PDFs to avoid triggering transient 503 burst spikes
+        if (idx < batches.length - 1 && batches.length > 3) {
+          await new Promise((resolve) => setTimeout(resolve, 350));
+        }
       } catch (batchErr) {
         // Fatal configuration/endpoint errors stop immediately instead of repeating 15 times
         if (

@@ -388,6 +388,47 @@ function normalizeStatementTotal(raw, allowedPages) {
   };
 }
 
+const FALLBACK_VISION_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+  'gemini-flash-lite-latest',
+  'gemini-3-flash-preview',
+];
+
+function buildModelChain(primaryModel) {
+  const seen = new Set();
+  const chain = [];
+  for (const m of [primaryModel, ...FALLBACK_VISION_MODELS]) {
+    const clean = String(m || '').trim();
+    if (clean && !seen.has(clean)) {
+      seen.add(clean);
+      chain.push(clean);
+    }
+  }
+  return chain;
+}
+
+function isTransientOrFallbackError(err) {
+  const status = Number(err?.status || err?.code || 0);
+  const lower = String(err?.message || err || '').toLowerCase();
+  return (
+    status === 503 ||
+    status === 429 ||
+    status === 500 ||
+    status === 504 ||
+    status === 404 ||
+    lower.includes('503') ||
+    lower.includes('unavailable') ||
+    lower.includes('high demand') ||
+    lower.includes('overloaded') ||
+    lower.includes('429') ||
+    lower.includes('resource_exhausted') ||
+    lower.includes('rate limit') ||
+    lower.includes('no longer available') ||
+    (lower.includes('model') && lower.includes('not found'))
+  );
+}
+
 function normalizeGeminiError(err) {
   const msg = String(err?.message || err || 'Unknown AI extraction error');
   const lower = msg.toLowerCase();
@@ -398,31 +439,38 @@ function normalizeGeminiError(err) {
       detail: 'The server GEMINI_API_KEY is invalid or unauthorized. Please verify it in Vercel Environment Variables.',
     };
   }
+  if (lower.includes('503') || lower.includes('unavailable') || lower.includes('high demand') || lower.includes('overloaded')) {
+    return {
+      status: 503,
+      code: 'GEMINI_OVERLOADED',
+      detail: 'AI vision is experiencing a brief traffic spike. Retrying automatically...',
+    };
+  }
   if (lower.includes('quota') || lower.includes('rate limit') || lower.includes('429') || lower.includes('resource_exhausted')) {
     return {
       status: 429,
       code: 'GEMINI_RATE_LIMIT',
-      detail: 'AI extraction rate limit reached. FinAgent will automatically retry this batch shortly.',
+      detail: 'AI extraction rate limit reached. Retrying automatically...',
     };
   }
-  if (lower.includes('model') && (lower.includes('not found') || lower.includes('404'))) {
+  if (lower.includes('model') && (lower.includes('not found') || lower.includes('404') || lower.includes('no longer available'))) {
     return {
       status: 502,
       code: 'GEMINI_MODEL_NOT_FOUND',
-      detail: `Configured Gemini model was not found. Check GEMINI_MODEL in Vercel Environment Variables (recommended: gemini-2.5-flash).`,
+      detail: 'Configured Gemini model is unavailable. Check GEMINI_MODEL in Vercel Environment Variables (recommended: gemini-3.5-flash-lite).',
     };
   }
   if (lower.includes('timeout') || lower.includes('deadline') || lower.includes('504')) {
     return {
       status: 504,
       code: 'GEMINI_TIMEOUT',
-      detail: 'The AI model took too long on this page batch. Retrying with a smaller batch usually resolves this.',
+      detail: 'This page batch timed out while reading. Retrying automatically...',
     };
   }
   return {
     status: 502,
     code: 'GEMINI_API_ERROR',
-    detail: `Vision extraction failed: ${msg.slice(0, 260)}`,
+    detail: 'The AI vision service encountered a temporary error on this batch. Retrying automatically...',
   };
 }
 
@@ -448,15 +496,43 @@ async function runMultimodalBatch(ai, model, filename, pages) {
 
   parts.push({ text: buildMultimodalPrompt(pageNumbers, filename) });
 
-  const response = await ai.models.generateContent({
-    model,
-    contents: [{ role: 'user', parts }],
-    config: {
-      temperature: 0,
-      responseMimeType: 'application/json',
-      responseSchema: buildResponseSchema(),
-    },
-  });
+  const candidates = buildModelChain(model);
+  let response = null;
+  let usedModel = model;
+  let lastErr = null;
+
+  for (let i = 0; i < candidates.length; i++) {
+    const candidate = candidates[i];
+    try {
+      response = await ai.models.generateContent({
+        model: candidate,
+        contents: [{ role: 'user', parts }],
+        config: {
+          temperature: 0,
+          responseMimeType: 'application/json',
+          responseSchema: buildResponseSchema(),
+        },
+      });
+      usedModel = candidate;
+      break;
+    } catch (err) {
+      lastErr = err;
+      const canFailover = i < candidates.length - 1 && isTransientOrFallbackError(err);
+      console.warn(
+        `[api/documents/parse] Model ${candidate} failed on pages ${pageNumbers.join(',')}:`,
+        String(err?.message || err).slice(0, 160),
+        canFailover ? `-> failing over to ${candidates[i + 1]}` : ''
+      );
+      if (!canFailover) {
+        throw err;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 450));
+    }
+  }
+
+  if (!response) {
+    throw lastErr || new Error('All configured Gemini vision models were temporarily unavailable.');
+  }
 
   const rawText = (response?.text || '').trim();
   if (!rawText) {
@@ -492,7 +568,7 @@ async function runMultimodalBatch(ai, model, filename, pages) {
       summary: s.summary.trim(),
     }));
 
-  return { transactions, statement_totals, page_summaries };
+  return { transactions, statement_totals, page_summaries, usedModel };
 }
 
 export async function OPTIONS() {
@@ -614,7 +690,7 @@ export async function POST(request) {
 
       return jsonResponse({
         status: 'SUCCESS',
-        model,
+        model: result.usedModel || model,
         filename,
         pages_processed: pages.map((p) => p.page),
         total_extracted: result.transactions.length,

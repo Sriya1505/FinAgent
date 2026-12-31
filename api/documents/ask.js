@@ -193,14 +193,41 @@ export async function POST(request) {
 
   try {
     const ai = new GoogleGenAI({ apiKey });
-    const response = await ai.models.generateContent({
-      model,
-      contents: conversationContents,
-      config: {
-        systemInstruction,
-        temperature: 0.2,
-      },
-    });
+    const candidates = Array.from(
+      new Set([model, 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest', 'gemini-3-flash-preview'])
+    );
+    let response = null;
+    let usedModel = model;
+    let lastErr = null;
+
+    for (let i = 0; i < candidates.length; i++) {
+      try {
+        response = await ai.models.generateContent({
+          model: candidates[i],
+          contents: conversationContents,
+          config: {
+            systemInstruction,
+            temperature: 0.2,
+          },
+        });
+        usedModel = candidates[i];
+        break;
+      } catch (err) {
+        lastErr = err;
+        const lower = String(err?.message || err || '').toLowerCase();
+        const retryable =
+          lower.includes('503') ||
+          lower.includes('unavailable') ||
+          lower.includes('high demand') ||
+          lower.includes('429') ||
+          lower.includes('resource_exhausted') ||
+          lower.includes('not found');
+        if (!retryable || i === candidates.length - 1) throw err;
+        await new Promise((resolve) => setTimeout(resolve, 400));
+      }
+    }
+
+    if (!response) throw lastErr || new Error('AI Q&A temporarily unavailable');
 
     const answer = (response?.text || '').trim();
     if (!answer) {
@@ -214,17 +241,20 @@ export async function POST(request) {
       status: 'SUCCESS',
       answer,
       citations: extractCitedPages(answer),
-      model,
+      model: usedModel,
     });
   } catch (err) {
     console.error('[api/documents/ask] Gemini Q&A error:', err);
-    const msg = String(err?.message || 'Document Q&A request failed.');
+    const lower = String(err?.message || '').toLowerCase();
+    const isBusy = lower.includes('503') || lower.includes('unavailable') || lower.includes('high demand') || lower.includes('429');
     return jsonResponse(
       {
-        code: 'DOCUMENT_QA_ERROR',
-        detail: `Unable to answer question right now: ${msg.slice(0, 220)}`,
+        code: isBusy ? 'GEMINI_OVERLOADED' : 'DOCUMENT_QA_ERROR',
+        detail: isBusy
+          ? 'The AI service is temporarily experiencing high demand. Please try asking again in a few seconds.'
+          : 'Unable to answer that question right now. Please try again.',
       },
-      502
+      isBusy ? 503 : 502
     );
   }
 }
