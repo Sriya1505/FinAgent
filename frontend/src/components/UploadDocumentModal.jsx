@@ -51,19 +51,40 @@ const MONTH_INDEX = {
 
 function resolveDateWithConfirmedYear(dateRaw, yearStr) {
   if (!dateRaw || !/^\d{4}$/.test(yearStr)) return null;
-  const s = String(dateRaw).trim().toLowerCase().replace(/,/g, ' ').replace(/\s+/g, ' ');
-  // Match "16 November" or "November 16"
-  let m = s.match(/^0?(\d{1,2})\s+([a-z]+)$/);
+  const s = String(dateRaw)
+    .trim()
+    .toLowerCase()
+    .replace(/(\d+)(st|nd|rd|th)\b/g, '$1')
+    .replace(/[,·\-/]+/g, ' ')
+    .replace(/\s+/g, ' ');
+  // Match "16 November", "16 Nov 2:30 pm", "16 nov at 4 pm"
+  let m = s.match(/\b0?(\d{1,2})\s+([a-z]{3,9})\b/);
   if (m && MONTH_INDEX[m[2]]) {
-    const day = String(Number(m[1])).padStart(2, '0');
-    return `${yearStr}-${MONTH_INDEX[m[2]]}-${day}`;
+    const dayNum = Number(m[1]);
+    if (dayNum >= 1 && dayNum <= 31) {
+      return `${yearStr}-${MONTH_INDEX[m[2]]}-${String(dayNum).padStart(2, '0')}`;
+    }
   }
-  m = s.match(/^([a-z]+)\s+0?(\d{1,2})$/);
+  // Match "November 16" or "Nov 16 14:20"
+  m = s.match(/\b([a-z]{3,9})\s+0?(\d{1,2})\b/);
   if (m && MONTH_INDEX[m[1]]) {
-    const day = String(Number(m[2])).padStart(2, '0');
-    return `${yearStr}-${MONTH_INDEX[m[1]]}-${day}`;
+    const dayNum = Number(m[2]);
+    if (dayNum >= 1 && dayNum <= 31) {
+      return `${yearStr}-${MONTH_INDEX[m[1]]}-${String(dayNum).padStart(2, '0')}`;
+    }
   }
   return null;
+}
+
+function isRowIncomplete(t) {
+  return (
+    !t ||
+    !t.date ||
+    t.amount === null ||
+    t.amount === undefined ||
+    Number(t.amount) <= 0 ||
+    !t.type
+  );
 }
 
 export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
@@ -381,31 +402,13 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
     });
   };
 
-  // STEP 2: Confirm and Import Verified Transactions into Ledger
-  const handleConfirmImport = async () => {
-    const selectedRows = extractedTransactions.filter((_, i) => selectedIndices.has(i));
-    if (selectedRows.length === 0) {
-      setError('Please select at least one transaction to import.');
+  const runImportForRows = async (rowsToImport) => {
+    if (!rowsToImport.length) {
+      setError('Please select at least one complete transaction to import.');
       return;
     }
 
-    const incompleteIdx = selectedRows.findIndex(
-      (t) =>
-        !t.date ||
-        t.amount === null ||
-        t.amount === undefined ||
-        Number(t.amount) <= 0 ||
-        !t.type
-    );
-    if (incompleteIdx !== -1) {
-      const badRow = selectedRows[incompleteIdx];
-      setError(
-        `Selected row #${incompleteIdx + 1}${badRow.page ? ` (p. ${badRow.page})` : ''} is missing a full Date (with year), Type, or Amount. Confirm the year/fields or uncheck that row before importing.`
-      );
-      return;
-    }
-
-    const toImport = selectedRows.map((t) => {
+    const toImport = rowsToImport.map((t) => {
       const rawType = String(t.type || '').toLowerCase();
       return {
         date: t.date,
@@ -433,6 +436,53 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
     }
   };
 
+  // STEP 2: Confirm and Import Verified Transactions into Ledger
+  const handleConfirmImport = async () => {
+    const selectedRows = extractedTransactions.filter((_, i) => selectedIndices.has(i));
+    if (selectedRows.length === 0) {
+      setError('Please select at least one transaction to import.');
+      return;
+    }
+
+    const incompleteRows = selectedRows.filter(isRowIncomplete);
+    if (incompleteRows.length > 0) {
+      const firstBad = incompleteRows[0];
+      const readyCount = selectedRows.length - incompleteRows.length;
+      setReviewTab('transactions');
+      setRowFilter('review');
+      setError(
+        `${incompleteRows.length} selected row(s) (starting at ${firstBad.page ? `p. ${firstBad.page}` : 'Needs Review'}) are missing a full Date, Type, or Amount. Shown below in "Needs Review" — fill in the missing field(s) or skip them to import the ${readyCount} complete row(s).`
+      );
+      return;
+    }
+
+    await runImportForRows(selectedRows);
+  };
+
+  const handleSkipIncompleteAndImport = async () => {
+    const nextSelected = new Set();
+    const readyRows = [];
+    extractedTransactions.forEach((t, i) => {
+      if (selectedIndices.has(i) && !isRowIncomplete(t)) {
+        nextSelected.add(i);
+        readyRows.push(t);
+      }
+    });
+    setSelectedIndices(nextSelected);
+    await runImportForRows(readyRows);
+  };
+
+  const handleUncheckIncompleteOnly = () => {
+    const nextSelected = new Set();
+    extractedTransactions.forEach((t, i) => {
+      if (selectedIndices.has(i) && !isRowIncomplete(t)) {
+        nextSelected.add(i);
+      }
+    });
+    setSelectedIndices(nextSelected);
+    setError(null);
+  };
+
   // Summary calculation in code (integer paise math)
   const safeExtracted = Array.isArray(extractedTransactions) ? extractedTransactions : [];
   const selectedTxs = safeExtracted.filter((_, i) => selectedIndices.has(i));
@@ -447,8 +497,10 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
       .filter(isDebitType)
       .reduce((acc, t) => acc + Math.round(Number(t.amount || 0) * 100), 0) / 100;
   const balanceMismatchCount = safeExtracted.filter((t) => t.balance_mismatch).length;
+  const incompleteSelectedCount = selectedTxs.filter(isRowIncomplete).length;
+  const readySelectedCount = selectedTxs.length - incompleteSelectedCount;
   const needsReviewCount = safeExtracted.filter(
-    (t) => t.needs_review || !t.date || !(t.payee || t.description) || t.amount == null || !t.type
+    (t) => t.needs_review || isRowIncomplete(t) || !(t.payee || t.description)
   ).length;
   const missingYearCount = safeExtracted.filter((t) => !t.date && t.date_raw && resolveDateWithConfirmedYear(t.date_raw, '2025')).length;
   const doubtfulDuplicateCount = safeExtracted.filter((t) => t.doubtful_duplicate || t.is_duplicate).length;
@@ -464,7 +516,7 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
     .map((tx, idx) => ({ tx, idx }))
     .filter(({ tx }) => {
       if (rowFilter === 'review') {
-        return tx.needs_review || !tx.date || !(tx.payee || tx.description) || tx.amount == null || !tx.type;
+        return tx.needs_review || isRowIncomplete(tx) || !(tx.payee || tx.description);
       }
       if (rowFilter === 'duplicates') {
         return Boolean(tx.doubtful_duplicate || tx.is_duplicate);
@@ -524,9 +576,30 @@ export default function UploadDocumentModal({ isOpen, onClose, onSuccess }) {
 
         {/* Error Notification */}
         {error && (
-          <div className="mx-6 mt-4 p-3.5 rounded-xl bg-[var(--color-accent-peach)] border border-[#F2BEB0] text-[var(--color-outflow)] text-xs flex items-center gap-2.5">
-            <AlertCircle className="w-4 h-4 shrink-0 text-[var(--color-outflow)]" />
-            <span className="font-medium">{error}</span>
+          <div className="mx-6 mt-4 p-3.5 rounded-xl bg-[var(--color-accent-peach)] border border-[#F2BEB0] text-[var(--color-outflow)] text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 shrink-0 text-[var(--color-outflow)] mt-0.5" />
+              <span className="font-medium leading-relaxed">{error}</span>
+            </div>
+            {stage === 'review' && incompleteSelectedCount > 0 && readySelectedCount > 0 && (
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleUncheckIncompleteOnly}
+                  className="px-3 py-1.5 rounded-lg bg-[var(--color-surface)] hover:bg-[var(--color-bg)] border border-[#F2BEB0] text-[var(--color-outflow)] font-bold text-[11px] cursor-pointer"
+                >
+                  Uncheck {incompleteSelectedCount}
+                </button>
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={handleSkipIncompleteAndImport}
+                  className="px-3 py-1.5 rounded-lg bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] border border-[var(--color-border-strong)] text-[var(--color-primary-text)] font-extrabold text-[11px] cursor-pointer disabled:opacity-50"
+                >
+                  Skip {incompleteSelectedCount} &amp; Import {readySelectedCount} Ready
+                </button>
+              </div>
+            )}
           </div>
         )}
 
