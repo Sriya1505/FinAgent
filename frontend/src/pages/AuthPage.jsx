@@ -12,7 +12,6 @@ import {
   Check
 } from 'lucide-react';
 import { api } from '../services/api';
-import FinnyMascot from '../components/finny/FinnyMascot';
 
 export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
   const [view, setView] = useState(initialView); // 'login' | 'signup' | 'forgot' | 'reset'
@@ -308,52 +307,36 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
           </div>
 
           {/* Headline */}
-          <div className="max-w-md">
+          <div className="max-w-md space-y-3">
             <h2
               className="text-3xl xl:text-4xl font-heading font-bold text-[var(--color-text-main)] tracking-tight leading-tight"
             >
-              Master your money with <span className="text-[#4F46A5]">FinAgent</span> & <span className="text-[#6D4FC2]">Finny</span>
+              Explainable Personal Finance with <span className="text-[#4F46A5]">FinAgent</span>
             </h2>
+            <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
+              Multi-agent personal finance decision support: automatic categorisation, anomaly &amp; recurring detection, zero-based budgeting, goal tracking, and deterministic what-if analysis.
+            </p>
           </div>
 
-          {/* ================= PROMINENT LARGE FINNY MASCOT HERO (280-350px) ================= */}
-          <div className="relative flex flex-col items-center justify-center pt-2 pb-4">
-            
-            {/* Contextual Speech Bubble */}
-            <div className="mb-4 max-w-sm px-4 py-3 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl shadow-sm relative text-center">
-              <p className="text-xs sm:text-sm font-medium text-[var(--color-text-main)] leading-snug">
-                {view === 'signup' 
-                  ? (signupForm.name.trim().length > 1
-                      ? `Yay ${signupForm.name.trim()}! A new financial journey begins. Let's do this together! 🐻✨`
-                      : "Yay! A new financial journey begins. Let's do this together! 🐻✨")
-                  : view === 'forgot' || view === 'reset'
-                  ? "Don't worry! I'll help you regain access to your account! 🛡️"
-                  : "Hey! Welcome back. Ready to take control of your finances? 🐻💫"
-                }
+          {/* Core Architectural Pillars */}
+          <div className="w-full max-w-md grid grid-cols-1 gap-3 pt-2">
+            <div className="p-4 rounded-2xl bg-[var(--color-card-lavender)] border border-[var(--color-border)] text-left">
+              <p className="text-xs font-bold text-[var(--color-text-main)]">100% Deterministic Calculations + Guardrails</p>
+              <p className="text-[11px] text-[var(--color-text-secondary)] mt-0.5">
+                Every figure is computed in Python code and checked before display — zero LLM arithmetic errors.
               </p>
-              {/* Downward Speech Bubble Tail */}
-              <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-3.5 h-3.5 bg-[var(--color-surface)] border-r border-b border-[var(--color-border)] transform rotate-45"></div>
             </div>
-
-            {/* 3D Large Hero Mascot (320px Desktop) */}
-            <div className="relative group">
-              <FinnyMascot
-                state={view === 'signup' ? 'excited' : 'welcoming'}
-                size="hero"
-                lookAtForm={true}
-                interactive={true}
-                className="relative z-10"
-              />
-
-              {/* Soft Pastel Pedestal Shadow Under Finny */}
-              <div className="w-64 h-10 bg-[var(--color-primary)]/45 rounded-[100%] blur-md -mt-5 mx-auto pointer-events-none"></div>
-              <div className="w-44 h-2.5 bg-[var(--color-accent-sky)]/60 rounded-full blur-xs -mt-2 mx-auto pointer-events-none"></div>
+            <div className="p-4 rounded-2xl bg-[var(--color-card-mint)] border border-[#C6EBD7] text-left">
+              <p className="text-xs font-bold text-[var(--color-inflow)]">Privacy-First (No Bank Credentials Required)</p>
+              <p className="text-[11px] text-[var(--color-text-secondary)] mt-0.5">
+                Upload CSV/PDF statements or add transactions directly with strict per-user data isolation.
+              </p>
             </div>
-
-            {/* Companion Identity Badge */}
-            <div className="mt-4 flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] text-[11px]">
-              <span className="w-2 h-2 rounded-full bg-[var(--color-inflow)] animate-pulse"></span>
-              <span className="text-[var(--color-text-main)] font-medium">Finny</span>
+            <div className="p-4 rounded-2xl bg-[var(--color-card-sky)] border border-[#C3E0FC] text-left">
+              <p className="text-xs font-bold text-[#4338CA]">Plain-Language Explanations</p>
+              <p className="text-[11px] text-[var(--color-text-secondary)] mt-0.5">
+                Every anomaly, budget plan, and recommendation shows the exact data and rule behind it.
+              </p>
             </div>
           </div>
         </div>
@@ -362,21 +345,15 @@ export default function AuthPage({ onAuthSuccess, initialView = 'login' }) {
         <div className="lg:col-span-6 flex justify-center">
           <div className="w-full max-w-[440px] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-3xl p-7 sm:p-9 shadow-sm relative">
             
-            {/* Mobile Mascot Header (compact responsive 140-160px) */}
+            {/* Mobile Compact Header */}
             <div className="block lg:hidden text-center mb-6">
-              <div className="inline-flex flex-col items-center">
-                <div className="mb-2 px-3 py-1.5 bg-[var(--color-sidebar)] border border-[var(--color-border)] rounded-xl text-center max-w-xs">
-                  <p className="text-[11px] font-medium text-[var(--color-text-main)]">
-                    {view === 'signup' 
-                      ? "Yay! Let's build your financial future together! 🐻✨"
-                      : "Hey! Welcome back to FinAgent! 🐻💫"}
-                  </p>
+              <div className="inline-flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-[var(--color-primary)] border border-[var(--color-border-strong)] flex items-center justify-center text-[var(--color-text-main)]">
+                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M5 4h14a1 1 0 011 1v2.2a1 1 0 01-1 1H9.2v2.8h7.6a1 1 0 011 1v2.2a1 1 0 01-1 1H9.2V20H5V4z" fill="currentColor"/>
+                  </svg>
                 </div>
-                <FinnyMascot
-                  state={view === 'signup' ? 'excited' : 'welcoming'}
-                  size="xl"
-                  interactive={true}
-                />
+                <span className="font-heading font-bold text-xl text-[var(--color-text-main)]">FinAgent</span>
               </div>
             </div>
 

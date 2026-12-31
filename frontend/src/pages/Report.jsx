@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { api } from '../services/api';
 import { FinancialTooltip } from '../components/FinancialTooltip';
-import { CategoryTransactionsModal } from '../components/finny';
+import CategoryTransactionsModal from '../components/CategoryTransactionsModal';
 
 export default function Report({ currentUser }) {
   const [report, setReport] = useState(null);

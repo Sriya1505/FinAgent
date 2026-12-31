@@ -19,7 +19,6 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { api } from '../services/api';
-import { FinnyMascot, useFinny, AchievementCelebrationModal } from '../components/finny';
 import FinancialTooltip from '../components/FinancialTooltip';
 
 export default function Savings() {
@@ -34,13 +33,6 @@ export default function Savings() {
   const [withdrawAmount, setWithdrawAmount] = useState('');
   const [editingGoal, setEditingGoal] = useState(null);
   const [inspectGoal, setInspectGoal] = useState(null);
-  const [celebrationGoal, setCelebrationGoal] = useState(null);
-
-  const { reactToPage } = useFinny();
-
-  useEffect(() => {
-    reactToPage('savings');
-  }, [reactToPage]);
 
   const [newGoal, setNewGoal] = useState({
     title: '',
@@ -92,9 +84,6 @@ export default function Savings() {
     const newAmt = depositModalGoal.current_amount + added;
     try {
       await api.updateSavingsGoalProgress(depositModalGoal.goal_id, newAmt);
-      if (newAmt >= depositModalGoal.target_amount && depositModalGoal.current_amount < depositModalGoal.target_amount) {
-        setCelebrationGoal({ ...depositModalGoal, current_amount: newAmt });
-      }
       setDepositModalGoal(null);
       setDepositAmount('');
       loadGoals();
@@ -166,39 +155,7 @@ export default function Savings() {
 
   return (
     <div className="p-4 sm:p-6 md:p-8 space-y-6 sm:space-y-8 max-w-7xl mx-auto overflow-x-hidden">
-      
-      {/* Finny Mascot Savings Companion Banner */}
-      <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-3xl p-5 sm:p-6 shadow-sm flex items-center gap-4 sm:gap-6 relative overflow-visible hud-corner">
-        <FinnyMascot
-          state={hasCompletedGoal ? 'celebrating' : (goals.length > 0 ? 'happy' : 'welcoming')}
-          size="lg"
-          interactive={true}
-        />
-        <div className="flex-1 space-y-1.5 min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="font-extrabold text-[var(--color-text-main)] text-base tracking-tight flex items-center gap-2">
-              Finny Savings Coach
-              <span className="w-1.5 h-1.5 rounded-full bg-[#269B6C] animate-pulse"></span>
-            </span>
-            <span className={`px-2.5 py-0.5 rounded-full text-[10px] tabular-nums font-bold ${
-              hasCompletedGoal
-                ? 'bg-[var(--color-accent-butter)] text-[var(--color-warning-text)] border border-[#EBD89B]'
-                : 'bg-[var(--color-accent-mint)] text-[var(--color-inflow)] border border-[#B2E3CA]'
-            }`}>
-              {hasCompletedGoal ? 'Milestone Achieved! 🎉' : 'Savings Momentum'}
-            </span>
-          </div>
-          <p className="text-xs sm:text-sm text-[var(--color-text-main)] leading-relaxed font-sans font-medium">
-            {hasCompletedGoal
-              ? "Woohoo! You reached your savings goal. I'm so proud of you!"
-              : (goals.length > 0
-                  ? "Every deposit brings you closer to your target! Keep up the great financial momentum."
-                  : "Set your first savings goal, and let's conquer it together!")}
-          </p>
-        </div>
-      </div>
-
-      {/* Top Banner (Lunetra Futuristic Glass HUD) */}
+      {/* Top Banner */}
       <div className="glass-panel-glow hud-corner p-6 rounded-3xl border border-[var(--color-border)] relative overflow-hidden bg-[var(--color-surface)]">
         <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[var(--color-primary)] to-transparent"></div>
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
@@ -692,11 +649,10 @@ export default function Savings() {
             </div>
 
             <div className="p-3.5 rounded-2xl bg-[var(--color-card-lavender)] border border-[var(--color-border)] flex items-center gap-3">
-              <FinnyMascot state={inspectGoal.is_feasible ? 'happy' : 'thinking'} size="xs" interactive={true} />
               <p className="text-xs text-[#5243A8] leading-snug">
                 {inspectGoal.is_feasible
-                  ? "Your current monthly surplus is sufficient to meet this required pace easily!"
-                  : "Your monthly surplus is currently tighter than the required deposit. Consider trimming discretionary categories in Budgets."}
+                  ? "Your current monthly surplus covers the required monthly saving (G − S)/m."
+                  : "Your monthly surplus is currently below (G − S)/m. Consider adjusting discretionary allocations in Budgets."}
               </p>
             </div>
 
@@ -710,18 +666,6 @@ export default function Savings() {
             </div>
           </motion.div>
         </div>
-      )}
-
-      {/* ================= CELEBRATION MODAL WHEN 100% REACHED ================= */}
-      {celebrationGoal && (
-        <AchievementCelebrationModal
-          badge={{
-            title: `Goal Achieved: ${celebrationGoal.title}! 🏆`,
-            description: `Congratulations! You reached your savings target of ₹${celebrationGoal.target_amount.toLocaleString('en-IN')}. Finny is celebrating with you!`,
-            points: 150
-          }}
-          onClose={() => setCelebrationGoal(null)}
-        />
       )}
     </div>
   );

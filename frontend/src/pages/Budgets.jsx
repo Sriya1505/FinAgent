@@ -1,37 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  PiggyBank, 
-  AlertTriangle, 
-  CheckCircle2, 
-  Plus, 
-  Clock, 
+import {
+  PiggyBank,
+  Plus,
   Trash2,
-  TrendingUp,
-  ShieldCheck,
-  X,
-  Target,
+  AlertCircle,
+  CheckCircle2,
+  Scale,
   Sparkles,
-  Layers,
-  ArrowUpRight,
-  Filter,
-  Compass
+  RefreshCw,
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { api } from '../services/api';
-import { 
-  FinnyMascot, 
-  useFinny,
-  DailyCheckInBanner,
-  FinnyHealthScoreCard,
-  FinnyBudgetCard,
-  FinnyChallengesSection,
-  FinnyGamifiedChallengesSection,
-  CategoryTransactionsModal,
-  AchievementCelebrationModal,
-  calculateHealthScore
-} from '../components/finny';
 
-const DEFAULT_CATEGORIES = [
+const CATEGORIES = [
   'Food & Dining',
   'Shopping',
   'Transportation',
@@ -39,361 +19,369 @@ const DEFAULT_CATEGORIES = [
   'Entertainment',
   'Healthcare',
   'Education',
-  'Travel',
-  'Other Expenses'
+  'Savings',
+  'Miscellaneous',
 ];
 
 export default function Budgets() {
-  const [budgetData, setBudgetData] = useState(() => api.handleOfflineFallback('/budgets'));
-  const [dashboardData, setDashboardData] = useState(() => api.handleOfflineFallback('/dashboard'));
-  const [transactions, setTransactions] = useState([]);
-  const [loading, setLoading] = useState(false);
-  
-  // Section Navigation: 'all' | 'budgets' | 'rewards' | 'challenges'
-  const [activeTab, setActiveTab] = useState('all');
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  // Modals & Popups
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [newCat, setNewCat] = useState('Food & Dining');
-  const [newLimit, setNewLimit] = useState('');
-  const [inspectCategory, setInspectCategory] = useState(null);
-  const [celebratingBadge, setCelebratingBadge] = useState(null);
+  // Manual budget form
+  const [category, setCategory] = useState('Food & Dining');
+  const [limit, setLimit] = useState('');
+  const [saving, setSaving] = useState(false);
 
-  const { reactToPage, reactToFinancials } = useFinny();
+  // Zero-Based Budget Generator (FR4 / Section 6.2.4 / Table 8.2)
+  const [zbIncome, setZbIncome] = useState('');
+  const [zbPlan, setZbPlan] = useState(null);
+  const [zbLoading, setZbLoading] = useState(false);
+  const [zbApplying, setZbApplying] = useState(false);
+  const [zbMessage, setZbMessage] = useState(null);
 
-  useEffect(() => {
-    reactToPage('budgets');
-  }, [reactToPage]);
-
-  const loadAllData = async () => {
+  const loadBudgets = async () => {
     setLoading(true);
+    setError(null);
     try {
-      const [bData, dData, txRes] = await Promise.all([
-        api.getBudgets().catch(() => api.handleOfflineFallback('/budgets')),
-        api.getDashboard().catch(() => api.handleOfflineFallback('/dashboard')),
-        api.getTransactions().catch(() => ({ transactions: [] }))
-      ]);
-      const safeBData = bData || api.handleOfflineFallback('/budgets');
-      const safeDData = dData || api.handleOfflineFallback('/dashboard');
-      const safeTxs = Array.isArray(txRes) ? txRes : (txRes?.transactions || []);
-
-      setBudgetData(safeBData);
-      setDashboardData(safeDData);
-      setTransactions(safeTxs);
-
-      if (safeBData) {
-        reactToFinancials({
-          budgetUtilization: safeBData.total_budget > 0 ? (safeBData.total_spent / safeBData.total_budget) * 100 : 0,
-          completedGoalsCount: (safeDData?.savings_goals || []).filter(g => (g.progress_pct || 0) >= 100).length,
-          hasAnomalies: (safeBData.budgets || []).some(b => b.utilization_pct > 100),
-          transactionsCount: safeTxs.length
-        });
-      }
+      const res = await api.getBudgets();
+      setData(res);
     } catch (err) {
-      console.error('Failed to load budget telemetry:', err);
+      setError(err?.message || 'Unable to load budgets.');
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadAllData();
+    loadBudgets();
   }, []);
 
-  const handleSaveBudget = async (e) => {
+  const handleSetBudget = async (e) => {
     e.preventDefault();
-    if (!newLimit || parseFloat(newLimit) <= 0) return;
+    const numericLimit = Number(limit);
+    if (!numericLimit || numericLimit <= 0) {
+      setError('Please enter a valid positive budget limit.');
+      return;
+    }
+    setSaving(true);
+    setError(null);
     try {
-      await api.setBudget({
-        category: newCat,
-        spending_limit: parseFloat(newLimit)
-      });
-      setShowAddModal(false);
-      setNewLimit('');
-      loadAllData();
+      await api.setBudget({ category, spending_limit: numericLimit });
+      setLimit('');
+      await loadBudgets();
     } catch (err) {
-      alert(err.message || 'Failed to save budget');
+      setError(err?.message || 'Failed to save budget.');
+    } finally {
+      setSaving(false);
     }
   };
 
-  const handleDeleteBudget = async (id) => {
-    if (window.confirm('Delete this budget limit?')) {
-      try {
-        await api.deleteBudget(id);
-        loadAllData();
-      } catch (err) {
-        alert(err.message || 'Failed to delete budget limit');
-      }
+  const handleDelete = async (budgetId) => {
+    try {
+      await api.deleteBudget(budgetId);
+      await loadBudgets();
+    } catch (err) {
+      setError(err?.message || 'Failed to delete budget.');
     }
   };
 
-  if (loading || !budgetData) {
-    return (
-      <div className="p-16 text-center text-xs text-[var(--color-text-secondary)] tabular-nums flex flex-col items-center justify-center min-h-[60vh] gap-3">
-        <div className="relative">
-          <div className="w-10 h-10 rounded-full border-2 border-[var(--color-border)] border-t-cyan-400 animate-spin"></div>
-          <div className="absolute inset-0 rounded-full blur-md bg-[var(--color-accent-sky)]"></div>
-        </div>
-        <span className="text-[#4338CA] font-bold uppercase tracking-wider ">
-          Calculating Interactive Budget Telemetry...
-        </span>
-        <span className="text-[var(--color-text-secondary)] text-[11px]">
-          Synchronizing verified Python limits and Finny reactions
-        </span>
-      </div>
-    );
-  }
+  const handlePreviewZeroBased = async () => {
+    setZbLoading(true);
+    setError(null);
+    setZbMessage(null);
+    try {
+      const plan = await api.buildZeroBasedBudget({
+        monthly_income: zbIncome ? Number(zbIncome) : undefined,
+        apply: false,
+      });
+      setZbPlan(plan);
+    } catch (err) {
+      setError(err?.message || 'Unable to compute zero-based budget.');
+    } finally {
+      setZbLoading(false);
+    }
+  };
 
-  const { 
-    total_budget = 0, 
-    total_spent = 0, 
-    total_remaining = 0, 
-    days_left = 10, 
-    safe_daily_allowance = 0, 
-    budgets = [] 
-  } = budgetData || {};
-  const overallUtil = Number(total_budget || 0) > 0 ? Math.round((Number(total_spent || 0) / Number(total_budget || 1)) * 100) : 0;
-  const healthScore = calculateHealthScore(budgetData, dashboardData, transactions.length);
+  const handleApplyZeroBased = async () => {
+    setZbApplying(true);
+    setError(null);
+    try {
+      const applied = await api.buildZeroBasedBudget({
+        monthly_income: zbIncome ? Number(zbIncome) : undefined,
+        apply: true,
+      });
+      setZbPlan(applied);
+      setZbMessage('Zero-based budget plan saved and applied to this month.');
+      await loadBudgets();
+    } catch (err) {
+      setError(err?.message || 'Unable to apply zero-based budget.');
+    } finally {
+      setZbApplying(false);
+    }
+  };
+
+  const budgets = data?.budgets || [];
+  const totalBudget = Number(data?.total_budget || 0);
+  const totalSpent = Number(data?.total_spent || 0);
+  const totalRemaining = Number(data?.total_remaining || 0);
+  const safeDaily = Number(data?.safe_daily_allowance || 0);
+  const overallPct = totalBudget > 0 ? Math.min(100, Math.round((totalSpent / totalBudget) * 100)) : 0;
 
   return (
-    <div className="p-4 sm:p-6 md:p-8 space-y-6 sm:space-y-8 max-w-7xl mx-auto overflow-x-hidden">
-      
-      {/* ================= SECTION E: DAILY BUDGET CHECK-IN BANNER ================= */}
-      <DailyCheckInBanner
-        budgetData={budgetData}
-        transactions={transactions}
-        onAddTx={() => setShowAddModal(true)}
-      />
+    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
+      {error && (
+        <div className="p-3.5 rounded-xl bg-[var(--color-accent-peach)] border border-[#F2BEB0] text-[var(--color-outflow)] text-xs flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
 
-      {/* ================= SPECIAL IDEA: FINNY'S FINANCIAL HEALTH SCORE ================= */}
-      <FinnyHealthScoreCard
-        healthScore={healthScore}
-        totalRemaining={Number(total_remaining || 0)}
-        daysLeft={days_left}
-        safeDaily={Number(safe_daily_allowance || 0)}
-      />
+      {zbMessage && (
+        <div className="p-3.5 rounded-xl bg-[var(--color-accent-mint)] border border-[#B2E3CA] text-[var(--color-inflow)] text-xs flex items-center gap-2 font-medium">
+          <CheckCircle2 className="w-4 h-4 shrink-0" />
+          <span>{zbMessage}</span>
+        </div>
+      )}
 
-      {/* ================= MONTHLY BUDGET HUD SUMMARY STRIP ================= */}
-      <div className="glass-panel-glow hud-corner p-6 rounded-3xl border border-[var(--color-border)] relative overflow-hidden bg-[var(--color-surface)]">
-        <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[var(--color-primary)] to-transparent"></div>
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
-          <div className="space-y-1.5">
+      {/* Top 4 Summary Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums">
+        <div className="p-5 rounded-2xl bg-[var(--color-card-lavender)] border border-[var(--color-border)]">
+          <span className="text-[11px] uppercase font-bold text-[var(--color-text-secondary)]">Total Monthly Budget</span>
+          <div className="text-2xl amount-display text-[var(--color-text-main)] mt-1">
+            ₹{totalBudget.toLocaleString('en-IN')}
+          </div>
+          <span className="text-[11px] text-[var(--color-text-secondary)]">{budgets.length} categories planned</span>
+        </div>
+
+        <div className="p-5 rounded-2xl bg-[var(--color-card-peach)] border border-[#F5CFC3]">
+          <span className="text-[11px] uppercase font-bold text-[var(--color-outflow)]">Spent This Month</span>
+          <div className="text-2xl amount-display text-[var(--color-outflow)] mt-1">
+            ₹{totalSpent.toLocaleString('en-IN')}
+          </div>
+          <span className="text-[11px] text-[var(--color-text-secondary)]">{overallPct}% of budget used</span>
+        </div>
+
+        <div className="p-5 rounded-2xl bg-[var(--color-card-mint)] border border-[#C6EBD7]">
+          <span className="text-[11px] uppercase font-bold text-[var(--color-inflow)]">Remaining Budget</span>
+          <div className="text-2xl amount-display text-[var(--color-inflow)] mt-1">
+            ₹{totalRemaining.toLocaleString('en-IN')}
+          </div>
+          <span className="text-[11px] text-[var(--color-text-secondary)]">{data?.days_left || 1} days remaining</span>
+        </div>
+
+        <div className="p-5 rounded-2xl bg-[var(--color-card-sky)] border border-[#C3E0FC]">
+          <span className="text-[11px] uppercase font-bold text-[#4338CA]">Safe Daily Allowance</span>
+          <div className="text-2xl amount-display text-[var(--color-text-main)] mt-1">
+            ₹{safeDaily.toLocaleString('en-IN')}/day
+          </div>
+          <span className="text-[11px] text-[var(--color-text-secondary)]">Remaining ÷ days left</span>
+        </div>
+      </div>
+
+      {/* Zero-Based Budget Builder (FR4 / Section 6.2.4 / Table 8.2) */}
+      <div className="p-5 sm:p-6 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] space-y-4 shadow-xs">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 text-[10px] font-bold bg-[var(--color-accent-sky)] text-[#4338CA] rounded-full border border-[var(--color-border)] tabular-nums uppercase tracking-wider">
-                MONTHLY BUDGET SUMMARY
-              </span>
-              <span className="text-xs text-[var(--color-text-secondary)] flex items-center gap-1 tabular-nums">
-                <Clock className="w-3.5 h-3.5 text-[#4338CA]" /> {days_left} Days Remaining in Month
-              </span>
+              <Scale className="w-5 h-5 text-[#4338CA]" />
+              <h2 className="text-base font-bold text-[var(--color-text-main)]">
+                Zero-Based Monthly Budget Generator
+              </h2>
             </div>
-            <h3 className="text-2xl sm:text-3xl font-black text-[var(--color-text-main)] tabular-nums ">
-              Total Budget: ₹{Number(total_budget || 0).toLocaleString('en-IN')}
-            </h3>
-            <p className="text-xs text-[var(--color-text-secondary)] tabular-nums">
-              Total Spent: ₹{Number(total_spent || 0).toLocaleString('en-IN')} ({overallUtil}%) · Remaining Cushion: <strong className="text-[var(--color-inflow)]">₹{Number(total_remaining || 0).toLocaleString('en-IN')}</strong>
+            <p className="text-xs text-[var(--color-text-secondary)]">
+              Starts each category from the median of your last 3 months, reserves recurring commitments &amp; goal savings (G − S)/m, and balances Income = Commitments + Allocations + Goal Savings.
             </p>
           </div>
 
-          <div className="flex items-center gap-4 bg-[var(--color-bg)] p-4 rounded-2xl border border-[var(--color-border)]">
-            <div>
-              <span className="text-[10px] uppercase font-bold text-[var(--color-text-secondary)] block tabular-nums">Safe Daily Allowance</span>
-              <span className="text-2xl font-black text-[var(--color-inflow)] amount-display">
-                ₹{Number(safe_daily_allowance || 0).toLocaleString('en-IN')}<span className="text-xs font-normal text-[var(--color-text-secondary)]">/day</span>
-              </span>
-              <span className="text-[11px] text-[var(--color-text-secondary)] block mt-0.5 tabular-nums">
-                Remaining (₹{Number(total_remaining || 0).toLocaleString('en-IN')}) / {days_left} Days
-              </span>
-            </div>
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <input
+              type="number"
+              min="0"
+              placeholder="Monthly income ₹ (optional)"
+              value={zbIncome}
+              onChange={(e) => setZbIncome(e.target.value)}
+              className="w-48 px-3 py-2.5 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)] text-xs text-[var(--color-text-main)] outline-none focus:border-[var(--color-focus-ring)] min-h-[44px]"
+            />
+            <button
+              type="button"
+              disabled={zbLoading}
+              onClick={handlePreviewZeroBased}
+              className="px-4 py-2.5 min-h-[44px] rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-[var(--color-primary-text)] border border-[var(--color-border-strong)] font-bold text-xs flex items-center gap-2 cursor-pointer disabled:opacity-50"
+            >
+              {zbLoading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+              <span>Auto-Build Zero-Based Plan</span>
+            </button>
           </div>
         </div>
-      </div>
 
-      {/* ================= TAB CONTROLLER ================= */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--color-border)] pb-4">
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs tabular-nums">
-          {[
-            { id: 'all', label: 'All Features', icon: Layers },
-            { id: 'budgets', label: `Category Budgets (${budgets.length})`, icon: PiggyBank },
-            { id: 'challenges', label: 'Financial Adventure 2.0', icon: Compass }
-          ].map(tab => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-1.5 px-4 py-2 rounded-xl transition-all whitespace-nowrap cursor-pointer ${
-                  isActive
-                    ? 'bg-[var(--color-primary)] text-[#4338CA] border border-[var(--color-border)] shadow-xs font-bold'
-                    : 'bg-[var(--color-bg)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] border border-[var(--color-border)]'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        <button
-          onClick={() => setShowAddModal(true)}
-          className="flex items-center justify-center gap-2 px-4 py-2 text-xs font-bold text-[var(--color-text-main)] bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] border border-[var(--color-border-strong)] rounded-xl transition-all shadow-xs tabular-nums cursor-pointer shrink-0"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Set Category Budget</span>
-        </button>
-      </div>
-
-      {/* ================= SECTION A, B, D: INDIVIDUAL BUDGET PROGRESS CARDS ================= */}
-      {(activeTab === 'all' || activeTab === 'budgets') && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-base font-bold text-[var(--color-text-main)] flex items-center gap-2">
-                Category Budgets & Finny Reactions
-                <span className="text-[10px] tabular-nums px-2 py-0.5 rounded-full bg-[var(--color-accent-sky)] text-[#4338CA] border border-[var(--color-border)]">
-                  {budgets.length} Active
-                </span>
-              </h3>
-              <p className="text-xs text-[var(--color-text-secondary)]">
-                Finny monitors every individual category with dynamic expressions and personalized advice.
-              </p>
-            </div>
-          </div>
-
-          {budgets.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {budgets.map((b) => (
-                <FinnyBudgetCard
-                  key={b.budget_id}
-                  budget={b}
-                  onDelete={handleDeleteBudget}
-                  onInspectCategory={(cat) => setInspectCategory(cat)}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="glass-panel hud-corner p-12 rounded-3xl border border-[var(--color-border)] text-center space-y-4 bg-[var(--color-bg)]">
-              <div className="w-16 h-16 mx-auto rounded-2xl bg-[var(--color-accent-sky)] border border-[var(--color-border)] flex items-center justify-center">
-                <PiggyBank className="w-8 h-8 text-[#4338CA]" />
-              </div>
-              <div className="space-y-1">
-                <h4 className="text-lg font-bold text-[var(--color-text-main)]">No Category Budgets Configured</h4>
-                <p className="text-xs text-[var(--color-text-secondary)] max-w-md mx-auto">
-                  Assign monthly spending caps for Food & Dining, Shopping, or Travel to enable Finny's individual budget companion reactions!
+        {zbPlan && (
+          <div className="p-4 rounded-2xl bg-[var(--color-bg)] border border-[var(--color-border)] space-y-4 tabular-nums">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs space-y-0.5">
+                <p className="font-bold text-[var(--color-text-main)]">
+                  Proposed Zero-Based Plan for {zbPlan.month}
+                </p>
+                <p className="text-[var(--color-text-secondary)]">
+                  Income: <strong>₹{Number(zbPlan.total_income || 0).toLocaleString('en-IN')}</strong> =
+                  Category Allocations (<strong>₹{Number(zbPlan.allocations_total || 0).toLocaleString('en-IN')}</strong>) +
+                  Goal Savings &amp; Buffer (<strong>₹{Number(zbPlan.goal_savings_total || 0).toLocaleString('en-IN')}</strong>) ·
+                  Unassigned: <strong>₹{Number(zbPlan.unassigned_balance || 0).toLocaleString('en-IN')}</strong>
                 </p>
               </div>
               <button
-                onClick={() => setShowAddModal(true)}
-                className="px-5 py-2.5 text-xs font-bold text-[var(--color-text-main)] bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] border border-[var(--color-border-strong)] rounded-xl hover:opacity-95 shadow-md  tabular-nums cursor-pointer"
+                type="button"
+                disabled={zbApplying || !zbPlan.lines?.length}
+                onClick={handleApplyZeroBased}
+                className="px-4 py-2 rounded-xl bg-[var(--color-accent-mint)] hover:bg-[#C6EBD7] text-[var(--color-inflow)] border border-[#B2E3CA] font-bold text-xs cursor-pointer disabled:opacity-50"
               >
-                + Set First Category Budget
+                {zbApplying ? 'Applying...' : 'Accept & Apply Plan'}
               </button>
             </div>
-          )}
-        </div>
-      )}
 
-      {/* ================= SECTION F: GAMIFIED FINANCIAL CHALLENGES 2.0 ================= */}
-      {(activeTab === 'all' || activeTab === 'challenges') && (
-        <FinnyGamifiedChallengesSection
-          budgetData={budgetData}
-          transactions={transactions}
-          onClaimChallenge={(reward) => setCelebratingBadge({
-            title: reward.title,
-            description: reward.description,
-            points: reward.points || 50
-          })}
-        />
-      )}
+            {zbPlan.lines?.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                {zbPlan.lines.map((line, i) => (
+                  <div
+                    key={i}
+                    className="p-3 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-between gap-3 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-bold text-[var(--color-text-main)]">{line.category}</p>
+                      <p className="text-[11px] text-[var(--color-text-secondary)] truncate">{line.rationale}</p>
+                    </div>
+                    <span className="font-bold text-[var(--color-text-main)] amount-display shrink-0">
+                      ₹{Number(line.planned_amount || 0).toLocaleString('en-IN')}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-[var(--color-text-secondary)]">
+                Add at least a few transactions or an income figure to generate category medians.
+              </p>
+            )}
+          </div>
+        )}
+      </div>
 
-      {/* ================= CATEGORY TRANSACTIONS INSPECTOR MODAL ================= */}
-      {inspectCategory && (
-        <CategoryTransactionsModal
-          category={inspectCategory}
-          transactions={transactions}
-          onClose={() => setInspectCategory(null)}
-        />
-      )}
-
-      {/* ================= ACHIEVEMENT CELEBRATION MODAL ================= */}
-      {celebratingBadge && (
-        <AchievementCelebrationModal
-          badge={celebratingBadge}
-          onClose={() => setCelebratingBadge(null)}
-        />
-      )}
-
-      {/* ================= SET CATEGORY BUDGET MODAL ================= */}
-      {showAddModal && (
-        <div className="fixed inset-0 z-50 bg-[#28254A]/35 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="glass-panel-glow hud-corner rounded-t-3xl sm:rounded-3xl max-w-sm w-full p-6 border border-[var(--color-border)] space-y-4 shadow-2xl relative bg-[var(--color-surface)] max-h-[92dvh] sm:max-h-none overflow-y-auto"
+      {/* Add / Edit Single Category Budget */}
+      <form
+        onSubmit={handleSetBudget}
+        className="p-5 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] flex flex-wrap items-end gap-3 shadow-xs"
+      >
+        <div className="flex-1 min-w-[180px]">
+          <label className="block text-[11px] font-bold uppercase text-[var(--color-text-secondary)] mb-1">
+            Category
+          </label>
+          <select
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            className="w-full px-3 py-2.5 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)] text-xs text-[var(--color-text-main)] min-h-[44px]"
           >
-            <div className="flex items-center justify-between pb-2 border-b border-[var(--color-border)]">
-              <div className="flex items-center gap-2">
-                <PiggyBank className="w-5 h-5 text-[#4338CA]" />
-                <h3 className="text-base font-bold text-[var(--color-text-main)]">Set Category Budget</h3>
-              </div>
-              <button 
-                onClick={() => setShowAddModal(false)}
-                className="p-1 rounded-lg text-[var(--color-text-secondary)] hover:text-[var(--color-text-main)] cursor-pointer"
+            {CATEGORIES.map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex-1 min-w-[180px]">
+          <label className="block text-[11px] font-bold uppercase text-[var(--color-text-secondary)] mb-1">
+            Monthly Limit (₹)
+          </label>
+          <input
+            type="number"
+            min="1"
+            step="1"
+            value={limit}
+            onChange={(e) => setLimit(e.target.value)}
+            placeholder="e.g. 5000"
+            className="w-full px-3 py-2.5 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)] text-xs text-[var(--color-text-main)] min-h-[44px]"
+          />
+        </div>
+
+        <button
+          type="submit"
+          disabled={saving}
+          className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-[var(--color-primary-text)] border border-[var(--color-border-strong)] font-bold text-xs flex items-center gap-2 cursor-pointer disabled:opacity-50"
+        >
+          <Plus className="w-4 h-4" />
+          <span>{saving ? 'Saving...' : 'Save Limit'}</span>
+        </button>
+      </form>
+
+      {/* Active Category Budget Cards */}
+      {loading ? (
+        <div className="p-8 text-center text-xs text-[var(--color-text-secondary)]">Loading budgets...</div>
+      ) : budgets.length === 0 ? (
+        <div className="p-10 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] text-center space-y-2">
+          <PiggyBank className="w-10 h-10 text-[#4338CA] mx-auto" />
+          <h3 className="text-base font-bold text-[var(--color-text-main)]">No Monthly Budgets Set Yet</h3>
+          <p className="text-xs text-[var(--color-text-secondary)] max-w-md mx-auto">
+            Click <strong>Auto-Build Zero-Based Plan</strong> above to allocate your income automatically from your 3-month spending history, or set individual category limits manually.
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 tabular-nums">
+          {budgets.map((b) => {
+            const pct = Math.min(100, Math.round(Number(b.utilization_pct || 0)));
+            const barColor =
+              b.status === 'EXCEEDED'
+                ? 'bg-[#D95C6E]'
+                : b.status === 'WARNING'
+                ? 'bg-[#E5A93B]'
+                : 'bg-[#269B6C]';
+            const badgeStyle =
+              b.status === 'EXCEEDED'
+                ? 'bg-[var(--color-accent-peach)] text-[var(--color-outflow)] border-[#F2BEB0]'
+                : b.status === 'WARNING'
+                ? 'bg-[var(--color-accent-butter)] text-[var(--color-warning-text)] border-[#EBD89B]'
+                : 'bg-[var(--color-accent-mint)] text-[var(--color-inflow)] border-[#B2E3CA]';
+
+            return (
+              <div
+                key={b.budget_id || b.category}
+                className="p-5 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] space-y-3 shadow-xs"
               >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-bold text-[var(--color-text-main)]">{b.category}</h3>
+                    <span className="text-xs text-[var(--color-text-secondary)]">
+                      ₹{Number(b.spent || 0).toLocaleString('en-IN')} spent of ₹{Number(b.spending_limit || 0).toLocaleString('en-IN')}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeStyle}`}>
+                      {b.utilization_pct}% · {b.status}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(b.budget_id)}
+                      className="p-1.5 rounded-lg text-[var(--color-text-secondary)] hover:text-[var(--color-outflow)] hover:bg-[var(--color-accent-peach)] transition-colors"
+                      title="Delete budget"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
 
-            <form onSubmit={handleSaveBudget} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1 tabular-nums">
-                  CATEGORY
-                </label>
-                <select
-                  value={newCat}
-                  onChange={(e) => setNewCat(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-xs rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-text-main)] outline-none focus:border-[var(--color-focus-ring)] font-sans"
-                >
-                  {DEFAULT_CATEGORIES.map(c => (
-                    <option key={c} value={c} className="bg-[var(--color-bg)] text-[var(--color-text-main)]">
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </div>
+                <div className="w-full h-2.5 rounded-full bg-[var(--color-bg)] border border-[var(--color-border)] overflow-hidden">
+                  <div className={`h-full rounded-full transition-all ${barColor}`} style={{ width: `${pct}%` }} />
+                </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-[var(--color-text-secondary)] mb-1 tabular-nums">
-                  MONTHLY SPENDING LIMIT (₹)
-                </label>
-                <input
-                  type="number"
-                  placeholder="e.g. 8000"
-                  value={newLimit}
-                  onChange={(e) => setNewLimit(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-xs rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-text-main)] outline-none focus:border-[var(--color-focus-ring)] tabular-nums"
-                  required
-                />
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-[var(--color-text-secondary)]">Remaining</span>
+                  <span
+                    className={`font-bold ${
+                      Number(b.remaining || 0) < 0 ? 'text-[var(--color-outflow)]' : 'text-[var(--color-inflow)]'
+                    }`}
+                  >
+                    ₹{Number(b.remaining || 0).toLocaleString('en-IN')}
+                  </span>
+                </div>
               </div>
-
-              <div className="pt-2 flex gap-3">
-                <button
-                  type="button"
-                  onClick={() => setShowAddModal(false)}
-                  className="flex-1 py-2.5 text-xs font-semibold text-[var(--color-text-secondary)] bg-[var(--color-sidebar)] border border-[var(--color-border)] rounded-xl hover:bg-[var(--color-sidebar)] cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="flex-1 py-2.5 text-xs font-black text-[var(--color-text-main)] bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] border border-[var(--color-border-strong)] rounded-xl hover:opacity-95 shadow-md  tabular-nums cursor-pointer"
-                >
-                  Save Limit
-                </button>
-              </div>
-            </form>
-          </motion.div>
+            );
+          })}
         </div>
       )}
     </div>

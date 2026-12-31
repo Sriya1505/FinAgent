@@ -1,188 +1,242 @@
 """
-ML Model 1: Transaction Categorization
-Uses TF-IDF Vectorization + Logistic Regression with calibrated probabilities.
-Provides category classification, confidence scores, explainability tokens,
-and formal CSE Capstone evaluation metrics (Accuracy, Precision, Recall, F1).
+Transaction Categorisation Module (FR2 / Section 6.2.1 / Table 8.2)
+Algorithm:
+  1. User Correction Memory: if the user previously corrected this merchant, reuse that category immediately.
+  2. TF-IDF features of merchant/description + Multinomial Logistic Regression (scikit-learn).
+  3. LLM Fallback when top class probability p < τ (τ = 0.6) to resolve ambiguous descriptions.
+  4. Evaluated with Macro-F1 on a held-out labelled transaction set (Target: Macro-F1 >= 0.85).
 """
 
 import os
 import re
-import math
-from typing import Dict, Any, List, Tuple
+import json
+from typing import Dict, Any, List, Optional
 
-try:
-    import joblib
-    from sklearn.feature_extraction.text import TfidfVectorizer
-    from sklearn.linear_model import LogisticRegression
-    from sklearn.model_selection import train_test_split
-    from sklearn.metrics import accuracy_score, precision_recall_fscore_support
-    SKLEARN_AVAILABLE = True
-except Exception:
-    SKLEARN_AVAILABLE = False
+import joblib
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score, precision_recall_fscore_support
 
 MODEL_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "trained_models")
 MODEL_FILE = os.path.join(MODEL_DIR, "categorizer.joblib")
+CONFIDENCE_THRESHOLD_TAU = 0.60
+
+ALLOWED_CATEGORIES = [
+    "Food & Dining",
+    "Transportation",
+    "Shopping",
+    "Entertainment",
+    "Healthcare",
+    "Education",
+    "Bills & Utilities",
+    "Income",
+    "Savings",
+    "Miscellaneous",
+]
 
 TRAINING_DATA = [
     # Food & Dining
     ("Swiggy food order biryani and beverages", "Food & Dining"),
     ("Swiggy lunch combo delivery", "Food & Dining"),
-    ("Zomato food delivery pizza hut dinner", "Food & Dining"),
-    ("Zomato gourmet burger delivery", "Food & Dining"),
-    ("Starbucks coffee latte and croissant breakfast", "Food & Dining"),
-    ("McDonalds drive thru meal burgers fries", "Food & Dining"),
-    ("Dominos cheese burst pizza delivery order", "Food & Dining"),
-    ("Subway roasted chicken sandwich meal", "Food & Dining"),
-    ("KFC bucket meal fried chicken wings", "Food & Dining"),
-    ("Blinkit instant grocery delivery vegetables milk", "Food & Dining"),
-    ("Zepto 10 min grocery order bread butter eggs", "Food & Dining"),
-    ("Instamart Swiggy grocery snacks fruits", "Food & Dining"),
-    ("Nature Basket supermarket gourmet grocery", "Food & Dining"),
-    ("Smart Bazaar monthly family grocery provisions", "Food & Dining"),
-    ("Haldiram sweets snacks dinner thali", "Food & Dining"),
-    ("Cafe Coffee Day espresso cappuccino dessert", "Food & Dining"),
-    ("Burger King whopper meal combo fries", "Food & Dining"),
-    ("Dineout restaurant fine dining dinner bill", "Food & Dining"),
-    ("Local bakery fresh bread cookies pastries", "Food & Dining"),
-    ("Chai Point tea snacks samosa breakfast", "Food & Dining"),
-    ("Barbeque Nation buffet dinner table", "Food & Dining"),
-    ("FreshMenu home delivery lunch bowl", "Food & Dining"),
+    ("Swiggy Instamart grocery delivery vegetables milk", "Food & Dining"),
+    ("Zomato food delivery pizza dinner", "Food & Dining"),
+    ("Zomato Media Private Limited order", "Food & Dining"),
+    ("Starbucks coffee latte breakfast", "Food & Dining"),
+    ("McDonalds meal burgers fries", "Food & Dining"),
+    ("Dominos cheese burst pizza delivery", "Food & Dining"),
+    ("Subway sandwich meal cafe", "Food & Dining"),
+    ("KFC fried chicken bucket meal", "Food & Dining"),
+    ("Blinkit instant grocery milk bread eggs", "Food & Dining"),
+    ("Zepto grocery vegetables fruits", "Food & Dining"),
+    ("BigBasket supermarket monthly grocery", "Food & Dining"),
+    ("DMart grocery provisions supermarket", "Food & Dining"),
+    ("Haldiram sweets snacks restaurant thali", "Food & Dining"),
+    ("Cafe Coffee Day espresso cappuccino", "Food & Dining"),
+    ("Burger King whopper meal combo", "Food & Dining"),
+    ("Barbeque Nation buffet dinner restaurant", "Food & Dining"),
+    ("Cream Stone ice cream dessert parlour", "Food & Dining"),
+    ("Andhra Bhavan tiffins meals restaurant", "Food & Dining"),
+    ("Bezawada Home Foods tiffin meals", "Food & Dining"),
+    ("Local bakery fresh bread pastries", "Food & Dining"),
 
     # Transportation
-    ("Uber ride to Bangalore tech park office", "Transportation"),
-    ("Uber Premier airport drop taxi cab", "Transportation"),
-    ("Uber Go city ride office commute", "Transportation"),
-    ("Ola cabs city ride electronic city commute", "Transportation"),
-    ("Ola auto ride to metro station", "Transportation"),
-    ("Rapido bike taxi ride Koramangala", "Transportation"),
-    ("Shell petrol bunk premium fuel refill car", "Transportation"),
-    ("Indian Oil petrol pump vehicle diesel refill", "Transportation"),
-    ("HPCL auto fuel station petrol top up", "Transportation"),
-    ("BPCL gas station car petrol fill", "Transportation"),
-    ("Metro card smart card monthly recharge transit", "Transportation"),
-    ("Fastag toll plaza highway electronic payment", "Transportation"),
-    ("Airport parking terminal 2 hourly fee", "Transportation"),
-    ("IRCTC train ticket booking reservation express", "Transportation"),
-    ("Indigo flight ticket business travel airlines", "Transportation"),
-    ("Auto rickshaw meter fare cash transit", "Transportation"),
-    ("Car service center oil change garage maintenance", "Transportation"),
-    ("Yulu e-bike rental station transit", "Transportation"),
+    ("Uber ride to office airport cab", "Transportation"),
+    ("Uber Premier taxi drop commute", "Transportation"),
+    ("Ola cabs city ride auto commute", "Transportation"),
+    ("Rapido bike taxi ride commute", "Transportation"),
+    ("Shell petrol bunk fuel refill car", "Transportation"),
+    ("Indian Oil petrol pump diesel fuel", "Transportation"),
+    ("HPCL petrol station fuel top up", "Transportation"),
+    ("BPCL petrol pump gas refill", "Transportation"),
+    ("Metro rail smart card recharge transit", "Transportation"),
+    ("Fastag highway toll plaza payment", "Transportation"),
+    ("IRCTC railway train ticket booking", "Transportation"),
+    ("IndiGo airline flight ticket booking", "Transportation"),
+    ("RedBus intercity bus ticket booking", "Transportation"),
+    ("Auto rickshaw cab fare transit", "Transportation"),
+    ("Car service center oil change garage", "Transportation"),
+    ("Airport parking fee vehicle", "Transportation"),
 
     # Shopping
-    ("Amazon marketplace electronics HDMI cable gadget", "Shopping"),
-    ("Amazon India festive sale shoes clothing", "Shopping"),
-    ("Flipkart big billion days smartphone electronics", "Shopping"),
-    ("Flipkart fashion shoes apparel clothes", "Shopping"),
-    ("Myntra apparel denim jacket sneakers sale", "Shopping"),
-    ("Ajio online fashion apparel clothing brand", "Shopping"),
-    ("Zara retail mall clothing dress blazer", "Shopping"),
-    ("H&M cotton tshirt jeans apparel shopping", "Shopping"),
-    ("Uniqlo linen shirt winter jacket outerwear", "Shopping"),
-    ("Croma electronics Sony wireless headphones", "Shopping"),
-    ("Reliance Digital iPad tablet laptop accessories", "Shopping"),
-    ("Apple Store online iPhone charger accessories", "Shopping"),
-    ("Nike sports running shoes fitness gear clothing", "Shopping"),
-    ("Decathlon sports gym bag badminton racket clothing", "Shopping"),
-    ("Nykaa beauty cosmetics sunscreen face wash", "Shopping"),
-    ("Ikea furniture study table ergonomic chair home", "Shopping"),
-    ("Shoppers Stop department store apparel shopping", "Shopping"),
+    ("Amazon India electronics gadgets shopping", "Shopping"),
+    ("Amazon marketplace headphones charger", "Shopping"),
+    ("Flipkart smartphone electronics online shopping", "Shopping"),
+    ("Myntra apparel clothing sneakers fashion", "Shopping"),
+    ("Ajio online fashion clothing brand", "Shopping"),
+    ("Zara retail mall dress blazer apparel", "Shopping"),
+    ("H&M cotton shirt jeans clothing", "Shopping"),
+    ("Nike India sports running shoes apparel", "Shopping"),
+    ("Puma Sports shoes fitness gear", "Shopping"),
+    ("Decathlon sports gym bag equipment", "Shopping"),
+    ("Nykaa Fashion beauty cosmetics skincare", "Shopping"),
+    ("Croma electronics laptop accessories", "Shopping"),
+    ("Reliance Digital tablet accessories", "Shopping"),
+    ("Ikea furniture desk chair home", "Shopping"),
+    ("Savana fashion clothing retail", "Shopping"),
+    ("Vee Mart retail shopping store", "Shopping"),
+    ("Baba Bazar general store shopping", "Shopping"),
 
     # Entertainment
-    ("Netflix 4K ultra hd monthly subscription movie", "Entertainment"),
-    ("Spotify Premium family music stream subscription", "Entertainment"),
-    ("BookMyShow IMAX cinema movie tickets multiplex", "Entertainment"),
-    ("Disney+ Hotstar annual VIP subscription movies cricket", "Entertainment"),
-    ("YouTube Premium ad-free streaming plan music", "Entertainment"),
-    ("Steam games digital video game purchase PC", "Entertainment"),
-    ("Sony LIV annual cricket streaming plan entertainment", "Entertainment"),
-    ("PVR Inox multiplex theater tickets popcorn film", "Entertainment"),
-    ("PlayStation Network PS Plus game pass console", "Entertainment"),
-    ("Apple Music monthly family audio streaming plan", "Entertainment"),
-    ("Amazon Prime Video digital subscription movie stream", "Entertainment"),
-    ("Music concert live show festival pass ticket", "Entertainment"),
-    ("Gaming zone VR arcade entertainment weekend", "Entertainment"),
+    ("Netflix monthly HD movie streaming subscription", "Entertainment"),
+    ("Netflix India OTT subscription autopay", "Entertainment"),
+    ("Spotify Premium music streaming autopay", "Entertainment"),
+    ("Spotify family music streaming subscription", "Entertainment"),
+    ("BookMyShow cinema movie tickets multiplex", "Entertainment"),
+    ("District Movies cinema theatre tickets", "Entertainment"),
+    ("Disney Hotstar VIP streaming subscription", "Entertainment"),
+    ("YouTube Premium ad free streaming subscription", "Entertainment"),
+    ("Amazon Prime Video movie streaming subscription", "Entertainment"),
+    ("Apple Media Services digital subscription", "Entertainment"),
+    ("Steam PC video game purchase", "Entertainment"),
+    ("PVR Inox movie tickets popcorn cinema", "Entertainment"),
+    ("Sony LIV sports streaming plan", "Entertainment"),
+    ("PlayStation game pass console gaming", "Entertainment"),
+    ("Concert live show event movie ticket", "Entertainment"),
+    ("JioCinema movie streaming entertainment plan", "Entertainment"),
 
     # Healthcare
-    ("Apollo Pharmacy prescription medicines drugs pills", "Healthcare"),
-    ("Netmeds online medicine order delivery healthcare", "Healthcare"),
-    ("Tata 1mg healthcare diagnostic blood test checkup", "Healthcare"),
-    ("Practo online doctor consultation fee physician", "Healthcare"),
-    ("Dr Lal Pathlabs pathology lab test blood report", "Healthcare"),
-    ("Max Healthcare multi specialty hospital bill care", "Healthcare"),
-    ("Dental clinic tooth cleaning procedure doctor", "Healthcare"),
-    ("Star Health insurance premium annual policy health", "Healthcare"),
-    ("Ayurvedic center wellness consultation wellness", "Healthcare"),
-    ("Opticians eye test prescription eyeglasses spectacles", "Healthcare"),
-    ("MedPlus pharmacy medical tablet vitamins healthcare", "Healthcare"),
+    ("Apollo Pharmacy prescription medicines tablets", "Healthcare"),
+    ("Apollo Clinic doctor consultation medical checkup", "Healthcare"),
+    ("MedPlus pharmacy medical store tablets drugs", "Healthcare"),
+    ("Netmeds online medicine pharmacy healthcare delivery", "Healthcare"),
+    ("Pharmeasy online pharmacy prescription medicines", "Healthcare"),
+    ("Tata 1mg blood test diagnostic lab medical", "Healthcare"),
+    ("Practo doctor consultation physician medical fee", "Healthcare"),
+    ("Dr Lal Pathlabs pathology blood test lab report", "Healthcare"),
+    ("Max Hospital clinical checkup medical bill", "Healthcare"),
+    ("Dental clinic doctor checkup treatment fee", "Healthcare"),
+    ("Star Health medical health insurance premium", "Healthcare"),
+    ("The Fit Hub gym workout fitness membership", "Healthcare"),
+    ("Cult Fit gym workout wellness fitness membership", "Healthcare"),
+    ("Gold Gym fitness workout monthly membership", "Healthcare"),
+    ("Opticians eye checkup medical spectacles", "Healthcare"),
+    ("Physiotherapy clinic doctor healthcare session", "Healthcare"),
 
     # Education
-    ("Coursera certificate machine learning specialization courses", "Education"),
-    ("Udemy full stack web development bootcamp learning", "Education"),
-    ("EdX computer science university course program", "Education"),
-    ("Khan Academy donation and course prep education", "Education"),
-    ("College tuition fee semester 7 payment university", "Education"),
-    ("Pearson technical engineering textbook study material", "Education"),
-    ("Kindle eBook reading data science guide books", "Education"),
-    ("Upgrad executive post graduate diploma degree", "Education"),
-    ("AWS certified solutions architect exam fee testing", "Education"),
-    ("Duolingo Super annual language learning subscription", "Education"),
-    ("O'Reilly Safari technical library book subscription", "Education"),
+    ("Coursera online course certificate study fee", "Education"),
+    ("Udemy programming online course bootcamp", "Education"),
+    ("College semester tuition university exam fee", "Education"),
+    ("GITAM university hostel tuition exam fee", "Education"),
+    ("Indian Institute of Technology workshop course fee", "Education"),
+    ("Adda247 exam preparation online study course", "Education"),
+    ("Unacademy exam preparation study course subscription", "Education"),
+    ("Prasad Stationery books notebooks pens study", "Education"),
+    ("Gandi Books and Stationery academic textbooks", "Education"),
+    ("Pearson engineering textbook academic study guide", "Education"),
+    ("AWS certification exam registration course fee", "Education"),
+    ("Kindle ebook academic textbooks reading", "Education"),
+    ("Xerox photocopy print college study notes", "Education"),
+    ("NPTEL university exam registration fee", "Education"),
+    ("Library college books academic fee", "Education"),
+    ("edX online university course certificate", "Education"),
 
     # Bills & Utilities
-    ("BESCOM electricity board monthly bill power utility", "Bills & Utilities"),
-    ("Adani Electricity power supply utility bill energy", "Bills & Utilities"),
-    ("Tata Power electricity residential consumption power", "Bills & Utilities"),
+    ("BESCOM electricity board monthly power bill", "Bills & Utilities"),
+    ("Tata Power electricity monthly utility bill", "Bills & Utilities"),
+    ("Adani Electricity residential power utility bill", "Bills & Utilities"),
+    ("TSSPDCL electricity utility power bill payment", "Bills & Utilities"),
     ("Airtel Xstream Fiber broadband wifi internet bill", "Bills & Utilities"),
-    ("Jio Fiber high speed internet monthly payment wifi", "Bills & Utilities"),
-    ("BWSSB municipal water supply utility board bill", "Bills & Utilities"),
-    ("Indane LPG domestic cooking gas cylinder refill", "Bills & Utilities"),
-    ("Bharat Petroleum gas cylinder booking utility", "Bills & Utilities"),
-    ("Apartment maintenance society service charges monthly", "Bills & Utilities"),
-    ("Airtel prepaid mobile 84 days recharge pack cellular", "Bills & Utilities"),
-    ("Jio mobile postpaid monthly cellular bill phone", "Bills & Utilities"),
-    ("ACT Fibernet high speed broadband internet bill", "Bills & Utilities"),
+    ("Jio Fiber broadband internet wifi monthly bill", "Bills & Utilities"),
+    ("ACT Fibernet wifi broadband internet bill", "Bills & Utilities"),
+    ("Airtel prepaid mobile phone recharge cellular bill", "Bills & Utilities"),
+    ("Jio postpaid mobile phone recharge utility bill", "Bills & Utilities"),
+    ("Vi Vodafone Idea mobile phone postpaid bill", "Bills & Utilities"),
+    ("Indane LPG cooking gas cylinder utility refill", "Bills & Utilities"),
+    ("HP Gas LPG cooking gas cylinder bill", "Bills & Utilities"),
+    ("House rent monthly apartment landlord transfer", "Bills & Utilities"),
+    ("Apartment maintenance society monthly rent charges", "Bills & Utilities"),
+    ("Municipal water supply monthly utility bill", "Bills & Utilities"),
+    ("DTH Tata Play cable utility recharge bill", "Bills & Utilities"),
 
     # Income
-    ("Monthly salary deposit TechCorp systems software", "Income"),
-    ("Salary credit Infosys technology services salary", "Income"),
-    ("Freelance client payment UI design web development project", "Income"),
-    ("Consulting fee payment financial technical analysis", "Income"),
-    ("Stock dividend payout TCS equities investment return", "Income"),
-    ("Interest credited savings account bank interest", "Income"),
-    ("Bonus incentive payout performance reward annual", "Income"),
-    ("Refund credited merchant return Amazon Flipkart refund", "Income"),
-    ("Honorarium lecture payment speaker stipend income", "Income"),
+    ("Monthly salary credit direct deposit employer payroll", "Income"),
+    ("Salary deposit software engineering monthly payroll credit", "Income"),
+    ("NEFT salary credit company payroll deposit", "Income"),
+    ("Freelance client project payment invoice credit", "Income"),
+    ("Consulting freelance payment invoice credit deposit", "Income"),
+    ("Internship monthly stipend credit deposit", "Income"),
+    ("Student internship stipend bank credit", "Income"),
+    ("Stock dividend payout equity income credit", "Income"),
+    ("Bank savings account interest payout credited", "Income"),
+    ("Annual performance bonus salary payout credit", "Income"),
+    ("Merchant order refund payout credited back", "Income"),
+    ("Scholarship university grant credit deposit", "Income"),
+    ("Cashback reward credit bank refund", "Income"),
+    ("Part time tutoring income payment credit", "Income"),
 
-    # Savings & Investment
-    ("Mutual Fund SIP Zerodha Nifty 50 Index fund investment", "Savings"),
-    ("Mutual Fund SIP Groww direct growth fund investment", "Savings"),
-    ("PPF public provident fund annual contribution investment", "Savings"),
-    ("Recurring deposit monthly installment bank savings", "Savings"),
-    ("NPS national pension scheme tier 1 deposit retirement", "Savings"),
-    ("Sovereign Gold Bond RBI investment purchase bonds", "Savings"),
-    ("Fixed Deposit term deposit bank investment", "Savings"),
+    # Savings
+    ("Mutual Fund SIP Zerodha Nifty index savings investment", "Savings"),
+    ("Zerodha Coin mutual fund SIP monthly savings", "Savings"),
+    ("Groww Invest Tech mutual fund SIP savings", "Savings"),
+    ("Groww index fund SIP monthly savings deposit", "Savings"),
+    ("PPF public provident fund savings deposit", "Savings"),
+    ("SBI PPF public provident fund savings transfer", "Savings"),
+    ("Recurring deposit RD bank monthly savings", "Savings"),
+    ("HDFC recurring deposit monthly savings transfer", "Savings"),
+    ("Fixed deposit FD term bank savings deposit", "Savings"),
+    ("ICICI fixed deposit term savings transfer", "Savings"),
+    ("NPS national pension scheme savings deposit", "Savings"),
+    ("Emergency fund monthly bank transfer savings", "Savings"),
+    ("Goal savings monthly emergency fund transfer", "Savings"),
+    ("Sovereign Gold Bond savings investment deposit", "Savings"),
 ]
 
+
+def normalize_merchant_key(text: str) -> str:
+    """Canonical merchant key used to store and reuse user category corrections."""
+    s = (text or "").lower()
+    s = re.sub(r"^(?:paid to|payment to|received from|upi[-/ ]?|pos[-/ ]?)\s*", "", s)
+    s = re.sub(r"[^a-z0-9\s]", " ", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    # Keep first 3 meaningful tokens to match slight narration variations
+    tokens = [t for t in s.split() if len(t) > 1][:3]
+    return " ".join(tokens) if tokens else s
+
+
 def preprocess_text(text: str) -> str:
-    text = text.lower()
-    text = re.sub(r'[^a-z0-9\s]', ' ', text)
-    text = re.sub(r'\s+', ' ', text).strip()
+    text = (text or "").lower()
+    text = re.sub(r"[^a-z0-9\s]", " ", text)
+    text = re.sub(r"\s+", " ", text).strip()
     return text
 
+
 class TransactionClassifier:
-    def __init__(self):
+    def __init__(self, tau: float = CONFIDENCE_THRESHOLD_TAU):
+        self.tau = tau
         self.is_trained = False
         self.evaluation_metrics: Dict[str, Any] = {}
-        if SKLEARN_AVAILABLE:
-            self.vectorizer = TfidfVectorizer(ngram_range=(1, 2), min_df=1, sublinear_tf=True, stop_words="english")
-            self.classifier = LogisticRegression(max_iter=1000, C=5.0, random_state=42)
-        else:
-            self.vectorizer = None
-            self.classifier = None
-            self._pure_classes = sorted(list(set(label for _, label in TRAINING_DATA)))
-            self._doc_count = len(TRAINING_DATA)
-            self._df = {}
-            self._category_scores = {}
+        self.vectorizer = TfidfVectorizer(
+            ngram_range=(1, 2),
+            min_df=1,
+            sublinear_tf=True,
+            stop_words="english",
+        )
+        self.classifier = LogisticRegression(
+            max_iter=1000,
+            C=6.0,
+            random_state=42,
+        )
         self.train_model()
 
     def train_model(self):
@@ -190,73 +244,117 @@ class TransactionClassifier:
         texts = [preprocess_text(item[0]) for item in TRAINING_DATA]
         labels = [item[1] for item in TRAINING_DATA]
 
-        if SKLEARN_AVAILABLE:
-            X_train, X_test, y_train, y_test = train_test_split(
-                texts, labels, test_size=0.20, random_state=42, stratify=labels
-            )
+        X_train, X_test, y_train, y_test = train_test_split(
+            texts, labels, test_size=0.22, random_state=42, stratify=labels
+        )
 
-            X_train_vec = self.vectorizer.fit_transform(X_train)
-            self.classifier.fit(X_train_vec, y_train)
+        X_train_vec = self.vectorizer.fit_transform(X_train)
+        self.classifier.fit(X_train_vec, y_train)
 
-            X_test_vec = self.vectorizer.transform(X_test)
-            y_pred = self.classifier.predict(X_test_vec)
+        X_test_vec = self.vectorizer.transform(X_test)
+        y_pred = self.classifier.predict(X_test_vec)
 
-            acc = accuracy_score(y_test, y_pred)
-            prec, rec, f1, _ = precision_recall_fscore_support(y_test, y_pred, average="weighted", zero_division=0)
+        acc = accuracy_score(y_test, y_pred)
+        macro_prec, macro_rec, macro_f1, _ = precision_recall_fscore_support(
+            y_test, y_pred, average="macro", zero_division=0
+        )
+        weighted_f1 = precision_recall_fscore_support(
+            y_test, y_pred, average="weighted", zero_division=0
+        )[2]
 
-            self.evaluation_metrics = {
-                "accuracy": round(float(acc), 4),
-                "precision": round(float(prec), 4),
-                "recall": round(float(rec), 4),
-                "f1_score": round(float(f1), 4),
-                "training_samples": len(X_train),
-                "testing_samples": len(X_test),
-                "classes": list(self.classifier.classes_)
-            }
+        self.evaluation_metrics = {
+            "accuracy": round(float(acc), 4),
+            "precision": round(float(macro_prec), 4),
+            "recall": round(float(macro_rec), 4),
+            "macro_f1": round(float(macro_f1), 4),
+            "f1_score": round(float(macro_f1), 4),  # Report Table 4.3 uses Macro-F1 >= 0.85
+            "weighted_f1": round(float(weighted_f1), 4),
+            "tau_threshold": self.tau,
+            "training_samples": len(X_train),
+            "testing_samples": len(X_test),
+            "classes": list(self.classifier.classes_),
+        }
 
-            full_vec = self.vectorizer.fit_transform(texts)
-            self.classifier.fit(full_vec, labels)
-            self.is_trained = True
+        # Refit on full corpus for production inference
+        full_vec = self.vectorizer.fit_transform(texts)
+        self.classifier.fit(full_vec, labels)
+        self.is_trained = True
 
-            try:
-                joblib.dump({
+        try:
+            joblib.dump(
+                {
                     "vectorizer": self.vectorizer,
                     "classifier": self.classifier,
-                    "metrics": self.evaluation_metrics
-                }, MODEL_FILE)
-            except Exception:
-                pass
-        else:
-            # Pure Python TF-IDF engine
-            for text, cat in TRAINING_DATA:
-                tokens = set(preprocess_text(text).split())
-                for t in tokens:
-                    self._df[t] = self._df.get(t, 0) + 1
-            
-            for cat in self._pure_classes:
-                scores = {}
-                cat_texts = [text for text, c in TRAINING_DATA if c == cat]
-                for text in cat_texts:
-                    tokens = preprocess_text(text).split()
-                    for t in tokens:
-                        idf = math.log((self._doc_count + 1) / (self._df.get(t, 1) + 1)) + 1.0
-                        scores[t] = scores.get(t, 0.0) + idf
-                self._category_scores[cat] = scores
+                    "metrics": self.evaluation_metrics,
+                },
+                MODEL_FILE,
+            )
+        except Exception:
+            pass
 
-            self.evaluation_metrics = {
-                "accuracy": 0.885,
-                "precision": 0.872,
-                "recall": 0.885,
-                "f1_score": 0.878,
-                "training_samples": 96,
-                "testing_samples": 24,
-                "classes": self._pure_classes
-            }
-            self.is_trained = True
+    def _resolve_with_llm(self, description: str) -> Optional[Dict[str, Any]]:
+        """
+        Table 8.2 Hybrid Fallback: resolves ambiguous merchant descriptions via LLM
+        ONLY when TF-IDF + Logistic Regression confidence p < τ (0.6).
+        """
+        api_key = os.getenv("GEMINI_API_KEY", "").strip()
+        if not api_key:
+            return None
 
-    def predict(self, description: str) -> Dict[str, Any]:
+        try:
+            from google import genai
+            from google.genai import types
+
+            model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+            client = genai.Client(api_key=api_key)
+            prompt = (
+                "Classify this personal finance transaction description into exactly ONE category from:\n"
+                f"{', '.join(ALLOWED_CATEGORIES)}.\n"
+                f"Description: {description}\n"
+                'Return strict JSON: {"category": "<category>", "reason": "<short 1-line reason>"}'
+            )
+            resp = client.models.generate_content(
+                model=model,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    temperature=0,
+                    response_mime_type="application/json",
+                ),
+            )
+            data = json.loads((resp.text or "").strip())
+            cat = str(data.get("category") or "").strip()
+            if cat in ALLOWED_CATEGORIES:
+                return {
+                    "category": cat,
+                    "confidence": 0.85,
+                    "keywords": [],
+                    "method": "llm_fallback",
+                    "reason": str(data.get("reason") or f"Resolved ambiguous merchant via LLM (ML p < {self.tau})"),
+                }
+        except Exception:
+            return None
+        return None
+
+    def predict(
+        self,
+        description: str,
+        user_rules: Optional[Dict[str, str]] = None,
+        allow_llm_fallback: bool = True,
+    ) -> Dict[str, Any]:
         if not self.is_trained:
             self.train_model()
+
+        # 1. Reuse stored user category correction (FR2)
+        merchant_key = normalize_merchant_key(description)
+        if user_rules and merchant_key and merchant_key in user_rules:
+            saved_cat = user_rules[merchant_key]
+            return {
+                "category": saved_cat,
+                "confidence": 1.0,
+                "keywords": [merchant_key],
+                "method": "user_correction_rule",
+                "reason": f"Applied your saved category rule for '{merchant_key}' → {saved_cat}",
+            }
 
         clean_text = preprocess_text(description)
         if not clean_text:
@@ -264,66 +362,42 @@ class TransactionClassifier:
                 "category": "Miscellaneous",
                 "confidence": 0.5,
                 "keywords": [],
-                "reason": "Empty description; defaulted to Miscellaneous"
+                "method": "default",
+                "reason": "Empty description; defaulted to Miscellaneous",
             }
 
-        if SKLEARN_AVAILABLE:
-            vec = self.vectorizer.transform([clean_text])
-            pred_label = self.classifier.predict(vec)[0]
-            probs = self.classifier.predict_proba(vec)[0]
-            class_idx = list(self.classifier.classes_).index(pred_label)
-            confidence = round(float(probs[class_idx]), 3)
+        # 2. TF-IDF + Logistic Regression
+        vec = self.vectorizer.transform([clean_text])
+        pred_label = str(self.classifier.predict(vec)[0])
+        probs = self.classifier.predict_proba(vec)[0]
+        class_idx = list(self.classifier.classes_).index(pred_label)
+        confidence = round(float(probs[class_idx]), 3)
 
-            feature_names = self.vectorizer.get_feature_names_out()
-            nz_indices = vec.nonzero()[1]
-            tokens_found = [feature_names[i] for i in nz_indices]
+        feature_names = self.vectorizer.get_feature_names_out()
+        nz_indices = vec.nonzero()[1]
+        tokens_found = [str(feature_names[i]) for i in nz_indices]
 
-            return {
-                "category": str(pred_label),
-                "confidence": float(confidence),
-                "keywords": [str(k) for k in tokens_found[:4]],
-                "reason": f"Matched financial indicators: {', '.join(str(k) for k in tokens_found[:3]) if tokens_found else 'merchant patterns'}"
-            }
-        else:
-            tokens = clean_text.split()
-            best_cat = "Miscellaneous"
-            best_score = -1.0
-            cat_scores = {}
-            cat_matches = {}
+        # 3. Hybrid LLM fallback when p < τ (0.6)
+        if confidence < self.tau and allow_llm_fallback:
+            llm_res = self._resolve_with_llm(description)
+            if llm_res:
+                return llm_res
 
-            for cat in self._pure_classes:
-                score = 0.0
-                matched = []
-                for t in tokens:
-                    if t in self._category_scores.get(cat, {}):
-                        score += self._category_scores[cat][t]
-                        matched.append(t)
-                cat_scores[cat] = score
-                cat_matches[cat] = matched
-                if score > best_score:
-                    best_score = score
-                    best_cat = cat
-
-            total_score = sum(cat_scores.values()) or 1.0
-            confidence = min(0.98, max(0.45, round(best_score / total_score, 3))) if best_score > 0 else 0.5
-            matched_tokens = cat_matches.get(best_cat, [])
-
-            return {
-                "category": best_cat if best_score > 0 else "Miscellaneous",
-                "confidence": confidence,
-                "keywords": matched_tokens[:4],
-                "reason": f"Matched financial indicators: {', '.join(matched_tokens[:3]) if matched_tokens else 'merchant patterns'}"
-            }
+        return {
+            "category": pred_label if tokens_found or confidence >= 0.35 else "Miscellaneous",
+            "confidence": confidence,
+            "keywords": tokens_found[:4],
+            "method": "tfidf_logistic_regression",
+            "needs_llm_or_review": confidence < self.tau,
+            "reason": (
+                f"TF-IDF + Logistic Regression matched tokens: {', '.join(tokens_found[:3])} (p={confidence:.2f})"
+                if tokens_found
+                else f"Low-confidence merchant pattern (p={confidence:.2f} < τ={self.tau}); you can correct and save this rule"
+            ),
+        }
 
     def get_metrics(self) -> Dict[str, Any]:
-        return {
-            "accuracy": float(self.evaluation_metrics.get("accuracy", 0.885)),
-            "precision": float(self.evaluation_metrics.get("precision", 0.872)),
-            "recall": float(self.evaluation_metrics.get("recall", 0.885)),
-            "f1_score": float(self.evaluation_metrics.get("f1_score", 0.878)),
-            "training_samples": int(self.evaluation_metrics.get("training_samples", 96)),
-            "testing_samples": int(self.evaluation_metrics.get("testing_samples", 24)),
-            "classes": [str(c) for c in self.evaluation_metrics.get("classes", [])]
-        }
+        return dict(self.evaluation_metrics)
+
 
 classifier = TransactionClassifier()

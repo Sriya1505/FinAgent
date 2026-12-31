@@ -17,7 +17,6 @@ import {
   Check, 
   AlertTriangle 
 } from 'lucide-react';
-import { FinnyMascot } from './finny';
 
 /**
  * Balance Breakdown & History Modal
@@ -75,11 +74,13 @@ export function BalanceHistoryModal({ data, onClose, onNavigate }) {
         </div>
 
         <div className="p-3.5 rounded-2xl bg-[var(--color-card-lavender)] border border-[var(--color-border)] flex items-center gap-3">
-          <FinnyMascot state={balance >= 0 ? 'happy' : 'concerned'} size="xs" interactive={true} />
+          <div className="w-8 h-8 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center text-[#5243A8] shrink-0">
+            <ShieldCheck className="w-4 h-4" />
+          </div>
           <p className="text-xs text-[#5243A8] leading-snug">
             {balance >= 0 
               ? "Your net cash position is positive! Keeping positive lifetime equity builds compound wealth."
-              : "Warning: Your recorded expenses currently exceed income. Let's adjust monthly budgets to restore surplus!"}
+              : "Warning: Your recorded expenses currently exceed income. Adjust monthly budgets to restore surplus."}
           </p>
         </div>
 
@@ -294,13 +295,15 @@ export function SavingsBreakdownModal({ data, onClose, onNavigate }) {
         </div>
 
         <div className="p-4 rounded-2xl bg-[var(--color-card-lavender)] border border-[var(--color-border)] flex items-center gap-3">
-          <FinnyMascot state={rate >= 20 ? 'celebrating' : rate > 0 ? 'happy' : 'concerned'} size="xs" interactive={true} />
+          <div className="w-8 h-8 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center text-[#5243A8] shrink-0">
+            <TrendingUp className="w-4 h-4" />
+          </div>
           <p className="text-xs text-[#5243A8] leading-snug">
             {rate >= 20 
-              ? "Incredible work! You are exceeding the recommended 20% savings threshold."
+              ? "You are exceeding the recommended 20% savings threshold."
               : rate > 0 
-              ? "You have a positive savings cushion! Trimming non-essential discretionary categories will boost your rate above 20%."
-              : "No net savings this month yet. Check your Budgets and What-If simulator in AI Insights to plan your surplus."}
+              ? "You have a positive savings cushion. Trimming non-essential discretionary categories will boost your rate above 20%."
+              : "No net savings this month yet. Check your Zero-Based Budget and What-If simulator in AI Insights to plan your surplus."}
           </p>
         </div>
 
@@ -402,8 +405,9 @@ export function TransactionDetailModal({
     e.preventDefault();
     setLoading(true);
     try {
+      let res = null;
       if (apiInstance && apiInstance.updateTransaction) {
-        await apiInstance.updateTransaction(transaction.transaction_id, {
+        res = await apiInstance.updateTransaction(transaction.transaction_id, {
           description: form.description.trim(),
           amount: parseFloat(form.amount),
           category: form.category,
@@ -411,7 +415,7 @@ export function TransactionDetailModal({
           type: form.type
         });
       }
-      if (onUpdated) onUpdated();
+      if (onUpdated) onUpdated(res, form.category !== transaction.category ? { merchant: form.description.trim(), category: form.category } : null);
       onClose();
     } catch (err) {
       alert(err.message || 'Failed to update transaction');
@@ -492,9 +496,11 @@ export function TransactionDetailModal({
             </div>
 
             <div className="p-3 rounded-2xl bg-[var(--color-card-lavender)] border border-[var(--color-border)] flex items-center gap-3">
-              <FinnyMascot state="happy" size="xs" interactive={true} />
+              <div className="w-8 h-8 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center text-[#5243A8] shrink-0">
+                <Sparkles className="w-4 h-4" />
+              </div>
               <p className="text-xs text-[#5243A8]">
-                Finny categorized this transaction into <strong>{transaction.category}</strong> using the supervised TF-IDF engine.
+                Categorized into <strong>{transaction.category}</strong> via TF-IDF + Logistic Regression (with LLM fallback when p &lt; 0.6). Editing the category saves an automatic merchant rule.
               </p>
             </div>
 

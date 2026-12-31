@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { api } from '../services/api';
-import { FinnyMascot, useFinny, CategoryTransactionsModal } from '../components/finny';
+import CategoryTransactionsModal from '../components/CategoryTransactionsModal';
 import FinancialTooltip from '../components/FinancialTooltip';
 import { 
   BalanceHistoryModal, 
@@ -45,12 +45,6 @@ export default function Dashboard({ onAddTx, onUploadCsv, onNavigate, onOpenCale
   const [inspectMonth, setInspectMonth] = useState(null);
   const [inspectTx, setInspectTx] = useState(null);
 
-  const { reactToFinancials, reactToPage } = useFinny();
-
-  useEffect(() => {
-    reactToPage('dashboard');
-  }, [reactToPage]);
-
   const fetchDashboard = async () => {
     setLoading(true);
     try {
@@ -62,14 +56,6 @@ export default function Dashboard({ onAddTx, onUploadCsv, onNavigate, onOpenCale
       setData(safeData);
       setTransactions(txRes?.transactions || safeData?.recent_transactions || []);
       setError(null);
-      if (safeData) {
-        reactToFinancials({
-          budgetUtilization: safeData.budget_utilization_pct || 0,
-          completedGoalsCount: (safeData.savings_goals || []).filter(g => g.progress_pct >= 100).length,
-          hasAnomalies: Boolean(safeData.recent_anomaly),
-          transactionsCount: (txRes?.transactions || safeData?.recent_transactions || []).length
-        });
-      }
     } catch (err) {
       console.warn('Dashboard fetch warning, using local state:', err);
       const fallback = api.handleOfflineFallback('/dashboard');
@@ -152,61 +138,6 @@ export default function Dashboard({ onAddTx, onUploadCsv, onNavigate, onOpenCale
             <Plus className="w-4 h-4" />
             <span>Add Transaction</span>
           </button>
-        </div>
-      </div>
-
-      {/* Finny Mascot Real-Time Financial Companion Banner */}
-      <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xs flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6 relative overflow-hidden">
-        <FinnyMascot
-          state={
-            (data.savings_goals || []).some(g => g.progress_pct >= 100) 
-              ? 'celebrating' 
-              : (data.budget_utilization_pct > 100 || data.recent_anomaly)
-                ? 'concerned'
-                : (hasTransactions ? 'happy' : 'idle')
-          }
-          size="lg"
-          interactive={true}
-        />
-        <div className="flex-1 space-y-1.5 min-w-0 text-center sm:text-left">
-          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-            <span className="font-heading font-bold text-[var(--color-text-main)] text-base tracking-tight flex items-center gap-2">
-              Finny Financial Telemetry
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-inflow)] animate-pulse"></span>
-            </span>
-            <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-medium ${
-              (data.savings_goals || []).some(g => g.progress_pct >= 100)
-                ? 'bg-[var(--color-accent-butter)] text-[var(--color-warning-text)] border border-[#EBD89B]'
-                : (data.budget_utilization_pct > 100 || data.recent_anomaly)
-                  ? 'bg-[var(--color-accent-peach)] text-[var(--color-outflow)] border border-[#F5B8A8]'
-                  : 'bg-[var(--color-accent-mint)] text-[var(--color-inflow)] border border-[#B5E5CE]'
-            }`}>
-              {(data.savings_goals || []).some(g => g.progress_pct >= 100)
-                ? 'Goal Achieved'
-                : (data.budget_utilization_pct > 100)
-                  ? 'Budget Warning'
-                  : 'Healthy Flow'}
-            </span>
-          </div>
-          <p className="text-xs sm:text-sm text-[var(--color-text-secondary)] leading-relaxed font-normal">
-            {(() => {
-              const hour = new Date().getHours();
-              const timeGreeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
-              if ((data.savings_goals || []).some(g => g.progress_pct >= 100)) {
-                return `Woohoo! You reached a savings goal! I'm so proud of your dedication! 🎉`;
-              }
-              if (data.budget_utilization_pct > 100) {
-                return `${timeGreeting}! Spending is a bit high this month. Let's look over your categories together.`;
-              }
-              if (data.recent_anomaly) {
-                return `${timeGreeting}! I noticed an unusual transaction on your ledger. Take a look when you have a moment.`;
-              }
-              if (hasTransactions) {
-                return `${timeGreeting}! Your finances are running smoothly today. Let me know if you want to explore anything! ✨`;
-              }
-              return `${timeGreeting}! Welcome to FinAgent! Upload a statement or add your first expense whenever you're ready. 🐻`;
-            })()}
-          </p>
         </div>
       </div>
 

@@ -24,7 +24,6 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { api } from '../services/api';
-import { FinnyMascot, useFinny } from '../components/finny';
 import { FinancialTooltip } from '../components/FinancialTooltip';
 import { ExpensePredictionModal, AnomalyDetailModal } from '../components/InsightsModals';
 
@@ -32,7 +31,6 @@ export default function Insights() {
   const [insights, setInsights] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const { reactToPage } = useFinny();
 
   // Sequential navigation filter: 'all' | '01' | '02' | '03' | '04' | '05'
   const [activeStep, setActiveStep] = useState('all');
@@ -42,10 +40,6 @@ export default function Insights() {
   const [selectedAnomaly, setSelectedAnomaly] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
   const [whatIfFlash, setWhatIfFlash] = useState(false);
-
-  useEffect(() => {
-    reactToPage('insights');
-  }, [reactToPage]);
 
   // What-If Analysis state
   const [reductions, setReductions] = useState({
@@ -137,13 +131,33 @@ export default function Insights() {
     showToast(`Applied ${newVal}% cut on "${targetCat}" in Module 04! Savings updated.`);
   };
 
-  const handleAcknowledgeAnomaly = (anom) => {
-    showToast(`Acknowledged "${anom.description}" as legitimate expense.`);
+  const handleAcknowledgeAnomaly = async (anom) => {
+    try {
+      const txId = anom.transaction_id || anom.id;
+      if (txId && api.dismissAnomaly) {
+        await api.dismissAnomaly(txId, { status: 'dismissed' });
+      }
+      setInsights(prev => prev ? {
+        ...prev,
+        anomalies: (prev.anomalies || []).filter(a => (a.transaction_id || a.id) !== txId)
+      } : prev);
+      showToast(`Dismissed "${anom.description}" — status persisted as reviewed.`);
+    } catch (err) {
+      showToast(err.message || `Acknowledged "${anom.description}".`);
+    }
   };
 
   const handleRecategorizeAnomaly = async (anom, newCat) => {
-    showToast(`Recategorized "${anom.description}" to ${newCat}. Updating telemetry...`);
-    loadInsights();
+    try {
+      const txId = anom.transaction_id || anom.id;
+      if (txId && api.updateTransaction) {
+        await api.updateTransaction(txId, { category: newCat });
+      }
+      showToast(`Recategorized "${anom.description}" to ${newCat} and saved merchant rule.`);
+      loadInsights();
+    } catch (err) {
+      showToast(err.message || 'Failed to recategorize transaction.');
+    }
   };
 
   if (loading) {
@@ -191,7 +205,7 @@ export default function Insights() {
       id: 'module-02-anomaly',
       code: '02',
       title: 'Anomaly Sentinel',
-      subtitle: 'Isolation Forest',
+      subtitle: 'Z-Score |z|>3 & Duplicates',
       icon: AlertTriangle,
       status: anomalies.length > 0 ? `${anomalies.length} Flagged` : '0 Outliers',
       badgeColor: anomalies.length > 0 ? 'border-[#EBD89B] text-[var(--color-warning-text)] bg-[var(--color-accent-butter)]' : 'border-[#B2E3CA] text-[var(--color-inflow)] bg-[var(--color-accent-mint)]'
@@ -260,29 +274,6 @@ export default function Insights() {
             <RefreshCw className="w-4 h-4 text-[#4338CA]" />
             <span>Re-run Models</span>
           </button>
-        </div>
-      </div>
-
-      {/* Finny Mascot Thinking Telemetry Banner */}
-      <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-3xl p-4 sm:p-5 shadow-sm flex items-center gap-4 sm:gap-6 relative overflow-visible hud-corner">
-        <FinnyMascot
-          state="thinking"
-          size="lg"
-          interactive={true}
-        />
-        <div className="flex-1 space-y-1 min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="font-extrabold text-[var(--color-text-main)] text-sm sm:text-base tracking-tight flex items-center gap-2">
-              Finny Analytical Mind
-              <span className="w-1.5 h-1.5 rounded-full bg-[#8A7EEB] animate-pulse"></span>
-            </span>
-            <span className="px-2 py-0.5 rounded-full text-[10px] tabular-nums font-bold bg-[var(--color-accent-lavender)] text-[#5243A8] border border-[var(--color-border)]">
-              Sequential Intelligence Flow
-            </span>
-          </div>
-          <p className="text-xs sm:text-sm text-[var(--color-text-main)] leading-relaxed font-sans font-medium">
-            "Follow the 5 sequential stages below: start with next-month forecasting, inspect outlier sentinels, audit recurring commitments, simulate expense trimming, and implement verified saving directives!"
-          </p>
         </div>
       </div>
 
@@ -543,7 +534,7 @@ export default function Insights() {
                   Module 02: Anomaly Detection Sentinel
                   <FinancialTooltip term="anomaly" size="sm" />
                 </h3>
-                <p className="text-xs text-[var(--color-text-secondary)] tabular-nums">NumPy Isolation Forest + Robust Modified Tukey Z-Scores</p>
+                <p className="text-xs text-[var(--color-text-secondary)] tabular-nums">Per-Category Statistical Z-Score (|z| &gt; 3) &amp; 2-Day Duplicate-Charge Rule</p>
               </div>
             </div>
             <span className={`text-xs tabular-nums font-bold px-3 py-1 rounded-xl border ${
@@ -560,7 +551,7 @@ export default function Insights() {
               <CheckCircle2 className="w-8 h-8 text-[var(--color-inflow)] mx-auto mb-2" />
               <h4 className="font-bold text-[var(--color-text-main)] text-sm">No Unusual Outliers Detected</h4>
               <p className="text-xs text-[var(--color-text-secondary)] max-w-md mx-auto mt-1">
-                All recorded expenditures conform cleanly to normal cluster baselines. The Isolation Forest sentinel continues scanning every new entry in real-time.
+                All recorded expenditures conform cleanly to category baselines (|z| &le; 3) with zero 2-day duplicate charges detected.
               </p>
             </div>
           ) : (
@@ -601,7 +592,7 @@ export default function Insights() {
                   <div className="mt-4 p-3 bg-[var(--color-surface)] rounded-xl border border-[#EBD89B] text-xs text-[var(--color-text-secondary)] space-y-1 tabular-nums">
                     <p className="text-[var(--color-warning-text)]">{anom.reason}</p>
                     <p className="text-[11px] text-[var(--color-warning-text)] font-semibold">
-                      Modified Z-Score: +{anom.z_score} · Isolation Score: {anom.anomaly_score}
+                      Z-Score: {anom.z_score} · Rule: {anom.anomaly_type === 'duplicate_charge' ? '2-Day Duplicate Charge' : '|z| > 3.0 Category Outlier'}
                     </p>
                   </div>
 
@@ -673,13 +664,18 @@ export default function Insights() {
                     </div>
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-[var(--color-border)] flex items-center justify-between text-xs tabular-nums text-[var(--color-text-secondary)]">
+                  <div className="mt-4 pt-3 border-t border-[var(--color-border)] flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums text-[var(--color-text-secondary)]">
                     <span className="flex items-center gap-1">
                       <Clock className="w-3.5 h-3.5 text-[#4338CA]" />
-                      Annual Runrate: <strong className="text-[var(--color-text-main)]">₹{Number(rec.annual_cost || (rec.average_amount * 12)).toLocaleString('en-IN')}</strong>
+                      Annual: <strong className="text-[var(--color-text-main)]">₹{Number(rec.annual_cost || (rec.average_amount * 12)).toLocaleString('en-IN')}</strong>
                     </span>
+                    {rec.next_due && (
+                      <span className="text-[10px] text-[var(--color-text-secondary)]">
+                        Next due: <strong className="text-[var(--color-text-main)]">{rec.next_due}</strong>
+                      </span>
+                    )}
                     <span className="text-[#4338CA] text-[10px] bg-[var(--color-accent-sky)] px-2 py-0.5 rounded border border-[var(--color-border)] font-bold">
-                      Verified
+                      {rec.occurrences ? `${rec.occurrences}x Verified` : 'Verified'}
                     </span>
                   </div>
                 </div>
@@ -825,8 +821,25 @@ export default function Insights() {
                       </div>
                     </div>
 
+                    {Array.isArray(whatIfResult.goal_impacts) && whatIfResult.goal_impacts.length > 0 && (
+                      <div className="space-y-1.5">
+                        <h5 className="text-xs font-bold text-[var(--color-text-secondary)]">Savings Goal Timeline Impact (FR5):</h5>
+                        <div className="space-y-1.5">
+                          {whatIfResult.goal_impacts.map((g, idx) => (
+                            <div key={idx} className="flex justify-between items-center text-xs bg-[var(--color-surface)] p-2.5 rounded-lg border border-[var(--color-border)]">
+                              <span className="font-semibold text-[var(--color-text-main)]">{g.title}</span>
+                              <span className="text-[var(--color-inflow)] font-bold tabular-nums">
+                                {g.months_before != null ? `${g.months_before} mo` : 'N/A'} → {g.months_after != null ? `${g.months_after} mo` : 'N/A'}
+                                {g.months_saved > 0 ? ` (${g.months_saved} mo faster)` : ''}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
                     <div className="p-3 bg-[var(--color-accent-sky)] rounded-xl border border-[var(--color-border)] text-xs text-[#4338CA]">
-                      💡 <strong>Mathematical compounding:</strong> Investing this extra ₹{Number(whatIfResult.monthly_additional_savings || 0).toLocaleString('en-IN')}/mo in an index SIP yielding 12% p.a. generates ~₹{Math.round(whatIfResult.monthly_additional_savings * 12 * 5 * 1.34).toLocaleString('en-IN')} in 5 years!
+                      <strong>Deterministic Simulation:</strong> Runs on a copy of your real financial profile without modifying stored data. Extra ₹{Number(whatIfResult.monthly_additional_savings || 0).toLocaleString('en-IN')}/mo saves ₹{Number(whatIfResult.annual_additional_savings || 0).toLocaleString('en-IN')}/yr.
                     </div>
                   </div>
                 ) : (

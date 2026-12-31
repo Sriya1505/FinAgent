@@ -15,7 +15,6 @@ import {
   Sliders
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FinnyMascot } from './finny';
 
 // ==========================================
 // 1. EXPENSE PREDICTION TELEMETRY MODAL
@@ -76,15 +75,17 @@ export function ExpensePredictionModal({
           </button>
         </div>
 
-        {/* Finny Mascot Commentary */}
+        {/* Deterministic Verification Note */}
         <div className="p-4 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center gap-4">
-          <FinnyMascot state="thinking" size="sm" interactive={false} />
+          <div className="w-10 h-10 rounded-xl bg-[var(--color-card-lavender)] border border-[var(--color-border)] flex items-center justify-center text-[#5243A8] shrink-0">
+            <ShieldCheck className="w-5 h-5" />
+          </div>
           <div className="text-xs space-y-1">
             <span className="font-bold text-[#5243A8] tabular-nums flex items-center gap-1.5">
-              Finny ML Verification Note
+              Deterministic ML Verification Note
             </span>
             <p className="text-[var(--color-text-secondary)] leading-relaxed">
-              "This prediction uses deterministic ordinary least squares regression in Python! We never allow an LLM to guess or hallucinate your forecast numbers."
+              This forecast is computed deterministically in Python using ordinary least squares trend regression and exponential moving average — never guessed by an LLM.
             </p>
           </div>
         </div>
@@ -260,7 +261,7 @@ export function AnomalyDetailModal({
                 </span>
               </div>
               <p className="text-xs text-[var(--color-text-secondary)] tabular-nums">
-                Isolation Forest & Robust Tukey Outlier Analysis
+                Per-Category Z-Score (|z| &gt; 3) &amp; 2-Day Duplicate Charge Rule
               </p>
             </div>
           </div>
@@ -303,20 +304,22 @@ export function AnomalyDetailModal({
             {anomaly.reason}
           </p>
           <div className="pt-2 flex items-center justify-between border-t border-[#EBD89B] text-[11px] text-[var(--color-warning-text)]">
-            <span>NumPy Z-Score: +{anomaly.z_score || '3.2'}σ</span>
-            <span>Isolation Score: {anomaly.anomaly_score || '-0.24'}</span>
+            <span>Z-Score: z = {anomaly.z_score !== undefined ? anomaly.z_score : '3.2'} (threshold |z| &gt; 3.0)</span>
+            <span>Rule: {anomaly.anomaly_type === 'duplicate_charge' ? '2-Day Duplicate Charge' : 'Statistical Outlier'}</span>
           </div>
         </div>
 
-        {/* Finny Mascot Recommendation */}
+        {/* Sentinel Recommendation */}
         <div className="p-4 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center gap-4">
-          <FinnyMascot state="alert" size="sm" interactive={false} />
+          <div className="w-10 h-10 rounded-xl bg-[var(--color-accent-butter)] border border-[#EBD89B] flex items-center justify-center text-[var(--color-warning-text)] shrink-0">
+            <AlertTriangle className="w-5 h-5" />
+          </div>
           <div className="text-xs space-y-1">
             <span className="font-bold text-[#5243A8] tabular-nums">
-              Finny Sentinel Recommendation:
+              Anomaly Sentinel Recommendation
             </span>
             <p className="text-[var(--color-text-secondary)] leading-relaxed">
-              💡 {anomaly.recommended_action || 'Review this transaction. If this is a valid one-off expense, mark it as acknowledged so future predictions ignore this spike.'}
+              {anomaly.recommended_action || 'Review this transaction. If this is a valid one-off expense, dismiss the alert so it is marked as reviewed in your ledger.'}
             </p>
           </div>
         </div>

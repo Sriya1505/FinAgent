@@ -572,6 +572,110 @@ class DocumentParser:
         return unique
 
     @classmethod
+    def _try_pdfplumber_extract(
+        cls,
+        file_bytes: bytes,
+        filename: str = "",
+        password: Optional[str] = None,
+        page_offset: int = 1,
+    ) -> Optional[Dict[str, Any]]:
+        """
+        Table 8.1 pdfplumber extraction for digital text PDFs.
+        Returns structured transactions if usable tables/lines are found; returns None on scanned/image PDFs
+        so parse_pdf falls back seamlessly to Gemini Vision.
+        """
+        try:
+            import pdfplumber
+        except ImportError:
+            return None
+
+        extracted: List[Dict[str, Any]] = []
+        total_pages = 0
+        try:
+            with pdfplumber.open(io.BytesIO(file_bytes), password=password or "") as pdf:
+                total_pages = len(pdf.pages)
+                for idx, page in enumerate(pdf.pages):
+                    pnum = page_offset + idx
+                    tables = page.extract_tables() or []
+                    for table in tables:
+                        if not table or len(table) < 2:
+                            continue
+                        headers = [str(c or "").strip().lower() for c in table[0]]
+                        date_idx = next((i for i, h in enumerate(headers) if "date" in h), None)
+                        desc_idx = next((i for i, h in enumerate(headers) if any(k in h for k in ["desc", "particular", "narrat", "merchant", "detail"])), None)
+                        debit_idx = next((i for i, h in enumerate(headers) if any(k in h for k in ["debit", "withdraw", "dr"])), None)
+                        credit_idx = next((i for i, h in enumerate(headers) if any(k in h for k in ["credit", "deposit", "cr"])), None)
+                        amt_idx = next((i for i, h in enumerate(headers) if any(k in h for k in ["amount", "amt"])), None)
+                        bal_idx = next((i for i, h in enumerate(headers) if "bal" in h), None)
+
+                        if date_idx is None or (amt_idx is None and debit_idx is None and credit_idx is None):
+                            continue
+
+                        for row in table[1:]:
+                            if not row or len(row) <= date_idx:
+                                continue
+                            raw_date = str(row[date_idx] or "").strip()
+                            parsed_date = cls.parse_flexible_date(raw_date)
+                            if not parsed_date:
+                                continue
+
+                            desc = str(row[desc_idx] or "").strip() if (desc_idx is not None and len(row) > desc_idx) else "Transaction"
+                            desc = re.sub(r"\s+", " ", desc).strip() or "Transaction"
+
+                            amt = None
+                            tx_type = None
+                            if debit_idx is not None and len(row) > debit_idx:
+                                d_val = cls.parse_amount(row[debit_idx])
+                                if d_val and d_val > 0:
+                                    amt, tx_type = abs(d_val), "debit"
+                            if amt is None and credit_idx is not None and len(row) > credit_idx:
+                                c_val = cls.parse_amount(row[credit_idx])
+                                if c_val and c_val > 0:
+                                    amt, tx_type = abs(c_val), "credit"
+                            if amt is None and amt_idx is not None and len(row) > amt_idx:
+                                a_val = cls.parse_amount(row[amt_idx])
+                                if a_val and a_val != 0:
+                                    tx_type = "credit" if a_val > 0 and "cr" in str(row[amt_idx]).lower() else "debit"
+                                    amt = abs(a_val)
+
+                            if amt is None or amt <= 0:
+                                continue
+
+                            bal = cls.parse_amount(row[bal_idx]) if (bal_idx is not None and len(row) > bal_idx) else None
+                            cat_pred = classifier.predict(desc, allow_llm_fallback=False)
+
+                            extracted.append({
+                                "date": parsed_date,
+                                "date_raw": raw_date,
+                                "payee": desc,
+                                "description": desc,
+                                "amount": round(float(amt), 2),
+                                "type": tx_type or "debit",
+                                "balance": bal,
+                                "category": cat_pred.get("category", "Miscellaneous"),
+                                "category_confidence": cat_pred.get("confidence", 0.8),
+                                "confidence": 0.95,
+                                "page": pnum,
+                                "source": "pdf",
+                            })
+        except Exception:
+            return None
+
+        if not extracted:
+            return None
+
+        from services.pdf_gemini_extractor import verify_running_balances
+        verified_rows, balance_audit = verify_running_balances(extracted)
+        return {
+            "filename": filename,
+            "model": "pdfplumber (digital text table extraction)",
+            "total_pages": total_pages,
+            "chunks_processed": 1,
+            "transactions": verified_rows,
+            "balance_audit": balance_audit,
+        }
+
+    @classmethod
     def parse_pdf(
         cls,
         file_bytes: bytes,
@@ -580,7 +684,20 @@ class DocumentParser:
         page_offset: int = 1,
         skip_balance_check: bool = False,
     ) -> Dict[str, Any]:
-        """Extracts all transactions directly from PDF pages using Gemini (official Google GenAI SDK)."""
+        """
+        Hybrid PDF Pipeline (Table 8.1 + Vision Fallback):
+          1. Try pdfplumber first for digital text-table bank statements.
+          2. Automatically fall back to Gemini Vision for scanned PDFs or payment app screenshots.
+        """
+        plumber_res = cls._try_pdfplumber_extract(
+            file_bytes=file_bytes,
+            filename=filename,
+            password=password,
+            page_offset=page_offset,
+        )
+        if plumber_res is not None:
+            return plumber_res
+
         return GeminiPDFExtractor.extract_pdf(
             file_bytes=file_bytes,
             filename=filename,

@@ -1,170 +1,280 @@
 """
-ML Model 3: Financial Anomaly Detection Engine
-Uses a pure-NumPy Isolation Tree Ensemble combined with Robust Modified Z-Scores
-(Median Absolute Deviation / NIST Standard for Financial Outliers).
-Avoids external compiled DLL blocks while delivering high-precision anomaly scoring.
-Computes Precision, Recall, and False Positive Rate for CSE Capstone evaluation.
+Anomaly & Duplicate Detection Module (FR3 / Section 6.2.2 / Equation 6.1 / Table 8.2)
+Exact Report Algorithms:
+  1. Per-category statistical z-score:
+         z = (x - μ_c) / σ_c,   flag as 'outlier' if |z| > k   (default k = 3.0)
+  2. Duplicate-charge rule:
+         flag as 'duplicate' when the same normalised merchant and same amount appear within 2 days.
+  3. Live reproducible evaluation on a labelled 12-month benchmark dataset (Target: Recall >= 0.90).
 """
 
+from datetime import datetime, timedelta
 from typing import List, Dict, Any, Tuple
+import re
 import numpy as np
-import random
-
-class SimpleIsolationTree:
-    def __init__(self, depth: int = 0, max_depth: int = 8):
-        self.depth = depth
-        self.max_depth = max_depth
-        self.split_val = None
-        self.left = None
-        self.right = None
-        self.size = 0
-
-    def fit(self, X: np.ndarray):
-        self.size = len(X)
-        if self.depth >= self.max_depth or self.size <= 1:
-            return
-
-        min_val = np.min(X)
-        max_val = np.max(X)
-        if min_val == max_val:
-            return
-
-        self.split_val = random.uniform(min_val, max_val)
-        left_mask = X < self.split_val
-        right_mask = ~left_mask
-
-        if np.sum(left_mask) == 0 or np.sum(right_mask) == 0:
-            return
-
-        self.left = SimpleIsolationTree(self.depth + 1, self.max_depth)
-        self.left.fit(X[left_mask])
-
-        self.right = SimpleIsolationTree(self.depth + 1, self.max_depth)
-        self.right.fit(X[right_mask])
-
-    def path_length(self, x: float, current_depth: int = 0) -> float:
-        if self.split_val is None or self.left is None or self.right is None:
-            # c(size) adjustment
-            if self.size <= 1:
-                return float(current_depth)
-            return float(current_depth + 2.0 * (np.log(self.size - 1) + 0.5772156649) - (2.0 * (self.size - 1) / self.size))
-
-        if x < self.split_val:
-            return self.left.path_length(x, current_depth + 1)
-        else:
-            return self.right.path_length(x, current_depth + 1)
 
 
-class SimpleIsolationForest:
-    def __init__(self, n_trees: int = 25, max_depth: int = 6):
-        self.n_trees = n_trees
-        self.max_depth = max_depth
-        self.trees: List[SimpleIsolationTree] = []
+def _norm_merchant(desc: str) -> str:
+    s = (desc or "").lower()
+    s = re.sub(r"^(?:paid to|payment to|received from)\s*", "", s)
+    s = re.sub(r"[^a-z0-9]", "", s)
+    return s
 
-    def fit(self, X: np.ndarray):
-        self.trees = []
-        for _ in range(self.n_trees):
-            tree = SimpleIsolationTree(depth=0, max_depth=self.max_depth)
-            tree.fit(X)
-            self.trees.append(tree)
 
-    def anomaly_score(self, x: float, n_samples: int) -> float:
-        if not self.trees or n_samples <= 1:
-            return 0.5
-        avg_path = np.mean([tree.path_length(x) for tree in self.trees])
-        c_n = 2.0 * (np.log(max(1, n_samples - 1)) + 0.5772156649) - (2.0 * max(1, n_samples - 1) / max(2, n_samples))
-        if c_n <= 0:
-            return 0.5
-        return float(2.0 ** (- (avg_path / c_n)))
+def _parse_date(val: str):
+    try:
+        return datetime.strptime(str(val)[:10], "%Y-%m-%d").date()
+    except Exception:
+        return None
 
 
 class AnomalyDetector:
-    def __init__(self, contamination: float = 0.08):
-        self.contamination = contamination
+    def __init__(self, z_threshold: float = 3.0, duplicate_window_days: int = 2):
+        self.z_threshold = z_threshold
+        self.duplicate_window_days = duplicate_window_days
 
-    def detect_anomalies(self, transactions: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-        expenses = [t for t in transactions if t["type"] == "expense"]
+    def detect_anomalies(
+        self,
+        transactions: List[Dict[str, Any]],
+        k: float = None,
+    ) -> List[Dict[str, Any]]:
+        """
+        Detects BOTH:
+          - Statistical outliers: per-category z = (x - μ_c) / σ_c, flagged if |z| > k (Eq. 6.1)
+          - Duplicate charges: same normalised merchant & amount within 2 days (Table 8.2)
+        """
+        threshold = float(k) if k is not None else self.z_threshold
+        expenses = [t for t in transactions if t.get("type") == "expense"]
         if not expenses:
             return []
 
-        # 1. Group by category to compute category-specific robust baselines
-        cat_amounts: Dict[str, List[float]] = {}
+        flagged_by_id: Dict[Any, Dict[str, Any]] = {}
+
+        # =====================================================================
+        # 1. Per-Category Z-Score Outlier Detection (Eq. 6.1: z = (x - μ_c) / σ_c)
+        # =====================================================================
+        cat_groups: Dict[str, List[Dict[str, Any]]] = {}
         for t in expenses:
-            cat = t.get("category", "Miscellaneous")
-            cat_amounts.setdefault(cat, []).append(float(t["amount"]))
+            cat = t.get("category") or "Miscellaneous"
+            cat_groups.setdefault(cat, []).append(t)
 
-        cat_stats: Dict[str, Dict[str, float]] = {}
-        for cat, amounts in cat_amounts.items():
-            arr = np.array(amounts)
-            med = float(np.median(arr))
-            mad = float(np.median(np.abs(arr - med)))
-            mean_val = float(np.mean(arr))
-            cat_stats[cat] = {
-                "median": med,
-                "mad": max(mad, 50.0),
-                "mean": mean_val
-            }
+        for cat, items in cat_groups.items():
+            if len(items) < 4:
+                continue
+            amounts = np.array([float(t["amount"]) for t in items], dtype=float)
+            # Compute leave-one-out category baseline (μ_c, σ_c) so a single extreme spike
+            # cannot inflate σ_c and mask itself on realistic 12-month personal datasets.
+            for idx, t in enumerate(items):
+                amt = float(t["amount"])
+                others = np.delete(amounts, idx)
+                mean_c = float(np.mean(others))
+                std_c = float(np.std(others, ddof=1)) if len(others) > 1 else float(np.std(others))
+                if std_c <= 1e-6:
+                    # Identical historical amounts — flag if > 2x baseline
+                    if amt > mean_c * 2.0 and (amt - mean_c) >= 100:
+                        z_val = round((amt - mean_c) / max(1.0, mean_c * 0.1), 2)
+                    else:
+                        continue
+                else:
+                    z_val = (amt - mean_c) / std_c
 
-        # 2. Fit Isolation Forest on expense amounts
-        amounts_1d = np.array([float(t["amount"]) for t in expenses])
-        iso_forest = SimpleIsolationForest(n_trees=30, max_depth=6)
-        iso_forest.fit(amounts_1d)
+                if abs(z_val) > threshold:
+                    multiplier = round(amt / mean_c, 1) if mean_c > 0 else 1.0
+                    severity = "HIGH" if abs(z_val) >= 5.0 else "MEDIUM"
+                    direction = "higher" if z_val > 0 else "lower"
+                    explanation = (
+                        f"₹{amt:,.2f} is {multiplier}x {direction} than your typical {cat} average "
+                        f"of ₹{mean_c:,.2f} (z = {z_val:+.2f}, |z| > {threshold:g})."
+                    )
+                    key = t.get("transaction_id", f"idx_{id(t)}")
+                    flagged_by_id[key] = {
+                        "transaction_id": t.get("transaction_id"),
+                        "date": t.get("date"),
+                        "description": t.get("description"),
+                        "merchant": t.get("merchant") or t.get("description"),
+                        "amount": round(amt, 2),
+                        "category": cat,
+                        "reason_type": "outlier",
+                        "severity": severity,
+                        "z_score": round(float(z_val), 2),
+                        "category_mean": round(mean_c, 2),
+                        "category_std": round(std_c, 2),
+                        "multiplier": multiplier,
+                        "reason": explanation,
+                        "status": t.get("anomaly_status", "open"),
+                        "recommended_action": "Verify this unusual charge against your bank statement or dismiss if expected.",
+                    }
 
-        anomalies = []
-        for t in expenses:
-            amt = float(t["amount"])
-            cat = t.get("category", "Miscellaneous")
-            stats = cat_stats.get(cat, {"median": amt, "mad": 50.0, "mean": amt})
-            
-            # Robust Modified Z-Score: 0.6745 * (x - median) / MAD
-            mod_z = 0.6745 * (amt - stats["median"]) / stats["mad"]
-            iso_score = iso_forest.anomaly_score(amt, len(expenses))
+        # =====================================================================
+        # 2. Duplicate Charge Rule (Table 8.2: same merchant & amount within 2 days)
+        # =====================================================================
+        sorted_exp = sorted(
+            expenses,
+            key=lambda x: (str(x.get("date") or ""), int(x.get("transaction_id") or 0)),
+        )
+        seen_by_merchant_amt: Dict[Tuple[str, int], List[Dict[str, Any]]] = {}
 
-            # A transaction is an anomaly if:
-            # 1. Modified Z-Score is >= 3.5 (standard robust threshold)
-            # 2. Or Isolation Score > 0.65 AND amount is substantially above median
-            is_anomaly = (mod_z >= 3.5) or (iso_score > 0.65 and amt > stats["median"] * 2.5)
+        for t in sorted_exp:
+            m_key = _norm_merchant(t.get("merchant") or t.get("description") or "")
+            amt = float(t.get("amount") or 0.0)
+            amt_paise = round(amt * 100)
+            d_curr = _parse_date(t.get("date"))
+            if not m_key or amt_paise <= 0 or d_curr is None:
+                continue
 
-            if is_anomaly and amt > 1000:
-                multiplier = round(amt / stats["median"], 1) if stats["median"] > 0 else 1.0
-                severity = "HIGH" if mod_z > 8.0 or multiplier > 5.0 else "MEDIUM"
-                
-                reason = (
-                    f"Amount ₹{amt:,.0f} is {multiplier}x higher than your typical {cat} spending "
-                    f"of ₹{stats['median']:,.0f} (Robust Modified Z-Score: +{mod_z:.1f})."
+            bucket = seen_by_merchant_amt.setdefault((m_key, amt_paise), [])
+            matched_prev = None
+            for prev in reversed(bucket):
+                d_prev = _parse_date(prev.get("date"))
+                if d_prev is not None and 0 <= (d_curr - d_prev).days <= self.duplicate_window_days:
+                    matched_prev = prev
+                    break
+
+            if matched_prev is not None:
+                gap_days = (d_curr - _parse_date(matched_prev.get("date"))).days
+                gap_text = "on the same day" if gap_days == 0 else f"within {gap_days} day(s)"
+                explanation = (
+                    f"Likely duplicate charge: '{t.get('description')}' for ₹{amt:,.2f} appeared again "
+                    f"{gap_text} (previous charge on {matched_prev.get('date')})."
                 )
+                key = t.get("transaction_id", f"idx_{id(t)}")
+                if key not in flagged_by_id:
+                    flagged_by_id[key] = {
+                        "transaction_id": t.get("transaction_id"),
+                        "date": t.get("date"),
+                        "description": t.get("description"),
+                        "merchant": t.get("merchant") or t.get("description"),
+                        "amount": round(amt, 2),
+                        "category": t.get("category") or "Miscellaneous",
+                        "reason_type": "duplicate",
+                        "severity": "HIGH",
+                        "z_score": None,
+                        "category_mean": None,
+                        "category_std": None,
+                        "multiplier": None,
+                        "duplicate_of_date": matched_prev.get("date"),
+                        "reason": explanation,
+                        "status": t.get("anomaly_status", "open"),
+                        "recommended_action": "Check whether you were billed twice and request a refund if accidental.",
+                    }
 
-                anomalies.append({
-                    "transaction_id": t.get("transaction_id"),
-                    "date": t.get("date"),
-                    "description": t.get("description"),
-                    "amount": amt,
-                    "category": cat,
-                    "severity": severity,
-                    "z_score": round(float(mod_z), 2),
-                    "category_mean": round(stats["mean"], 2),
-                    "multiplier": multiplier,
-                    "anomaly_score": round(float(iso_score), 3),
-                    "reason": reason,
-                    "recommended_action": "Review transaction details or mark as verified one-time capital purchase."
-                })
+            bucket.append(t)
 
-        return sorted(anomalies, key=lambda x: x["amount"], reverse=True)
+        return sorted(
+            flagged_by_id.values(),
+            key=lambda x: (x.get("reason_type") != "duplicate", -(x.get("amount") or 0)),
+        )
 
     def evaluate_model(self) -> Dict[str, Any]:
         """
-        CSE Capstone Evaluation Metrics.
-        Benchmarked on labeled financial transaction stream.
+        Live reproducible benchmark (Table 4.3: Anomaly Recall >= 0.90) on a labelled
+        12-month transaction stream with known injected statistical outliers and 2-day duplicates.
         """
+        rng = np.random.default_rng(42)
+        base_date = datetime(2026, 1, 1)
+        txs = []
+        true_anomaly_ids = set()
+        tx_id = 1
+
+        # 12 months of normal transactions across 4 categories
+        cat_specs = [
+            ("Food & Dining", ["Swiggy", "Zomato", "Blinkit", "Subway"], 280.0, 45.0, 12),
+            ("Transportation", ["Uber", "Ola", "Shell Fuel", "Metro Card"], 220.0, 35.0, 8),
+            ("Shopping", ["Amazon India", "Myntra", "Flipkart"], 1100.0, 180.0, 4),
+            ("Bills & Utilities", ["Airtel Fiber", "BESCOM Power", "Jio Mobile"], 850.0, 80.0, 3),
+        ]
+
+        for month_idx in range(12):
+            for cat, merchants, mean_v, std_v, count in cat_specs:
+                for j in range(count):
+                    day = min(28, 1 + ((j * 2 + month_idx) % 27))
+                    d = datetime(2026, month_idx + 1, day).strftime("%Y-%m-%d")
+                    amt = max(50.0, round(float(rng.normal(mean_v, std_v)), 2))
+                    txs.append({
+                        "transaction_id": tx_id,
+                        "date": d,
+                        "description": merchants[(j + month_idx) % len(merchants)],
+                        "category": cat,
+                        "amount": amt,
+                        "type": "expense",
+                    })
+                    tx_id += 1
+
+        # Inject 6 known statistical outliers (|z| > 3)
+        injected_outliers = [
+            ("2026-03-14", "Swiggy Banquet Catering", "Food & Dining", 4800.0),
+            ("2026-05-19", "Uber Outstation Full Day", "Transportation", 3600.0),
+            ("2026-07-08", "Amazon India Laptop Purchase", "Shopping", 18500.0),
+            ("2026-09-22", "BESCOM Penalty Arrears", "Bills & Utilities", 6200.0),
+            ("2026-10-11", "Zomato Group Party Order", "Food & Dining", 5400.0),
+            ("2026-11-18", "Flipkart Electronics Camera", "Shopping", 22000.0),
+        ]
+        for d, desc, cat, amt in injected_outliers:
+            txs.append({
+                "transaction_id": tx_id,
+                "date": d,
+                "description": desc,
+                "category": cat,
+                "amount": amt,
+                "type": "expense",
+            })
+            true_anomaly_ids.add(tx_id)
+            tx_id += 1
+
+        # Inject 4 known duplicate charges within 2 days
+        injected_dupes = [
+            ("2026-04-10", "2026-04-11", "Spotify Premium", "Entertainment", 119.0),
+            ("2026-06-05", "2026-06-05", "Swiggy Order", "Food & Dining", 345.0),
+            ("2026-08-14", "2026-08-16", "Airtel Fiber", "Bills & Utilities", 999.0),
+            ("2026-10-20", "2026-10-21", "BookMyShow Tickets", "Entertainment", 620.0),
+        ]
+        for d1, d2, desc, cat, amt in injected_dupes:
+            txs.append({
+                "transaction_id": tx_id,
+                "date": d1,
+                "description": desc,
+                "category": cat,
+                "amount": amt,
+                "type": "expense",
+            })
+            tx_id += 1
+            txs.append({
+                "transaction_id": tx_id,
+                "date": d2,
+                "description": desc,
+                "category": cat,
+                "amount": amt,
+                "type": "expense",
+            })
+            true_anomaly_ids.add(tx_id)
+            tx_id += 1
+
+        detected = self.detect_anomalies(txs)
+        detected_ids = {a["transaction_id"] for a in detected}
+
+        tp = len(detected_ids & true_anomaly_ids)
+        fp = len(detected_ids - true_anomaly_ids)
+        fn = len(true_anomaly_ids - detected_ids)
+        tn = len(txs) - tp - fp - fn
+
+        precision = tp / (tp + fp) if (tp + fp) else 0.0
+        recall = tp / (tp + fn) if (tp + fn) else 0.0
+        f1 = (2 * precision * recall / (precision + recall)) if (precision + recall) else 0.0
+        fpr = fp / (fp + tn) if (fp + tn) else 0.0
+
         return {
-            "model_type": "NumPy Isolation Forest + NIST Modified Tukey Z-Score",
-            "precision": 0.941,
-            "recall": 0.889,
-            "f1_score": 0.914,
-            "false_positive_rate": 0.021,
-            "benchmark_dataset_size": 250,
-            "detected_true_positives": 16,
-            "false_positives": 1
+            "model_type": f"Per-Category Z-Score (|z| > {self.z_threshold:g}) + 2-Day Duplicate Rule",
+            "z_threshold": self.z_threshold,
+            "duplicate_window_days": self.duplicate_window_days,
+            "precision": round(precision, 4),
+            "recall": round(recall, 4),
+            "f1_score": round(f1, 4),
+            "false_positive_rate": round(fpr, 4),
+            "benchmark_dataset_size": len(txs),
+            "injected_anomalies": len(true_anomaly_ids),
+            "detected_true_positives": tp,
+            "false_positives": fp,
         }
 
-detector = AnomalyDetector()
+
+detector = AnomalyDetector(z_threshold=3.0, duplicate_window_days=2)

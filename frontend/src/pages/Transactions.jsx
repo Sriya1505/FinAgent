@@ -20,7 +20,6 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { api } from '../services/api';
-import { FinnyMascot, useFinny } from '../components/finny';
 import { TransactionDetailModal } from '../components/DashboardModals';
 import FinancialTooltip from '../components/FinancialTooltip';
 
@@ -49,12 +48,17 @@ export default function Transactions({ onAddTx, onUploadCsv }) {
 
   // Selected Transaction for Detail / Edit Modal
   const [selectedTx, setSelectedTx] = useState(null);
+  const [ruleToast, setRuleToast] = useState(null);
 
-  const { reactToPage } = useFinny();
-
-  useEffect(() => {
-    reactToPage('transactions');
-  }, [reactToPage]);
+  const handleTransactionUpdated = (res, changedInfo) => {
+    loadTransactions();
+    if (res?.learned_rule?.merchant || changedInfo) {
+      const cat = res?.learned_rule?.category || changedInfo?.category;
+      const merch = res?.learned_rule?.merchant || changedInfo?.merchant;
+      setRuleToast(`Merchant rule saved: "${merch}" → ${cat} (reused automatically on future imports)`);
+      setTimeout(() => setRuleToast(null), 4500);
+    }
+  };
 
   const loadTransactions = async () => {
     setLoading(true);
@@ -136,6 +140,19 @@ export default function Transactions({ onAddTx, onUploadCsv }) {
 
   return (
     <div className="p-4 sm:p-6 md:p-8 space-y-5 sm:space-y-7 max-w-7xl mx-auto overflow-x-hidden">
+      <AnimatePresence>
+        {ruleToast && (
+          <motion.div
+            initial={{ opacity: 0, y: -16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -16 }}
+            className="fixed top-6 right-6 z-50 bg-[var(--color-accent-mint)] border border-[#B2E3CA] text-[var(--color-inflow)] px-4 py-2.5 rounded-2xl text-xs font-bold shadow-sm flex items-center gap-2"
+          >
+            <Check className="w-4 h-4 shrink-0" />
+            <span>{ruleToast}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
       
       {/* ================= TELEMETRY STATS BAR ================= */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4 tabular-nums text-xs">
@@ -469,7 +486,7 @@ export default function Transactions({ onAddTx, onUploadCsv }) {
         <TransactionDetailModal
           transaction={selectedTx}
           onClose={() => setSelectedTx(null)}
-          onUpdated={loadTransactions}
+          onUpdated={handleTransactionUpdated}
           onDeleted={loadTransactions}
           apiInstance={api}
         />

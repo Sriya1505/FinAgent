@@ -14,8 +14,6 @@ import AuthPage from './pages/AuthPage';
 import AddTransactionModal from './components/AddTransactionModal';
 import UploadDocumentModal from './components/UploadDocumentModal';
 import CalendarModal from './components/CalendarModal';
-import FinnyCompanion from './components/FinnyCompanion';
-import { FinnyProvider } from './components/finny';
 import { api } from './services/api';
 import { supabaseAuth } from './services/supabase';
 
@@ -123,12 +121,10 @@ export default function App() {
   // 2. Route Guard: Unauthenticated users are redirected to the dedicated Authentication Landing Page
   if (!currentUser) {
     return (
-      <FinnyProvider>
-        <AuthPage 
-          onAuthSuccess={handleAuthSuccess} 
-          initialView="login" 
-        />
-      </FinnyProvider>
+      <AuthPage
+        onAuthSuccess={handleAuthSuccess}
+        initialView="login"
+      />
     );
   }
 
@@ -147,32 +143,32 @@ export default function App() {
         };
       case 'budgets':
         return {
-          title: 'Smart Budget Management',
+          title: 'Zero-Based Budget Planner',
           subtitle: ''
         };
       case 'savings':
         return {
-          title: 'Savings Goal Planner',
+          title: 'Savings Goal Tracker',
           subtitle: ''
         };
       case 'insights':
         return {
-          title: 'AI Insights & Predictions',
+          title: 'Anomalies, Recurring & What-If',
           subtitle: ''
         };
       case 'assistant':
         return {
-          title: 'Finny AI',
+          title: 'AI Finance Chat & What-If',
           subtitle: ''
         };
       case 'evaluation':
         return {
-          title: 'Neural Intelligence Engine',
+          title: 'System Evaluation & Guardrails',
           subtitle: ''
         };
       case 'report':
         return {
-          title: 'Financial Statements & Reports',
+          title: 'Monthly Financial Report',
           subtitle: ''
         };
       default:
@@ -186,7 +182,6 @@ export default function App() {
   const { title, subtitle } = getPageInfo();
 
   return (
-    <FinnyProvider>
       <div className="flex min-h-screen bg-[var(--color-bg)] text-[var(--color-text-main)] antialiased selection:bg-[var(--color-primary)] selection:text-[var(--color-text-main)] print:bg-white print:text-[#28254A] print:block print:min-h-0 overflow-x-hidden">
         {/* Sidebar Navigation with User Profile & Logout */}
         <Sidebar 
@@ -289,14 +284,6 @@ export default function App() {
           setActiveTab={setActiveTab}
           onOpenMore={() => setMobileMenuOpen(true)}
         />
-
-        {/* Floating Animated AI Financial Companion Mascot */}
-        <FinnyCompanion
-          currentUser={currentUser}
-          refreshKey={refreshKey}
-          onNavigate={(tab) => setActiveTab(tab)}
-        />
       </div>
-    </FinnyProvider>
   );
 }

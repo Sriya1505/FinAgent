@@ -36,7 +36,7 @@ export default function Sidebar({
     },
     { 
       id: 'budgets', 
-      label: 'Budgets & Finny', 
+      label: 'Budgets', 
       icon: PiggyBank
     },
     { 
@@ -51,17 +51,17 @@ export default function Sidebar({
     },
     { 
       id: 'assistant', 
-      label: 'Finny AI Frontier', 
+      label: 'AI Chat', 
       icon: BotMessageSquare
     },
     { 
       id: 'evaluation', 
-      label: 'Neural Engine', 
+      label: 'Evaluation', 
       icon: Cpu
     },
     { 
       id: 'report', 
-      label: 'Financial Report', 
+      label: 'Monthly Report', 
       icon: FileText 
     }
   ];
